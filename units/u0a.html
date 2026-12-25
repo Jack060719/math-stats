@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U0-A 單變數連續分配與變數變換</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u0a">
+<nav class="topnav"><span></span><a href="../index.html">目錄</a><span class="muted">下一單元 U0-B（製作中）</span></nav>
+<h1>U0-A　單變數連續分配與變數變換</h1>
+<p class="sub">先修複習第 1 部分．預估 5 小時（進度表 W01–W02）．先修：Wackerly ch2–4。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 Wackerly ch2–3 的機率基礎。不要翻書，先寫，再對答案。數字可以寫小數或分數。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　事件的機率</p>
+<p>\(P(A) = 0.4\)、\(P(B) = 0.5\)、\(P(A \cap B) = 0.1\)。</p>
+<p class="eq">\(P(A \cup B) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.8" data-h="加法法則：P(A) + P(B) − P(A∩B)。" style="width:5ch" aria-label="P(A∪B)">
+\(P(A \mid B) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.2" data-h="條件機率：P(A∩B) / P(B)。" style="width:5ch" aria-label="P(A|B)">
+A、B 獨立嗎？<select class="in" data-a="不獨立" data-h="比較 P(A∩B) 和 P(A)P(B) = 0.2。" aria-label="是否獨立"><option value="">?</option><option>獨立</option><option>不獨立</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(P(A \cup B) = 0.4 + 0.5 - 0.1 = 0.8\)；\(P(A \mid B) = 0.1/0.5 = 0.2\)。\(P(A)P(B) = 0.2 \ne 0.1\)，所以不獨立。注意「互斥」和「獨立」是兩回事：這裡 \(P(A \cap B) = 0.1 \ne 0\)，所以也不互斥。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　貝氏定理 (Bayes' theorem)</p>
+<p>某疾病盛行率 2%。檢驗的敏感度 \(P(+ \mid D) = 0.9\)，偽陽性率 \(P(+ \mid D^c) = 0.05\)。驗出陽性時真的有病的機率（取到小數第三位）：</p>
+<p class="eq">\(P(D \mid +) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.269" data-h="分母是全機率：0.02 × 0.9 + 0.98 × 0.05。" style="width:6ch" aria-label="P(D|+)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden>$$P(D \mid +) = \frac{0.02 \times 0.9}{0.02 \times 0.9 + 0.98 \times 0.05} = \frac{0.018}{0.067} \approx 0.269$$<p>盛行率很低時，就算檢驗很準，陽性結果裡也有大部分是偽陽性。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　期望值與變異數</p>
+<p>\(P(X = 0) = 0.2\)、\(P(X = 1) = 0.5\)、\(P(X = 2) = 0.3\)。</p>
+<p class="eq">\(E[X] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.1" data-h="E[X] = Σ x p(x)。" style="width:5ch" aria-label="E[X]">
+\(\operatorname{Var}(X) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.49" data-h="先算 E[X²] = 1.7，再減 (E[X])²。" style="width:5ch" aria-label="Var(X)">
+\(\operatorname{Var}(3X - 2) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="4.41" data-h="Var(aX + b) = a² Var(X)，常數 b 不影響變異數。" style="width:5ch" aria-label="Var(3X-2)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(E[X] = 0.5 + 0.6 = 1.1\)，\(E[X^2] = 0.5 + 1.2 = 1.7\)，\(\operatorname{Var}(X) = 1.7 - 1.21 = 0.49\)，\(\operatorname{Var}(3X - 2) = 9 \times 0.49 = 4.41\)。</p></div>
+
+<div class="task" id="r4"><p class="tl">回想 4　Poisson 分配</p>
+<p>\(X \sim \text{Poisson}(2)\)。取到小數第三位：</p>
+<p class="eq">\(P(X \ge 1) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.865" data-h="用補集：1 − P(X = 0) = 1 − e^{−2}。" style="width:6ch" aria-label="P(X>=1)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(1 - e^{-2} \approx 1 - 0.1353 = 0.865\)。「至少一次」先想補集。</p></div>
+
+<div class="q" id="r5"><p class="qh">回想 5　證明（紙筆）</p>
+<p>\(X\) 是幾何分配 (geometric distribution)，\(P(X = k) = p(1-p)^{k-1}\)，\(k = 1, 2, \dots\)。證明無記憶性 (memoryless property)：對正整數 \(m, n\)，\(P(X > m + n \mid X > m) = P(X > n)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>先算尾機率：\(P(X > k) = \sum_{j=k+1}^{\infty} p(1-p)^{j-1} = (1-p)^k\)（等比級數；也可以直接想成「前 \(k\) 次都失敗」）。因為 \(\{X > m+n\} \subseteq \{X > m\}\)，</p>
+$$P(X > m+n \mid X > m) = \frac{P(X > m+n)}{P(X > m)} = \frac{(1-p)^{m+n}}{(1-p)^m} = (1-p)^n = P(X > n). \quad \blacksquare$$
+<p>連續版本是指數分配，U0-B 會用到。</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>統計推論幾乎都在處理「隨機變數的函數」：樣本平均數 \(\bar X\)、\(Z^2\)、\(-\ln X\)、\(X_{(n)}/\theta\)。之後的單元會一直用到這一單元的工具：</p>
+<ul>
+<li><strong>U1</strong>：\(Z^2 \sim \chi^2_1\)，χ²、t、F 分配都從這裡長出來。</li>
+<li><strong>U6</strong>：樞紐量 (pivotal quantity) 就是「把資料變換成一個跟參數無關的分配」。</li>
+<li><strong>模擬</strong>：電腦只會產生均勻亂數，其他分配都是用變換做出來的（第 3 段定理 4）。</li>
+<li><strong>考試</strong>：四校考古題分析中，9 份數理統計考卷有 8 份考到變數變換或聯合／條件分配；台科 115 年也考了「給 \(Y\) 的 pdf，求 \(U = 3Y - 1\) 的 pdf」這類題目。</li>
+</ul>
+<p><strong>核心直覺：機率守恆，密度跟著伸縮。</strong>把 \(X\) 變成 \(Y = g(X)\)，一小段區間裡的機率不會變，但區間的長度變了。區間被拉長，密度就變小；被壓縮，密度就變大。</p>
+<figure class="wide"><img src="../assets/fig/u0a-stretch.png" alt="左圖：y 等於負 ln x 的曲線，靠近 0 的寬 0.05 區間被拉成高 0.69，靠近 0.5 的只變成 0.10；右圖：負 ln X 的模擬直方圖與 e 的負 y 次方曲線吻合"><figcaption>\(X \sim U(0,1)\)，\(Y = -\ln X\)。左：同樣寬 0.05 的區間，靠近 0 的被拉長約 7 倍，所以那裡的 \(Y\) 密度被攤薄。右：模擬結果和推導出的 \(f_Y(y) = e^{-y}\) 吻合。</figcaption></figure>
+<p>寫成式子：\(f_Y(y)\,|dy| \approx f_X(x)\,|dx|\)，所以 \(f_Y(y) = f_X(x)\,\left|\dfrac{dx}{dy}\right|\)。第 3 段的定理 2 就是把這句話寫嚴謹。</p>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 基本定義</h3>
+<p class="key-p"><strong>定義 1（連續型隨機變數、pdf、CDF）</strong>：若存在函數 \(f_X \ge 0\)，使得對所有實數 \(x\)，</p>
+$$F_X(x) = P(X \le x) = \int_{-\infty}^{x} f_X(t)\,dt,$$
+<p>就稱 \(X\) 是<strong>連續型隨機變數</strong>（continuous random variable），\(f_X\) 是它的<strong>機率密度函數</strong>（probability density function, pdf），\(F_X\) 是<strong>累積分配函數</strong>（cumulative distribution function, CDF）。\(\{x : f_X(x) &gt; 0\}\) 稱為<strong>支撐集合</strong>（support）。</p>
+<ul>
+<li>\(F_X\) 不遞減、右連續，\(F_X(-\infty) = 0\)、\(F_X(\infty) = 1\)。</li>
+<li>在 \(f_X\) 連續的點，\(F_X'(x) = f_X(x)\)。</li>
+<li>對任何一點 \(c\)，\(P(X = c) = 0\)，所以 \(P(a &lt; X \le b) = P(a \le X \le b) = F_X(b) - F_X(a)\)。</li>
+</ul>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>把 \(f(x)\) 當成機率</strong>：\(f(x)\) 是密度，可以大於 1。例如 \(U(0, 1/2)\) 的 pdf 是 2。機率要靠積分。</li>
+<li><strong>沒寫支撐集合</strong>：答案只寫「\(f_Y(y) = 3e^{-3y}\)」會被扣分，要寫成「\(f_Y(y) = 3e^{-3y}\)，\(y &gt; 0\)；其他為 0」。</li>
+<li><strong>CDF 只寫中間那段</strong>：CDF 要對所有實數定義，兩端要補上 0 和 1。</li>
+</ul></div>
+
+<h3>3.2 參數化約定（很重要）</h3>
+<p>不同教科書的 Gamma 和指數分配參數化不一樣。本講義採用 <strong>Wackerly 的寫法</strong>（中央的考卷附表也是這樣寫）：</p>
+<div class="tw"><table>
+<tr><th>分配</th><th>pdf</th><th>平均數</th><th>變異數</th></tr>
+<tr><td>\(U(a, b)\)</td><td>\(\dfrac{1}{b-a}\)，\(a &lt; x &lt; b\)</td><td>\(\dfrac{a+b}{2}\)</td><td>\(\dfrac{(b-a)^2}{12}\)</td></tr>
+<tr><td>\(\text{Exp}(\beta)\)</td><td>\(\dfrac{1}{\beta} e^{-x/\beta}\)，\(x &gt; 0\)</td><td>\(\beta\)</td><td>\(\beta^2\)</td></tr>
+<tr><td>\(\text{Gamma}(\alpha, \beta)\)</td><td>\(\dfrac{1}{\Gamma(\alpha)\beta^\alpha} x^{\alpha-1} e^{-x/\beta}\)，\(x &gt; 0\)</td><td>\(\alpha\beta\)</td><td>\(\alpha\beta^2\)</td></tr>
+<tr><td>\(\chi^2_\nu\)</td><td>\(\text{Gamma}(\nu/2,\ 2)\)</td><td>\(\nu\)</td><td>\(2\nu\)</td></tr>
+<tr><td>\(\text{Beta}(\alpha, \beta)\)</td><td>\(\dfrac{\Gamma(\alpha+\beta)}{\Gamma(\alpha)\Gamma(\beta)} x^{\alpha-1}(1-x)^{\beta-1}\)，\(0 &lt; x &lt; 1\)</td><td>\(\dfrac{\alpha}{\alpha+\beta}\)</td><td>\(\dfrac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}\)</td></tr>
+<tr><td>\(N(\mu, \sigma^2)\)</td><td>\(\dfrac{1}{\sigma\sqrt{2\pi}} e^{-(x-\mu)^2/(2\sigma^2)}\)</td><td>\(\mu\)</td><td>\(\sigma^2\)</td></tr>
+</table></div>
+<p class="small muted">\(\beta\) 是<strong>尺度參數</strong>（scale parameter）。有些書（例如 Blitzstein、Chan）用速率 \(\lambda = 1/\beta\)，看到 \(\lambda e^{-\lambda x}\) 時，平均數是 \(1/\lambda\)。考卷沒寫清楚時，答案裡要先寫明你用哪一種。</p>
+
+<h3>3.3 變數變換的四個定理</h3>
+<p>下面的 \(X\) 都是連續型，pdf 為 \(f_X\)，支撐集合為 \(\mathcal X\)；\(Y = g(X)\)。</p>
+
+<p class="key-p"><strong>定理 1（CDF 法，method of distribution functions）</strong>：對每個 \(y\)，</p>
+$$F_Y(y) = P(g(X) \le y) = \int_{\{x \in \mathcal X:\ g(x) \le y\}} f_X(x)\,dx,$$
+<p>算出 \(F_Y\) 後再微分得到 \(f_Y\)。<strong>條件</strong>：沒有。任何 \(g\) 都可以用，是最可靠的方法。</p>
+
+<p class="key-p"><strong>定理 2（單調變換的 pdf 公式，method of transformations）</strong>：若 \(g\) 在 \(\mathcal X\) 上<strong>嚴格單調</strong>（strictly monotone）且可微，反函數 \(h = g^{-1}\) 在 \(g(\mathcal X)\) 上可微，則</p>
+$$f_Y(y) = f_X\big(h(y)\big)\,\big|h'(y)\big|, \qquad y \in g(\mathcal X),$$
+<p>其他 \(y\) 的 \(f_Y(y) = 0\)。\(|h'(y)|\) 是第 2 段的「伸縮倍率」。</p>
+
+<p class="key-p"><strong>定理 3（分段單調，多對一）</strong>：若 \(\mathcal X\) 可以切成幾段 \(A_1, \dots, A_k\)，\(g\) 在每段上嚴格單調，反函數分別是 \(h_1, \dots, h_k\)，則</p>
+$$f_Y(y) = \sum_{i:\ y \in g(A_i)} f_X\big(h_i(y)\big)\,\big|h_i'(y)\big|.$$
+<p>重點在「\(y \in g(A_i)\)」：<strong>不同的 \(y\) 可能有不同數目的分支</strong>，完整例題就是這種情況。</p>
+
+<p class="key-p"><strong>定理 4（機率積分轉換，probability integral transform）</strong>：(a) 若 \(X\) 的 CDF \(F\) 連續，則 \(F(X) \sim U(0,1)\)。(b) 反過來，若 \(U \sim U(0,1)\)，\(F\) 是任意 CDF，則 \(F^{-1}(U)\) 的 CDF 就是 \(F\)（\(F\) 不是嚴格遞增時，\(F^{-1}(u)\) 取 \(\inf\{x : F(x) \ge u\}\)）。(b) 稱為<strong>逆轉換抽樣</strong>（inverse transform sampling）。</p>
+
+<p class="key-p"><strong>定理 5（位置-尺度族，location-scale family）</strong>：若 \(Y = \mu + \sigma Z\)，\(\sigma &gt; 0\)，則 \(f_Y(y) = \dfrac{1}{\sigma} f_Z\!\left(\dfrac{y - \mu}{\sigma}\right)\)。這是定理 2 的特例。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>忘了乘 \(|h'(y)|\)</strong>，或忘了取絕對值（遞減函數的 \(h'\) 是負的）。</li>
+<li><strong>對不是一對一的 \(g\) 硬套定理 2</strong>：例如 \(Y = X^2\)、\(X\) 可正可負，只算 \(h(y) = \sqrt y\) 那一支，少了一半。</li>
+<li><strong>新的支撐集合寫錯</strong>：\(X \in (-1, 2)\) 時，\(Y = X^2 \in [0, 4)\)，不是 \((1, 4)\)。</li>
+<li><strong>定理 4 用在離散型</strong>：\(X\) 是離散型時 \(F(X)\) 不是均勻分配（練習 10）。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+<p>每一步右邊或下面寫出用到什麼。考試的證明題要寫到這個程度。</p>
+
+<h3>4.1 從定理 1 推出定理 2</h3>
+<p><strong>情況一：\(g\) 嚴格遞增。</strong>此時 \(g(x) \le y \iff x \le h(y)\)。</p>
+$$F_Y(y) = P(g(X) \le y) = P\big(X \le h(y)\big) = F_X\big(h(y)\big)$$
+<p class="why">第一個等號是定理 1；第二個等號用了「嚴格遞增函數保持不等號方向」。</p>
+<p>對 \(y\) 微分，用連鎖律 (chain rule)：\(f_Y(y) = f_X\big(h(y)\big)\,h'(y)\)。遞增時 \(h'(y) \ge 0\)，所以等於 \(f_X(h(y))\,|h'(y)|\)。</p>
+<p><strong>情況二：\(g\) 嚴格遞減。</strong>此時 \(g(x) \le y \iff x \ge h(y)\)，不等號反向。</p>
+$$F_Y(y) = P\big(X \ge h(y)\big) = 1 - F_X\big(h(y)\big)$$
+<p class="why">用了 \(P(X = h(y)) = 0\)，所以 \(\ge\) 和 \(&gt;\) 一樣。</p>
+<p>微分：\(f_Y(y) = -f_X\big(h(y)\big)\,h'(y)\)。遞減時 \(h'(y) \le 0\)，所以 \(-h'(y) = |h'(y)|\)。兩種情況合起來就是定理 2。∎</p>
+<details class="fold th"><summary>先想一下：為什麼定理 2 要求「嚴格」單調？</summary><div class="body"><p>如果 \(g\) 在某段區間是常數，例如 \(g(x) = c\) 對 \(x \in [1, 2]\)，那麼 \(P(Y = c) = P(1 \le X \le 2) &gt; 0\)，\(Y\) 在 \(c\) 有一個點質量，根本不是連續型，也就沒有 pdf。CDF 法還是可以用，它會算出一個有跳躍的 \(F_Y\)。</p></div></details>
+
+<h3>4.2 \(Z^2 \sim \chi^2_1\)（CDF 法處理多對一）</h3>
+<p>\(Z \sim N(0,1)\)，\(Y = Z^2\)。\(g(z) = z^2\) 不是一對一，先用 CDF 法。對 \(y &gt; 0\)：</p>
+$$F_Y(y) = P(Z^2 \le y) = P(-\sqrt y \le Z \le \sqrt y) = \Phi(\sqrt y) - \Phi(-\sqrt y)$$
+<p class="why">\(z^2 \le y \iff -\sqrt y \le z \le \sqrt y\)，把事件改寫成 \(Z\) 的區間，才能用 \(Z\) 的 CDF \(\Phi\)。</p>
+<p>微分（連鎖律，\(\frac{d}{dy}\sqrt y = \frac{1}{2\sqrt y}\)，\(\Phi' = \varphi\)）：</p>
+$$f_Y(y) = \varphi(\sqrt y)\cdot\frac{1}{2\sqrt y} + \varphi(-\sqrt y)\cdot\frac{1}{2\sqrt y} = \frac{\varphi(\sqrt y)}{\sqrt y} = \frac{1}{\sqrt{2\pi}}\, y^{-1/2} e^{-y/2}, \quad y &gt; 0.$$
+<p class="why">\(\varphi\) 是偶函數，兩項相等。這兩項就是定理 3 的兩個分支 \(h_1(y) = \sqrt y\)、\(h_2(y) = -\sqrt y\)。</p>
+<p>和 \(\text{Gamma}(\tfrac12, 2)\) 的 pdf 比較：\(\dfrac{1}{\Gamma(1/2)\,2^{1/2}}\, y^{-1/2} e^{-y/2}\)。因為 \(\Gamma(\tfrac12) = \sqrt\pi\)，分母 \(= \sqrt{2\pi}\)，完全相同。所以 \(Z^2 \sim \text{Gamma}(\tfrac12, 2) = \chi^2_1\)。∎</p>
+<details class="fold th"><summary>先想一下：不用記 \(\Gamma(1/2) = \sqrt\pi\)，能不能確定常數一定對？</summary><div class="body"><p>可以。你已經知道 \(f_Y(y) \propto y^{-1/2} e^{-y/2}\)，這正是 \(\text{Gamma}(\tfrac12, 2)\) 的「核」(kernel)。兩個 pdf 的核相同，常數就一定相同，因為兩者的積分都是 1。反過來，這個推導順便證明了 \(\Gamma(\tfrac12) = \sqrt\pi\)。這個「認核」的技巧在 U0-C、U3 的貝氏估計會一直用。</p></div></details>
+
+<h3>4.3 機率積分轉換（定理 4(a)，\(F\) 嚴格遞增的情形）</h3>
+<p>令 \(U = F(X)\)。\(U\) 的值一定在 \([0, 1]\)。對 \(0 &lt; u &lt; 1\)：</p>
+$$P(U \le u) = P\big(F(X) \le u\big) = P\big(X \le F^{-1}(u)\big) = F\big(F^{-1}(u)\big) = u.$$
+<p class="why">第二個等號：\(F\) 嚴格遞增，可以兩邊套 \(F^{-1}\)。第三個等號：\(F\) 是 \(X\) 的 CDF 的定義。</p>
+<p>\(P(U \le u) = u\) 正是 \(U(0,1)\) 的 CDF。∎　（(b) 的證明：\(P(F^{-1}(U) \le x) = P(U \le F(x)) = F(x)\)，方向相反、步驟一樣。）</p>
+
+<h3>4.4 位置-尺度族（定理 5）</h3>
+<p>\(g(z) = \mu + \sigma z\) 嚴格遞增，\(h(y) = (y - \mu)/\sigma\)，\(h'(y) = 1/\sigma\)。代入定理 2 就得到 \(f_Y(y) = \frac{1}{\sigma} f_Z\big(\frac{y-\mu}{\sigma}\big)\)。∎　例如 \(Z \sim N(0,1)\) 時，這就是 \(N(\mu, \sigma^2)\) 的 pdf。</p>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：\(X \sim U(-1, 2)\)，求 \(Y = X^2\) 的 pdf</h2>
+<p>這題是最容易出錯的類型：\(g\) 不是一對一，而且<strong>分支數目會隨 \(y\) 改變</strong>。每一步後面的「先想一下」，請先自己回答再打開。</p>
+
+<div class="work"><h4>步驟 1　寫出已知和新的支撐集合</h4>
+<p>\(f_X(x) = \tfrac13\)，\(-1 &lt; x &lt; 2\)。\(X\) 從 \(-1\) 走到 \(2\) 時，\(X^2\) 的範圍是 \([0, 4)\)：負的部分給出 \([0, 1)\)，正的部分給出 \([0, 4)\)。所以 \(\mathcal Y = [0, 4)\)。</p></div>
+<details class="fold th"><summary>先想一下：為什麼不是 \((1, 4)\)？</summary><div class="body"><p>把端點代進去 \((-1)^2 = 1\)、\(2^2 = 4\) 只看了端點，漏掉中間經過 \(x = 0\) 時 \(x^2 = 0\)。函數不單調時，新的範圍要看整段的最小值和最大值，不能只代端點。</p></div></details>
+
+<div class="work"><h4>步驟 2　選方法：用 CDF 法</h4>
+<p>\(g(x) = x^2\) 在 \((-1, 2)\) 上不是一對一，定理 2 不能直接用。CDF 法沒有條件，最安全。</p></div>
+
+<div class="work"><h4>步驟 3　把 \(\{Y \le y\}\) 改寫成 \(X\) 的區間，並且分段</h4>
+<p>\(\{X^2 \le y\} = \{-\sqrt y \le X \le \sqrt y\}\)。但 \(X\) 只活在 \((-1, 2)\)，所以要和 \((-1, 2)\) 取交集：</p>
+<ul>
+<li>\(0 \le y &lt; 1\)：\(-\sqrt y &gt; -1\)，區間 \([-\sqrt y, \sqrt y]\) 整段在支撐集合裡。</li>
+<li>\(1 \le y &lt; 4\)：\(-\sqrt y \le -1\)，左端被支撐集合切掉，區間變成 \((-1, \sqrt y]\)。</li>
+</ul></div>
+<details class="fold th"><summary>先想一下：分界點 \(y = 1\) 是怎麼找到的？</summary><div class="body"><p>看「\(-\sqrt y\) 什麼時候碰到支撐集合的左端 \(-1\)」：\(-\sqrt y = -1 \iff y = 1\)。一般做法：把 \(h_i(y)\) 和支撐集合的每個端點比較，每次碰到端點就是一個分界點。右端 \(\sqrt y = 2\) 給出 \(y = 4\)，那是 \(\mathcal Y\) 的上界。</p></div></details>
+
+<div class="work"><h4>步驟 4　積分得到 \(F_Y\)</h4>
+$$F_Y(y) = \begin{cases} 0, &amp; y &lt; 0 \\[2pt] \displaystyle\int_{-\sqrt y}^{\sqrt y} \tfrac13\,dx = \tfrac{2\sqrt y}{3}, &amp; 0 \le y &lt; 1 \\[8pt] \displaystyle\int_{-1}^{\sqrt y} \tfrac13\,dx = \tfrac{\sqrt y + 1}{3}, &amp; 1 \le y &lt; 4 \\[6pt] 1, &amp; y \ge 4 \end{cases}$$
+<p><strong>檢查</strong>：\(y = 1\) 時兩段都等於 \(\tfrac23\)（連續）；\(y = 4\) 時 \(\tfrac{2+1}{3} = 1\)。CDF 必須連續、不遞減，從 0 到 1。</p></div>
+
+<div class="work"><h4>步驟 5　微分得到 \(f_Y\)</h4>
+$$f_Y(y) = \begin{cases} \dfrac{1}{3\sqrt y}, &amp; 0 &lt; y &lt; 1 \\[8pt] \dfrac{1}{6\sqrt y}, &amp; 1 \le y &lt; 4 \\[6pt] 0, &amp; \text{其他} \end{cases}$$
+<p><strong>檢查</strong>：\(\int_0^1 \frac{dy}{3\sqrt y} + \int_1^4 \frac{dy}{6\sqrt y} = \frac23 + \frac13 = 1\)。</p></div>
+<details class="fold th"><summary>先想一下：為什麼密度在 \(y = 1\) 剛好跳成一半？</summary><div class="body"><p>用定理 3 看：\(0 &lt; y &lt; 1\) 有兩個分支 \(x = \pm\sqrt y\) 都落在 \((-1, 2)\)，每支貢獻 \(\frac13 \cdot \frac{1}{2\sqrt y}\)，合計 \(\frac{1}{3\sqrt y}\)。\(1 &lt; y &lt; 4\) 時 \(-\sqrt y &lt; -1\) 已經出界，只剩一支，所以剩一半。這就是用分支公式交叉檢查 CDF 法的答案。</p></div></details>
+<details class="fold th"><summary>先想一下：\(f_Y\) 在 \(y \to 0^+\) 趨近無限大，這樣合理嗎？</summary><div class="body"><p>合理。pdf 可以無界，只要積分有限就好。直覺上，\(x\) 在 0 附近時 \(x^2\) 的變化非常慢（導數趨近 0），一大段 \(x\) 被壓進很小一段 \(y\)，密度就被堆高。這和第 2 段的伸縮直覺一致，只是方向相反：這裡是壓縮。</p></div></details>
+
+<figure class="wide"><img src="../assets/fig/u0a-example.png" alt="Y 等於 X 平方的模擬直方圖，與推導出的分段 pdf 吻合，在 y 等於 1 處密度跳成一半"><figcaption>二十萬次模擬的直方圖和推導出的 pdf。\(y = 1\) 的跳躍，在模擬裡也看得到（程式見第 9 段）。</figcaption></figure>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>兩題都已經寫好前面幾步，後面留空給你做。第二題留空的步驟比第一題多。</p>
+
+<h3>6.1　\(f_X(x) = 3x^2\)，\(0 &lt; x &lt; 1\)；求 \(Y = -\ln X\) 的 pdf</h3>
+<div class="work"><p><strong>步驟 1（已完成）</strong>：\(g(x) = -\ln x\) 在 \((0, 1)\) 上嚴格遞減，可以用定理 2。\(x \to 0^+\) 時 \(y \to \infty\)，\(x \to 1^-\) 時 \(y \to 0\)，所以 \(\mathcal Y = (0, \infty)\)。</p>
+<p><strong>步驟 2（已完成）</strong>：反函數 \(h(y) = e^{-y}\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 3、4 換你做</p>
+<p class="eq">\(|h'(y)| = e^{-ky}\)，\(k =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1" data-h="h(y) = e^{−y}，微分後取絕對值。" style="width:4ch" aria-label="k"></p>
+<p class="eq">\(f_Y(y) = f_X(h(y))\,|h'(y)| = a\,e^{-by}\)：\(a =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="f_X(e^{−y}) = 3(e^{−y})² = 3e^{−2y}，再乘 e^{−y}。" style="width:4ch" aria-label="a">，\(b =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="指數相加：−2y − y。" style="width:4ch" aria-label="b"></p>
+<p class="eq">所以 \(Y \sim \text{Exp}(\beta)\)，\(\beta = E[Y] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1/3" data-h="Exp(β) 的 pdf 是 (1/β)e^{−y/β}，對照 3e^{−3y}。" style="width:5ch" aria-label="beta"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(h'(y) = -e^{-y}\)，\(|h'(y)| = e^{-y}\)。\(f_Y(y) = 3(e^{-y})^2 \cdot e^{-y} = 3e^{-3y}\)，\(y &gt; 0\)。這是 \(\text{Exp}(\beta = \tfrac13)\)，平均數 \(\tfrac13\)。</p><p>一般化：\(f_X(x) = \theta x^{\theta-1}\) 時，\(-\ln X \sim \text{Exp}(1/\theta)\)。第 8 段的中央風格題會用到。</p></div>
+
+<h3>6.2　\(X \sim U(0, 1)\)；求 \(Y = \tan\!\big(\pi(X - \tfrac12)\big)\) 的 pdf</h3>
+<div class="work"><p><strong>步驟 1（已完成）</strong>：\(\pi(x - \frac12)\) 把 \((0,1)\) 送到 \((-\frac\pi2, \frac\pi2)\)，\(\tan\) 在這段上嚴格遞增，值域是整條實數線。所以 \(g\) 嚴格遞增，\(\mathcal Y = \mathbb R\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p>反函數 \(h(y) =\)
+<select class="in" data-a="1/2 + arctan(y)/π" data-h="從 y = tan(π(x − 1/2)) 解出 x：先取 arctan，再除以 π，再加 1/2。" aria-label="反函數"><option value="">?</option><option>arctan(y)/π</option><option>1/2 + arctan(y)/π</option><option>1/2 + π·arctan(y)</option></select></p>
+<p>\(|h'(y)| =\)
+<select class="in" data-a="1/(π(1+y²))" data-h="(arctan y)' = 1/(1 + y²)，常數 1/2 微分後消失。" aria-label="導數"><option value="">?</option><option>1/(1+y²)</option><option>1/(π(1+y²))</option><option>π/(1+y²)</option></select></p>
+<p>\(f_X(h(y)) = 1\)，所以 \(f_Y(y) = |h'(y)|\)，\(y \in \mathbb R\)。用它算：</p>
+<p class="eq">\(P(|Y| \le 1) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.5|1/2" data-h="∫_{−1}^{1} 1/(π(1+y²)) dy = [arctan y]/π，arctan 1 = π/4。" style="width:5ch" aria-label="P(|Y|<=1)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(h(y) = \frac12 + \frac{\arctan y}{\pi}\)，\(h'(y) = \frac{1}{\pi(1+y^2)} &gt; 0\)，所以 \(f_Y(y) = \frac{1}{\pi(1 + y^2)}\)，\(-\infty &lt; y &lt; \infty\)。這是<strong>柯西分配</strong>（Cauchy distribution）。</p><p>\(P(|Y| \le 1) = \frac{1}{\pi}[\arctan 1 - \arctan(-1)] = \frac{1}{\pi}\cdot\frac{\pi}{2} = \frac12\)。</p><p>柯西分配的 \(E|Y| = \infty\)，所以<strong>沒有平均數</strong>。U2 會看到：它的樣本平均數不會收斂，大數法則失效。這是考試常用的反例。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序，也不告訴你用哪個方法。<strong>每題先判斷：\(g\) 是一對一嗎？要用 CDF 法、單調公式，還是分支公式？</strong>標「回顧」的是 Wackerly ch2–4 的內容。做完對答案，按「我會了」或「要再練」，第 10 段會列出你要再練的題目。</p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>\(X \sim U(0,1)\)，\(Y = -2\ln X\)。求 \(f_Y\)，指出它是什麼分配，並求 \(P(Y &gt; 2)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：\(-2\ln x\) 在 \((0,1)\) 嚴格遞減，用定理 2。\(h(y) = e^{-y/2}\)，\(|h'(y)| = \frac12 e^{-y/2}\)。</p>
+<p>\(f_Y(y) = 1 \cdot \frac12 e^{-y/2}\)，\(y &gt; 0\)。這是 \(\text{Exp}(2) = \text{Gamma}(1, 2) = \chi^2_2\)。\(P(Y &gt; 2) = e^{-1} \approx 0.368\)。</p>
+<p>記住：\(-2\ln U \sim \chi^2_2\)。U3、U9 會再看到。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">中</span><span class="tag">回顧</span></p>
+<p>\(X\) 是幾何分配，\(P(X = k) = p(1-p)^{k-1}\)，\(k = 1, 2, \dots\)。令 \(Y = (-1)^X\)。求 \(Y\) 的機率分配和 \(E[Y]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：離散型的變換，直接把 \(X\) 的值分組加總。\(Y = -1 \iff X\) 是奇數。</p>
+$$P(Y = -1) = \sum_{j=0}^{\infty} p(1-p)^{2j} = \frac{p}{1 - (1-p)^2} = \frac{p}{p(2-p)} = \frac{1}{2-p}$$
+<p>\(P(Y = 1) = 1 - \frac{1}{2-p} = \frac{1-p}{2-p}\)。\(E[Y] = \frac{1-p}{2-p} - \frac{1}{2-p} = -\frac{p}{2-p}\)。</p>
+<p>檢查：\(p \to 1\) 時 \(X = 1\) 幾乎必然，\(E[Y] \to -1\)。正確。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>\(X\) 的 pdf 是 \(f_X(x) = \frac12 e^{-|x|}\)，\(-\infty &lt; x &lt; \infty\)（拉普拉斯分配，Laplace distribution）。求 \(Y = X^2\) 的 pdf。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：不是一對一，但 \(X\) 的支撐集合是整條實數線，所有 \(y &gt; 0\) 都有兩個分支，可以直接用定理 3。</p>
+$$f_Y(y) = \Big[f_X(\sqrt y) + f_X(-\sqrt y)\Big]\frac{1}{2\sqrt y} = \frac{e^{-\sqrt y}}{2\sqrt y}, \quad y &gt; 0.$$
+<p>檢查：令 \(u = \sqrt y\)，\(\int_0^\infty \frac{e^{-\sqrt y}}{2\sqrt y}dy = \int_0^\infty e^{-u}du = 1\)。和完整例題比較：這裡沒有分界點，因為支撐集合對稱而且無界。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>\(X\) 的 CDF 是 \(F(x) = 1 - x^{-2}\)，\(x \ge 1\)（\(x &lt; 1\) 時為 0）。(a) 求 pdf、\(E[X]\) 和中位數。(b) \(\operatorname{Var}(X)\) 存在嗎？(c) 求 \(Y = \ln X\) 的分配。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(f(x) = 2x^{-3}\)，\(x \ge 1\)。\(E[X] = \int_1^\infty 2x^{-2}dx = 2\)。中位數 \(m\)：\(1 - m^{-2} = \frac12\)，\(m = \sqrt2\)。</p>
+<p>(b) 不存在。\(E[X^2] = \int_1^\infty 2x^{-1}dx = \infty\)。平均數存在但變異數不存在，這是柏拉圖分配 (Pareto distribution) 的典型性質。</p>
+<p>(c) <strong>方法</strong>：題目給的是 CDF，用 CDF 法最快。對 \(y \ge 0\)，\(F_Y(y) = P(\ln X \le y) = P(X \le e^y) = 1 - e^{-2y}\)。所以 \(Y \sim \text{Exp}(\tfrac12)\)。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">易</span></p>
+<p>\(X \sim \text{Exp}(1)\)，\(Y = \sqrt X\)。求 \(f_Y\) 和 \(E[Y]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：\(\sqrt x\) 在 \((0, \infty)\) 嚴格遞增，用定理 2。\(h(y) = y^2\)，\(h'(y) = 2y\)。</p>
+<p>\(f_Y(y) = e^{-y^2} \cdot 2y = 2y e^{-y^2}\)，\(y &gt; 0\)（雷利分配，Rayleigh distribution）。</p>
+<p>\(E[Y] = E[X^{1/2}] = \int_0^\infty x^{1/2} e^{-x}dx = \Gamma(\tfrac32) = \tfrac12\Gamma(\tfrac12) = \frac{\sqrt\pi}{2} \approx 0.886\)。</p>
+<p>注意：算 \(E[g(X)]\) <strong>不需要</strong>先求 \(Y\) 的分配，直接對 \(X\) 的 pdf 積分就好（無意識統計學家法則，law of the unconscious statistician）。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6　是非題<span class="tag">易</span></p>
+<p>判斷對錯，錯的要舉反例或改正。<br>
+(a) pdf 的值一定介於 0 和 1 之間。<br>
+(b) 若 \(g\) 嚴格遞增，則 \(F_Y(y) = F_X(g^{-1}(y))\)。<br>
+(c) 對任何連續型 \(X\)，\(Y = X^2\) 的 pdf 都是 \(f_X(\sqrt y)/(2\sqrt y)\)。<br>
+(d) 若 \(X\) 是連續型，\(Y = g(X)\) 也一定是連續型。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。\(U(0, \frac12)\) 的 pdf 是 2。</p>
+<p>(b) <strong>對</strong>。推導 4.1 的情況一。</p>
+<p>(c) <strong>錯</strong>。這只算了正分支，只有在 \(X &gt; 0\) 時才對。一般要加上 \(f_X(-\sqrt y)/(2\sqrt y)\)，而且要注意分支會不會出界（完整例題）。</p>
+<p>(d) <strong>錯</strong>。反例：\(X \sim N(0,1)\)，\(Y = \max(X, 0)\)。\(P(Y = 0) = \frac12\)，\(Y\) 在 0 有點質量，是混合型分配。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>\(X \sim U(-\frac\pi2, \frac\pi2)\)，\(Y = \sin X\)。求 \(f_Y\)。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：\(\sin\) 在 \((-\frac\pi2, \frac\pi2)\) 嚴格遞增，用定理 2。\(h(y) = \arcsin y\)，\(h'(y) = \frac{1}{\sqrt{1 - y^2}}\)。</p>
+<p>\(f_Y(y) = \frac1\pi \cdot \frac{1}{\sqrt{1-y^2}}\)，\(-1 &lt; y &lt; 1\)（反正弦分配，arcsine distribution）。兩端趨近無限大：\(\sin\) 在 \(\pm\frac\pi2\) 附近很平，\(x\) 被壓縮到 \(y = \pm1\) 附近。</p>
+<p>如果改成 \(X \sim U(0, \pi)\)，\(\sin\) 就不是一對一了，要用分支公式，答案變成 \(\frac{2}{\pi\sqrt{1-y^2}}\)，\(0 &lt; y &lt; 1\)。可以自己驗證看看。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">中</span></p>
+<p>\(X\) 的 CDF 是 \(F(x) = 1 - e^{-x^2/\theta}\)，\(x &gt; 0\)，\(\theta &gt; 0\)。(a) 求 \(X\) 的 pdf。(b) 你只有 \(U(0,1)\) 的亂數 \(U\)。把 \(X\) 寫成 \(U\) 的函數，讓它有這個分配。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(f(x) = \frac{2x}{\theta} e^{-x^2/\theta}\)，\(x &gt; 0\)。</p>
+<p>(b) <strong>方法</strong>：定理 4(b)。解 \(u = 1 - e^{-x^2/\theta}\)：\(x = \sqrt{-\theta\ln(1 - u)}\)。所以 \(X = \sqrt{-\theta\ln(1 - U)}\)。因為 \(1 - U\) 也是 \(U(0,1)\)，寫成 \(\sqrt{-\theta\ln U}\) 也對。第 9 段的模擬驗證了這個答案。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9<span class="tag">易</span></p>
+<p>\(Z \sim N(0,1)\)，\(Y = |Z|\)。求 \(f_Y\) 和 \(E[Y]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：CDF 法。對 \(y &gt; 0\)，\(F_Y(y) = P(-y \le Z \le y) = 2\Phi(y) - 1\)，微分得 \(f_Y(y) = 2\varphi(y) = \sqrt{\tfrac2\pi}\, e^{-y^2/2}\)，\(y &gt; 0\)（半常態分配，half-normal distribution）。</p>
+<p>\(E[Y] = \int_0^\infty y \sqrt{\tfrac2\pi} e^{-y^2/2}dy = \sqrt{\tfrac2\pi} \approx 0.798\)。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">考研難度</span></p>
+<p>(a) 設 \(X\) 的 CDF \(F\) 連續且嚴格遞增。證明 \(F(X) \sim U(0,1)\)。<br>
+(b) 舉例說明：\(X\) 是離散型時，\(F(X)\) 不是均勻分配。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 見推導 4.3。評分重點：(1) 先說明 \(F(X) \in [0, 1]\)；(2) 指出「嚴格遞增」用在 \(F(X) \le u \iff X \le F^{-1}(u)\) 這一步；(3) 最後要寫出 \(P(F(X) \le u) = u\) 對所有 \(u \in (0,1)\) 成立，並說明這是 \(U(0,1)\) 的 CDF。</p>
+<p>(b) \(X \sim \text{Bernoulli}(p)\)：\(F(0) = 1 - p\)、\(F(1) = 1\)。所以 \(F(X)\) 只取 \(1-p\) 和 \(1\) 兩個值，是離散型，不可能是均勻分配。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，模仿各校的出題風格，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央風格</span></p>
+<p class="small muted">風格特徵：多小題的推導鏈，最後要求解釋。</p>
+<p>\(X\) 的 pdf 是 \(f(x \mid \theta) = \theta x^{\theta - 1}\)，\(0 &lt; x &lt; 1\)，\(\theta &gt; 0\)。<br>
+(a)（8%）求 \(Y = -\theta\ln X\) 的 pdf，並指出它的分配。<br>
+(b)（6%）\(Y\) 的分配和 \(\theta\) 有沒有關係？這個性質在統計推論上有什麼用處？<br>
+(c)（6%）求 \(X\) 的中位數。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(g(x) = -\theta\ln x\) 在 \((0,1)\) 嚴格遞減，\(\mathcal Y = (0, \infty)\)。\(h(y) = e^{-y/\theta}\)，\(|h'(y)| = \frac1\theta e^{-y/\theta}\)。</p>
+$$f_Y(y) = \theta\big(e^{-y/\theta}\big)^{\theta-1} \cdot \frac1\theta e^{-y/\theta} = e^{-y(\theta-1)/\theta - y/\theta} = e^{-y}, \quad y &gt; 0.$$
+<p>所以 \(Y \sim \text{Exp}(1)\)。評分重點：寫出單調性、新的支撐集合和 \(|h'|\)。</p>
+<p>(b) 沒有關係，\(Y\) 的分配完全不含 \(\theta\)。這樣的量稱為<strong>樞紐量</strong>（pivotal quantity）。例如取 \(a, b\) 使 \(P(a \le Y \le b) = 0.95\)，就有 \(P\!\left(\frac{a}{-\ln X} \le \theta \le \frac{b}{-\ln X}\right) = 0.95\)，得到 \(\theta\) 的 95% 信賴區間。U6 會正式學。（模擬驗證：取 \(a, b\) 為 \(\text{Exp}(1)\) 的 2.5%、97.5% 分位數，覆蓋率約 0.95。）</p>
+<p>(c) \(F(x) = x^\theta\)。\(m^\theta = \frac12\)，\(m = 2^{-1/\theta}\)。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台大風格</span></p>
+<p class="small muted">風格特徵：題目很短，難點在選對工具。</p>
+<p>(a)（7 分）\(X\) 的 CDF \(F\) 連續且嚴格遞增。求 \(Y = -\ln F(X)\) 的分配。<br>
+(b)（8 分）\(U \sim U(0,1)\)。求 \(W = \min(U, 1 - U)\) 的分配。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) <strong>工具</strong>：機率積分轉換。\(F(X) \sim U(0,1)\)，再由練習 1 的同一種計算，\(-\ln U \sim \text{Exp}(1)\)。所以 \(Y \sim \text{Exp}(1)\)，和 \(F\) 是什麼無關。</p>
+<p>(b) <strong>工具</strong>：\(\min\) 不是可微的單調函數，用 CDF 法。\(W\) 的值在 \([0, \frac12]\)。對 \(0 \le w \le \frac12\)：</p>
+$$P(W \le w) = P(U \le w \ \text{或}\ 1 - U \le w) = P(U \le w) + P(U \ge 1 - w) = 2w.$$
+<p class="why">兩個事件不相交，因為 \(w \le \frac12\) 時 \(w \le 1 - w\)。</p>
+<p>所以 \(W \sim U(0, \frac12)\)。直覺：\(W\) 是 \(U\) 到最近端點的距離，對稱地把 \((0,1)\) 摺成一半。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：有應用情境，給數字，要算出機率。</p>
+<p>某感測器的輸出電壓 \(V\)（伏特）的 pdf 是 \(f(v) = \frac38 v^2\)，\(0 \le v \le 2\)。接在 \(4\,\Omega\) 的電阻上，消耗功率 \(P = V^2/4\)（瓦）。<br>
+(1)（5%）求 \(P\) 的 pdf。<br>
+(2)（5%）求功率超過 0.25 瓦的機率。<br>
+(3)（5%）求平均功率 \(E[P]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) \(v \ge 0\) 時 \(v^2/4\) 嚴格遞增，\(P \in [0, 1]\)。\(h(p) = 2\sqrt p\)，\(h'(p) = 1/\sqrt p\)。</p>
+$$f_P(p) = \frac38 (2\sqrt p)^2 \cdot \frac{1}{\sqrt p} = \frac32\sqrt p, \quad 0 \le p \le 1.$$
+<p>(2) \(P(P &gt; 0.25) = \int_{0.25}^1 \frac32\sqrt p\,dp = 1 - 0.25^{3/2} = 1 - 0.125 = 0.875\)。<br>
+檢查：\(P &gt; 0.25 \iff V &gt; 1\)，\(P(V &gt; 1) = 1 - \frac18 = 0.875\)。一樣。</p>
+<p>(3) \(E[P] = \int_0^1 p \cdot \frac32\sqrt p\,dp = \frac32 \cdot \frac25 = 0.6\) 瓦。或直接用 \(E[V^2]/4 = 2.4/4 = 0.6\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>用亂數把推導出來的結論「做出來」，再和理論 pdf 疊在一起比較。下載 <a href="../sims/u0a_transform.py" download><code>sims/u0a_transform.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u0a_transform.py</pre>
+<p>程式會印出每個實驗的 KS 檢定 (Kolmogorov–Smirnov test) p 值。p 值很小（例如小於 0.001）就代表模擬結果和推導不合，推導很可能有錯。我執行的結果：</p>
+<pre class="code">實驗 1：Y = -ln X，X ~ U(0,1)
+  Y ~ Exp(1)                         KS 檢定 p 值 = 0.907  ✓ 符合
+實驗 2：完整例題 Y = X²，X ~ U(-1, 2)
+  Y 的 CDF 符合分段公式               KS 檢定 p 值 = 0.715  ✓ 符合
+  P(Y > 1)：模擬 0.3329，理論 1/3 = 0.3333
+實驗 3：Z² ~ χ²₁
+  Z² ~ χ²₁ = Gamma(1/2, 2)           KS 檢定 p 值 = 0.855  ✓ 符合
+  E[Z²]：模擬 0.9988，理論 1；Var(Z²)：模擬 2.0058，理論 2
+實驗 4：機率積分轉換與逆轉換抽樣
+  F(X) ~ U(0,1)，X ~ Gamma(3, 2)      KS 檢定 p 值 = 0.293  ✓ 符合
+  √(−θ ln(1−U)) 的 CDF = 1 − e^{−x²/θ} KS 檢定 p 值 = 0.784  ✓ 符合</pre>
+
+<figure class="wide"><img src="../assets/fig/u0a-chi2.png" alt="Z 平方的模擬直方圖與卡方一的 pdf 吻合"><figcaption>實驗 3：\(Z^2\) 的直方圖和 \(\chi^2_1\) 的 pdf（推導 4.2）。</figcaption></figure>
+<figure class="wide"><img src="../assets/fig/u0a-pit.png" alt="左：Gamma 分配經過自己的 CDF 後變成均勻分配；右：用均勻亂數經逆轉換造出的分配與目標 pdf 吻合"><figcaption>實驗 4：左邊是定理 4(a)，右邊是定理 4(b) 和練習 8。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 把實驗 2 改成 \(X \sim U(-2, 1)\)。<strong>先預測</strong>：pdf 的跳躍會在哪裡？跳躍後剩幾分之幾？再執行看看。<br>
+(b) 在實驗 1 加一行，模擬 \(-2\ln X\)，和 \(\chi^2_2\) 的 pdf 比較（練習 1）。<br>
+(c) 用逆轉換抽樣造出柯西分配（半完成例題 6.2），算前 \(n\) 個樣本的平均數，畫出 \(n\) 從 1 到 10000 的走勢。它會穩定下來嗎？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 這次是正分支先出界：\(\sqrt y = 1\) 時 \(y = 1\)。\(0 &lt; y &lt; 1\) 兩支都在，\(1 \le y &lt; 4\) 只剩負分支。pdf 是 \(\frac{1}{3\sqrt y}\) 和 \(\frac{1}{6\sqrt y}\)，跟原本一模一樣，因為 \(U(-2, 1)\) 是 \(U(-1, 2)\) 的鏡像，平方後分不出差別。</p>
+<p>(b) 直方圖會貼在 \(\frac12 e^{-y/2}\) 上。</p>
+<p>(c) 不會穩定。它每隔一段就被一個極大的值拉走，因為柯西分配沒有平均數。U2 會說明為什麼大數法則在這裡不成立。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看左欄的問題，自己說出答案，再打開核對。這也是主動回想。</p>
+<div class="recall">
+<details><summary>求 \(Y = g(X)\) 的分配，三個方法分別什麼時候用？</summary><div class="body">
+<ul>
+<li><strong>CDF 法</strong>：永遠可以用。多對一、分段、\(\min\)、\(\max\)、題目給 CDF 時優先考慮。</li>
+<li><strong>單調公式</strong> \(f_Y(y) = f_X(h(y))\,|h'(y)|\)：\(g\) 在支撐集合上嚴格單調、可微時最快。</li>
+<li><strong>分支公式</strong> \(\sum_i f_X(h_i(y))\,|h_i'(y)|\)：多對一但每段單調時用。<strong>要檢查每個 \(y\) 有幾個分支落在支撐集合裡</strong>。</li>
+</ul></div></details>
+<details><summary>答案一定要寫的三件事？</summary><div class="body"><p>(1) 新的支撐集合（看整段的最小值和最大值，不能只代端點）；(2) 分段的分界點（\(h_i(y)\) 碰到原支撐集合端點的地方）；(3) 「其他為 0」。最後檢查積分是不是 1。</p></div></details>
+<details><summary>幾個要背的變換結果？</summary><div class="body">
+<ul>
+<li>\(U \sim U(0,1)\)：\(-\beta\ln U \sim \text{Exp}(\beta)\)；\(-2\ln U \sim \chi^2_2\)。</li>
+<li>\(Z \sim N(0,1)\)：\(Z^2 \sim \chi^2_1 = \text{Gamma}(\tfrac12, 2)\)；\(|Z|\) 是半常態，\(E|Z| = \sqrt{2/\pi}\)。</li>
+<li>\(f(x) = \theta x^{\theta-1}\) 在 \((0,1)\)：\(-\theta\ln X \sim \text{Exp}(1)\)。</li>
+<li>\(F\) 連續：\(F(X) \sim U(0,1)\)；\(F^{-1}(U) \sim F\)。</li>
+<li>\(Y = \mu + \sigma Z\)：\(f_Y(y) = \frac1\sigma f_Z(\frac{y-\mu}{\sigma})\)。</li>
+<li>\(\Gamma(\tfrac12) = \sqrt\pi\)；\(\Gamma(\alpha + 1) = \alpha\Gamma(\alpha)\)。</li>
+</ul></div></details>
+<details><summary>Exp 和 Gamma 的參數化陷阱？</summary><div class="body"><p>本講義（Wackerly）：\(\text{Exp}(\beta)\) 的平均數是 \(\beta\)，pdf \(\frac1\beta e^{-x/\beta}\)。速率參數化 \(\lambda e^{-\lambda x}\) 的平均數是 \(1/\lambda\)。作答時先寫明你用哪一種。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>不看筆記，寫出定理 2 的公式和兩個條件（嚴格單調、可微）。</li>
+<li>能用 CDF 法推出定理 2，並說明遞減時絕對值從哪裡來。</li>
+<li>給一個多對一的 \(g\) 和有界的支撐集合，能正確找出分界點（完整例題、練習 7 的延伸）。</li>
+<li>能推出 \(Z^2 \sim \chi^2_1\)，並用「認核」確認常數。</li>
+<li>能證明機率積分轉換，也能寫出逆轉換抽樣的公式（練習 8、練習 10）。</li>
+<li>第 8 段三題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>（7th ed.）：Ch 4（連續型隨機變數、常見分配）；Ch 6.1–6.4（函數的分配：CDF 法、變換法）。<span class="muted">章節編號依第 7 版，請對照你手上的版本。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：2.4 連續分配、2.5 CDF、2.6 單變數變數變換、2.10 模擬機率分配。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：4.1–4.3（pdf、期望值、CDF）、4.5–4.6（均勻、指數、常態）、4.7 隨機變數的函數、4.8 亂數生成。</li>
+<li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（2nd ed.）：Ch 5（5.3 均勻分配的普遍性，即逆轉換抽樣）、8.1 變數變換。</li>
+<li>StatProofBook：<a href="https://statproofbook.github.io/P/pdf-sifct.html">嚴格遞增函數的 pdf</a>、<a href="https://statproofbook.github.io/P/pdf-sdfct.html">嚴格遞減函數的 pdf</a>、<a href="https://statproofbook.github.io/P/cdf-pit.html">機率積分轉換</a>、<a href="https://statproofbook.github.io/P/cdf-itm.html">逆轉換法</a>。</li>
+<li>mavam/stat-cookbook：常見分配表（核對 3.2 的參數化）。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用二十萬到四十萬次的 Monte Carlo 模擬交叉核對（62 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><span></span><a href="../index.html">目錄</a><span class="muted">下一單元 U0-B（製作中）</span></nav>
+</main>
+</body>
+</html>

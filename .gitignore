@@ -1,0 +1,16 @@
+# 只公開網頁需要的檔案；其他（sources、verify、OUTLINE.md 等）只留在本機
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/units/
+!/assets/
+!/sims/
+
+# 下載的教材與考古題（版權）——絕對不能 push（上面的白名單已排除，這裡再明確寫一次）
+sources/
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

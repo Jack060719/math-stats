@@ -1,0 +1,25 @@
+/* 數理統計講義專用：接在 style.css、lesson.css 之後載入 */
+figure.wide img { width: 100%; max-width: 44rem; }
+figure.wide figcaption { text-align: left; }
+.recall details { background: var(--soft); }
+.recall details > summary { color: var(--fg); font-weight: 600; }
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { padding-left: 1.6em; position: relative; }
+.checklist li::before { content: "☐"; position: absolute; left: 0; color: var(--muted); }
+.refs li { margin: .4rem 0; }
+.mistake ul { margin: .3rem 0; }
+.work ul { margin: .3rem 0; }
+.sub strong { color: var(--fg); }
+/* 首頁 */
+.units .lesson .meta { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.sched td, .sched th { font-size: .9rem; padding: .3rem .5rem; }
+.sched tr.review td { background: var(--ok-soft); }
+.sched tr.now td { background: var(--accent-soft); font-weight: 600; }
+.sched tr.unitrow.ready td:nth-child(3) a { font-weight: 600; }
+/* 章節列：10 個標籤在窄螢幕改成可左右滑 */
+@media (max-width: 820px) {
+  .chips { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips a { flex: 0 0 auto; padding: 0 .75rem; font-size: .85rem; }
+}
+.sched td:nth-child(-n+2) { white-space: nowrap; }

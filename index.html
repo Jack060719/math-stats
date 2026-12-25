@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>數理統計自學講義</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/ms.css">
+</head>
+<body>
+<main>
+<h1>數理統計自學講義</h1>
+<p class="sub">研究所入學考試準備（117 學年度）．每週 5 小時．範圍依台大、中央、台科、北科考古題分析調整。<br>
+打勾是你自己確認「自我檢查」全部做到了才勾。勾選和作答紀錄只存在這台裝置的瀏覽器裡。</p>
+<p class="progress" id="progress"></p>
+
+<h2>單元目錄</h2>
+<div id="units" class="units"></div>
+
+<h2>進度表</h2>
+<p class="small muted">每週 3.5 小時新內容 + 1.5 小時複習（前面單元的混合練習 1 小時、遮住小抄回想 0.5 小時）。藍底是這一週，綠底是綜合複習週。</p>
+<div class="tw"><table class="sched"><thead><tr><th>週</th><th>週一</th><th>新內容（3.5h）</th><th>複習（1.5h）</th></tr></thead><tbody id="sched"></tbody></table></div>
+<p class="small muted">W31–W54（2027-08-02 → 2028-01-16）是考前階段：每週一份依各校風格自己出的模擬卷 2.5 小時、錯題回到對應單元重做 1.5 小時、間隔回想 1 小時。台科筆試約在 1 月下旬，最後一週只做輕量複習。</p>
+
+<hr>
+<p class="small muted">教學設計依據：worked examples 與逐步拿掉提示、主動回想、間隔練習、混合練習。每單元都有：開頭回想題 → 動機 → 定義與定理 → 推導 → 完整例題 → 半完成例題 → 練習題 → 考古題風格題 → Python 模擬 → 重點小抄。<br>
+講義是自己重新講解與設計的題目；各單元結尾列出參考的教材章節。考古題風格題是模仿出題風格自己出的，不是考古題原文。</p>
+</main>
+
+<script>
+// 單元：[id, 名稱, 主題, 時數]
+const UNITS = [
+  ["u0a", "U0-A", "單變數連續分配與變數變換（CDF 法、單調變換、機率積分轉換）", 5],
+  ["u0b", "U0-B", "聯合、條件分配與多變數變換（全期望與全變異數、階層模型、Jacobian）", 7],
+  ["u0c", "U0-C", "動差生成函數與順序統計量", 5],
+  ["u1", "U1", "抽樣分配：X̄ 與 S²、χ²、t、F", 6],
+  ["u2", "U2", "極限定理：收斂模式、大數法則、CLT、Slutsky、Delta method", 7],
+  ["u3", "U3", "點估計：動差法、MLE、偏誤與 MSE、一致性、Bayes 估計量", 9],
+  ["u4", "U4", "充分統計量：因式分解、最小充分、完備性、指數族", 7],
+  ["u5", "U5", "UMVUE：Rao-Blackwell、Lehmann-Scheffé、Fisher 資訊量、Cramér-Rao", 8],
+  ["u6", "U6", "區間估計：樞紐量法、大樣本區間、樣本數", 5],
+  ["u7", "U7", "檢定基礎：型一／型二錯誤、檢定力、p 值", 4],
+  ["u8", "U8", "最強力檢定：Neyman-Pearson、UMP、MLR 與 Karlin-Rubin", 6],
+  ["u9", "U9", "概似比檢定與 Wilks 定理", 6],
+  ["u10", "U10", "應用統計方法：t 檢定、ANOVA、迴歸、χ² 檢定", 8],
+];
+const READY = new Set(["u0a"]);   // 已完成並通過品質檢查的單元
+
+// 進度表：[週, 週一, 新內容, 複習, 是否為綜合複習週]
+const WEEKS = [
+  [1, "2027-01-04", "U0-A", "Wackerly ch2–3 機率基礎"],
+  [2, "2027-01-11", "U0-A 收尾 → U0-B", "Wackerly ch4"],
+  [3, "2027-01-18", "U0-B", "U0-A"],
+  [4, "2027-01-25", "U0-B 收尾 → U0-C", "U0-A"],
+  [5, "2027-02-01", "U0-C（3h）", "U0-A、U0-B"],
+  [6, "2027-02-08", "R1 綜合複習週：U0 混合題組 + 台科風格小考", "", 1],
+  [7, "2027-02-15", "U1", "U0-B"],
+  [8, "2027-02-22", "U1 收尾 → U2", "U0-C"],
+  [9, "2027-03-01", "U2", "U0-A、U1"],
+  [10, "2027-03-08", "U2 收尾（2.5h）", "U1、U0-B"],
+  [11, "2027-03-15", "R2 綜合複習週：U0–U2 混合 + 中央風格小考", "", 1],
+  [12, "2027-03-22", "U3", "U2"],
+  [13, "2027-03-29", "U3", "U1、U0-C"],
+  [14, "2027-04-05", "U3 收尾 → U4", "U2"],
+  [15, "2027-04-12", "U4", "U3"],
+  [16, "2027-04-19", "U4 收尾 → U5", "U3、U0-B"],
+  [17, "2027-04-26", "U5", "U4"],
+  [18, "2027-05-03", "U5 收尾（3h）", "U3、U2"],
+  [19, "2027-05-10", "R3 綜合複習週：U0–U5（MLE、UMVUE 推導鏈）+ 中央風格模擬卷", "", 1],
+  [20, "2027-05-17", "U6", "U5"],
+  [21, "2027-05-24", "U6 收尾 → U7", "U4、U1"],
+  [22, "2027-05-31", "U7 收尾 → U8", "U6"],
+  [23, "2027-06-07", "U8", "U5、U2"],
+  [24, "2027-06-14", "U8 收尾 → U9", "U7、U4"],
+  [25, "2027-06-21", "U9", "U8、U3"],
+  [26, "2027-06-28", "R4 綜合複習週：U0–U9 全範圍 + 台大風格模擬卷", "", 1],
+  [27, "2027-07-05", "U10", "U9、U6"],
+  [28, "2027-07-12", "U10", "U7、U1"],
+  [29, "2027-07-19", "U10 收尾（1h）", "U0–U9 混合"],
+  [30, "2027-07-26", "R5 綜合複習週：全範圍 + 台科、北科風格模擬卷", "", 1],
+];
+
+const name = id => UNITS.find(u => u[0] === id)?.[1];
+const link = s => s.replace(/U(\d+)(-[ABC])?/g, m => { const u = UNITS.find(x => x[1] === m); return u && READY.has(u[0]) ? `<a href="units/${u[0]}.html">${m}</a>` : m; });
+const stat = id => { try { return JSON.parse(localStorage.getItem("ms-stat-" + id)); } catch { return null; } };
+
+const root = document.getElementById("units");
+for (const [id, label, desc, hrs] of UNITS) {
+  const ready = READY.has(id), key = "ms-done-" + id, s = stat(id);
+  const row = document.createElement("div");
+  row.className = "lesson" + (ready ? "" : " todo");
+  const meta = ready && s ? `已做 ${s.done}/${s.total} 題${s.redo ? `，要再練 ${s.redo} 題` : ""}` : `${hrs} 小時`;
+  row.innerHTML =
+    `<input type="checkbox" aria-label="${label} 完成" ${localStorage.getItem(key) === "1" ? "checked" : ""} ${ready ? "" : "disabled"}>` +
+    `<span class="t">${ready ? `<a href="units/${id}.html">${label}</a>` : label}` +
+    `<span class="d">${desc}${ready ? "" : "（製作中）"}</span></span><span class="meta">${meta}</span>`;
+  row.querySelector("input").addEventListener("change", e => { localStorage.setItem(key, e.target.checked ? "1" : "0"); updateProgress(); });
+  root.appendChild(row);
+}
+function updateProgress() {
+  const d = UNITS.filter(([id]) => localStorage.getItem("ms-done-" + id) === "1").length;
+  document.getElementById("progress").textContent = `進度：${d} / ${UNITS.length} 個單元（已上線 ${READY.size} 個）`;
+}
+updateProgress();
+
+const today = new Date(), tb = document.getElementById("sched");
+for (const [w, mon, nw, rv, review] of WEEKS) {
+  const start = new Date(mon + "T00:00:00"), end = new Date(start.getTime() + 7 * 864e5);
+  const tr = document.createElement("tr");
+  tr.className = (review ? "review " : "") + (today >= start && today < end ? "now" : "");
+  tr.innerHTML = `<td>W${String(w).padStart(2, "0")}</td><td>${mon.slice(5)}</td><td>${link(nw)}</td><td>${link(rv)}</td>`;
+  tb.appendChild(tr);
+}
+</script>
+</body>
+</html>
