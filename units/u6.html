@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U6 區間估計</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u6">
+<nav class="topnav"><a href="u5.html">← U5</a><a href="../index.html">目錄</a><span class="muted">下一單元 U7（製作中）</span></nav>
+<h1>U6　區間估計</h1>
+<p class="sub">預估 5 小時（進度表 W12–W14）．先修：U1、U2；Wackerly 的「估計」一章中的信賴區間。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U1（\(t\)、\(\chi^2\) 和查表）、U2（CLT）、U0-C（Gamma 的和）。這一單元的每個區間都是把它們「反過來用」。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　查表</p>
+<p class="eq">\(t_{0.025, 9} =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2.262" data-h="U1 第 3 段的表。" style="width:6ch" aria-label="t">
+\(z_{0.05} =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.645" data-h="單尾 5%。" style="width:6ch" aria-label="z"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>雙尾 95% 用 \(z_{0.025} = 1.96\) 或 \(t_{0.025, \nu}\)；單尾 95% 用 \(z_{0.05} = 1.645\)。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　樣本變異數的分配</p>
+<p>常態母體，\(n = 10\)：\(\frac{9S^2}{\sigma^2} \sim\) <select class="in" data-a="χ²₉" data-h="U1 定理 2(b)。" aria-label="分配"><option value="">?</option><option>χ²₉</option><option>χ²₁₀</option><option>t₉</option><option>F₉,₁₀</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\((n-1)S^2/\sigma^2 \sim \chi^2_{n-1}\)，只在常態母體成立。推導 4.2 把它反過來得到 \(\sigma^2\) 的區間。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　比例的近似分配</p>
+<p>\(\hat p\) 是 \(n\) 次 Bernoulli(\(p\)) 的比例。由 CLT，\(\hat p \approx N\big(p, \ ?\big)\)，變異數是 <select class="in" data-a="p(1 − p)/n" data-h="Bernoulli 的變異數 p(1 − p)，再除以 n。" aria-label="變異數"><option value="">?</option><option>p(1 − p)/n</option><option>p/n</option><option>np(1 − p)</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\hat p = \bar X\)，\(\operatorname{Var}(\hat p) = p(1-p)/n\)。造區間時 \(p\) 未知，用 \(\hat p\) 代入。</p></div>
+
+<div class="task" id="r4"><p class="tl">回想 4　指數的和</p>
+<p>\(X_1, \dots, X_5\) iid \(\text{Exp}(\beta)\)。\(\sum X_i \sim \text{Gamma}(5, \beta)\)，所以 \(\frac{2}{\beta}\sum X_i \sim \text{Gamma}(5, 2) = \chi^2_k\)，\(k =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="10" data-h="χ²_k = Gamma(k/2, 2)。" style="width:4ch" aria-label="k"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>Gamma 的尺度參數乘以常數：\(c\cdot\text{Gamma}(\alpha, \beta) = \text{Gamma}(\alpha, c\beta)\)。\(\frac2\beta\cdot\text{Gamma}(5, \beta) = \text{Gamma}(5, 2) = \chi^2_{10}\)。一般是 \(\chi^2_{2n}\)。</p></div>
+
+<div class="q" id="r5"><p class="qh">回想 5　證明（紙筆）</p>
+<p>用 MGF 證明：\(X_1, \dots, X_n\) iid \(\text{Exp}(\beta)\) 時，\(\frac2\beta\sum X_i \sim \chi^2_{2n}\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(M_{\sum X_i}(t) = (1 - \beta t)^{-n}\)。由 U0-C 定理 4，\(M_{(2/\beta)\sum X_i}(t) = M_{\sum X_i}(2t/\beta) = (1 - 2t)^{-n} = (1 - 2t)^{-2n/2}\)，是 \(\chi^2_{2n}\) 的 MGF。∎</p>
+<p class="why">這個量的分配不含 \(\beta\)，叫做<strong>樞紐量</strong>（pivot）。半完成例題 6.2 用它造 \(\beta\) 的區間。</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>點估計只給一個數字，沒有說明它可能差多少。<strong>信賴區間</strong>（confidence interval, CI）給一個範圍，並附上「這個方法有多可靠」的保證。</p>
+<ul>
+<li>四校每年都考。台科、北科多半給資料算平均數、比例、變異數的區間和<strong>樣本數</strong>；中央會考用<strong>樞紐量</strong>推導非常態母體（指數、均勻）的區間。</li>
+<li>台大工工的英文選擇題很常考<strong>信賴水準的解讀</strong>，以及「樣本數變 4 倍，寬度變多少」這類觀念。</li>
+<li>U7 的檢定和信賴區間是一體兩面：區間外的值就是會被拒絕的值。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u6-cover.png" alt="從同一個常態母體重複抽樣 50 次，每次畫出 95% 的 t 區間，大部分蓋住真正的平均數，少數幾條沒蓋住，以紅色標示"><figcaption>從同一個母體抽 50 組樣本，各畫一條 95% 的 \(t\) 區間。真正的 \(\mu\)（黑線）是固定的；<strong>變的是區間</strong>。長期來說約 95% 的區間會蓋住 \(\mu\)，紅色的是沒蓋住的。這一次 50 條裡只有 41 條蓋住，比 95% 少，是隨機波動：只看 50 條，比例本身也會變動（第 9 段重複二十萬次，覆蓋率是 0.950）。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+<p class="key-p"><strong>定義 1</strong>：由樣本算出的兩個統計量 \(L &lt; U\)，若 \(P(L \le \theta \le U) = 1 - \alpha\)，則 \([L, U]\) 稱為 \(\theta\) 的 \(100(1-\alpha)\%\) <strong>信賴區間</strong>，\(1 - \alpha\) 稱為<strong>信賴係數</strong>（信賴水準）。</p>
+<p class="key-p"><strong>解讀</strong>：機率是針對「還沒抽樣之前的隨機區間」說的。抽樣後算出 \([48.1, 53.1]\)，它要嘛蓋住 \(\mu\)、要嘛沒有，不能說「\(\mu\) 有 95% 的機率在 48.1 和 53.1 之間」。正確說法：「用這個方法造的區間，長期約 95% 會蓋住 \(\mu\)」。</p>
+<p class="key-p"><strong>定義 2（樞紐量，pivotal quantity）</strong>：\(Q(X_1, \dots, X_n; \theta)\) 是樣本和參數的函數，它的分配<strong>不依賴 \(\theta\)</strong>。<strong>樞紐量法</strong>：找 \(a, b\) 使 \(P(a \le Q \le b) = 1 - \alpha\)，再把不等式解成 \(L \le \theta \le U\)。</p>
+
+<h3>常用的信賴區間（雙尾，\(100(1-\alpha)\%\)）</h3>
+<div class="tw"><table>
+<tr><th>參數</th><th>條件</th><th>區間</th></tr>
+<tr><td>\(\mu\)</td><td>常態，\(\sigma\) 已知；或大樣本</td><td>\(\bar x \pm z_{\alpha/2}\dfrac{\sigma}{\sqrt n}\)（大樣本時 \(\sigma\) 用 \(s\) 代）</td></tr>
+<tr><td>\(\mu\)</td><td>常態，\(\sigma\) 未知</td><td>\(\bar x \pm t_{\alpha/2,\,n-1}\dfrac{s}{\sqrt n}\)</td></tr>
+<tr><td>\(p\)</td><td>大樣本（\(n\hat p \ge 5\)、\(n(1-\hat p) \ge 5\)）</td><td>\(\hat p \pm z_{\alpha/2}\sqrt{\dfrac{\hat p(1-\hat p)}{n}}\)</td></tr>
+<tr><td>\(\sigma^2\)</td><td>常態</td><td>\(\Big[\dfrac{(n-1)s^2}{\chi^2_{\alpha/2,\,n-1}},\ \dfrac{(n-1)s^2}{\chi^2_{1-\alpha/2,\,n-1}}\Big]\)</td></tr>
+<tr><td>\(\beta\)</td><td>\(\text{Exp}(\beta)\)</td><td>\(\Big[\dfrac{2\sum x_i}{\chi^2_{\alpha/2,\,2n}},\ \dfrac{2\sum x_i}{\chi^2_{1-\alpha/2,\,2n}}\Big]\)</td></tr>
+<tr><td>\(\theta\)</td><td>\(U(0, \theta)\)</td><td>\(\big[x_{(n)},\ x_{(n)}/\alpha^{1/n}\big]\)</td></tr>
+</table></div>
+<p><strong>邊際誤差</strong>（margin of error）\(E\)：區間的半寬，例如 \(z_{\alpha/2}\sigma/\sqrt n\)。<strong>單尾信賴界</strong>：例如 \(\mu\) 的 95% 下界 \(\bar x - z_{0.05}\sigma/\sqrt n\)（臨界值用 \(\alpha\) 而不是 \(\alpha/2\)）。</p>
+
+<p class="key-p"><strong>定理 1（樣本數）</strong>：要讓邊際誤差 \(\le E\)：</p>
+$$\text{平均數：}\ n \ge \Big(\frac{z_{\alpha/2}\,\sigma}{E}\Big)^2, \qquad \text{比例：}\ n \ge \frac{z_{\alpha/2}^2\,p^*(1-p^*)}{E^2}.$$
+<p>\(p^*\) 是事前估計值；沒有時用 \(p^* = 0.5\)（\(p(1-p)\) 最大，最保守）。算出來<strong>無條件進位</strong>。</p>
+<p class="key-p"><strong>寬度的性質</strong>：寬度 \(\propto 1/\sqrt n\)：要減半，樣本數要 4 倍。信賴水準越高，區間越寬。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>「\(\mu\) 有 95% 的機率落在這個區間」</strong>：\(\mu\) 是固定的常數，算出來的區間也是固定的。</li>
+<li><strong>小樣本、\(\sigma\) 未知還用 \(z\)</strong>：要用 \(t_{n-1}\)，區間會寬一點。</li>
+<li><strong>變異數的區間寫成 \(s^2 \pm \ldots\)</strong>：\(\chi^2\) 不對稱，區間也不對稱；大的臨界值放在<strong>左端點</strong>的分母。</li>
+<li><strong>非常態母體也用 \(\chi^2\) 區間</strong>：U1 說過 \(S^2\) 的卡方分配對常態非常敏感，覆蓋率會差很多（第 9 段）。</li>
+<li><strong>樣本數四捨五入</strong>：要無條件進位，否則達不到要求。</li>
+<li><strong>單尾界用 \(z_{\alpha/2}\)</strong>：單尾的 95% 用 1.645，不是 1.96。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 \(t\) 區間：反解樞紐量</h3>
+<p>\(T = \frac{\bar X - \mu}{S/\sqrt n} \sim t_{n-1}\)，分配不含 \(\mu\)，是樞紐量。</p>
+$$\begin{aligned}1 - \alpha &= P\Big(-t_{\alpha/2} \le \frac{\bar X - \mu}{S/\sqrt n} \le t_{\alpha/2}\Big) \\ &= P\Big(\bar X - t_{\alpha/2}\frac{S}{\sqrt n} \le \mu \le \bar X + t_{\alpha/2}\frac{S}{\sqrt n}\Big).\end{aligned}$$
+<p class="why">中間的不等式同乘 \(S/\sqrt n &gt; 0\)，再移項、乘 \(-1\)（不等號反向）。這就是 U1 完整例題 (c) 的反過來。</p>
+
+<h3>4.2 變異數的區間</h3>
+<p>\(Q = \frac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}\)。兩尾各放 \(\alpha/2\)：</p>
+$$\begin{aligned}1 - \alpha &= P\Big(\chi^2_{1-\alpha/2} \le \frac{(n-1)S^2}{\sigma^2} \le \chi^2_{\alpha/2}\Big) \\ &= P\Big(\frac{(n-1)S^2}{\chi^2_{\alpha/2}} \le \sigma^2 \le \frac{(n-1)S^2}{\chi^2_{1-\alpha/2}}\Big).\end{aligned}$$
+<p class="why">取倒數時不等號反向，所以大的臨界值 \(\chi^2_{\alpha/2}\) 跑到左端點。\(\sigma\) 的區間把兩端開根號即可。</p>
+
+<h3>4.3 \(U(0, \theta)\)：用最大值當樞紐量</h3>
+<p>\(Q = X_{(n)}/\theta\) 的 CDF 是 \(P(Q \le q) = q^n\)，\(0 &lt; q &lt; 1\)，不含 \(\theta\)。因為 \(Q \le 1\) 一定成立，取 \(P(a \le Q \le 1) = 1 - a^n = 1 - \alpha\)，\(a = \alpha^{1/n}\)：</p>
+$$P\big(\alpha^{1/n} \le X_{(n)}/\theta \le 1\big) = P\big(X_{(n)} \le \theta \le X_{(n)}/\alpha^{1/n}\big) = 1 - \alpha.$$
+<details class="fold th"><summary>先想一下：為什麼不像 \(t\) 區間那樣兩尾各放 \(\alpha/2\)？</summary><div class="body"><p>兩尾各放一半也可以，得到 \(\big[X_{(n)}/(1-\alpha/2)^{1/n},\ X_{(n)}/(\alpha/2)^{1/n}\big]\)，也是合法的 95% 區間。但 \(Q\) 的密度 \(nq^{n-1}\) 在靠近 1 的地方最大，把整個 \(\alpha\) 放在左尾，區間最短。樞紐量的區間不是唯一的，通常選最短或最方便的。</p></div></details>
+
+<h3>4.4 樣本數公式</h3>
+<p>要 \(z_{\alpha/2}\sigma/\sqrt n \le E\)，兩邊平方移項：\(n \ge (z_{\alpha/2}\sigma/E)^2\)。比例把 \(\sigma^2\) 換成 \(p(1-p)\)；\(p(1-p)\) 在 \(p = \frac12\) 時最大值 \(\frac14\)（U2 練習 10），所以用 0.5 一定夠。</p>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：電池壽命</h2>
+<p>某型電池的壽命（小時）近似常態。抽 10 顆：48, 52, 55, 47, 50, 53, 49, 51, 56, 45。<br>
+(a) 求 \(\mu\) 的 95% 信賴區間。(b) 求 \(\sigma\) 的 95% 信賴區間。(c) 若希望 \(\mu\) 的 95% 區間邊際誤差不超過 2 小時，用 \(s\) 當 \(\sigma\) 的估計，需要多少顆？(d) 解讀 (a) 的區間。</p>
+
+<div class="work"><h4>步驟 1　敘述統計</h4>
+<p>\(\bar x = 506/10 = 50.6\)。偏差平方和 110.4，\(s^2 = 110.4/9 \approx 12.27\)，\(s \approx 3.50\)。</p></div>
+
+<div class="work"><h4>步驟 2　(a) \(t\) 區間</h4>
+<p>常態、\(\sigma\) 未知、\(n = 10\)：用 \(t_{0.025, 9} = 2.262\)。</p>
+$$50.6 \pm 2.262 \times \frac{3.50}{\sqrt{10}} = 50.6 \pm 2.51 \ \Longrightarrow\ [48.09,\ 53.11].$$</div>
+
+<div class="work"><h4>步驟 3　(b) \(\sigma\) 的區間</h4>
+<p>\(\chi^2_{0.025, 9} = 19.023\)，\(\chi^2_{0.975, 9} = 2.700\)。</p>
+$$\sigma^2 \in \Big[\frac{9 \times 12.27}{19.023},\ \frac{9 \times 12.27}{2.700}\Big] = [5.80,\ 40.88],$$
+$$\sigma \in [2.41,\ 6.39].$$
+<p class="why">\(s = 3.50\) 不在區間的正中間，因為 \(\chi^2\) 右偏。區間很寬：10 筆資料對變異數的資訊很少（U1 完整例題 (b) 說過）。</p></div>
+
+<div class="work"><h4>步驟 4　(c) 樣本數</h4>
+<p>\(n \ge (1.96 \times 3.50/2)^2 \approx 11.78\)，進位為 <strong>12 顆</strong>。</p>
+<p class="why">嚴格來說 \(\sigma\) 未知時應該用 \(t\)，而 \(t\) 又依賴 \(n\)，需要試算。考試的標準做法是用 \(z\) 和事前的 \(\sigma\) 估計值，這裡照這個慣例。</p></div>
+
+<div class="work"><h4>步驟 5　(d) 解讀</h4>
+<p>「我們用一個長期有 95% 會蓋住真正平均壽命的方法，得到 [48.09, 53.11] 小時。」不能說「平均壽命有 95% 的機率在這裡面」。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題是比例的區間和樣本數（北科、台科型），第二題是指數母體的樞紐量（中央型）。第二題留空的步驟比較多。</p>
+
+<h3>6.1　問卷的比例</h3>
+<div class="work"><p>調查 500 位顧客，140 位表示會再購買。</p>
+<p><strong>步驟 1（已完成）</strong>：\(\hat p = 140/500 = 0.28\)；\(n\hat p = 140\)、\(n(1 - \hat p) = 360\)，大樣本條件成立。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">標準誤 \(\sqrt{\hat p(1-\hat p)/n} \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.0201|0.020|0.02" data-h="√(0.28 × 0.72/500)。" style="width:6ch" aria-label="標準誤">
+95% 區間下界 <input class="in" inputmode="decimal" autocomplete="off" data-a="0.241|0.2406|0.24" data-h="0.28 − 1.96 × 0.0201。" style="width:6ch" aria-label="下界">
+上界 <input class="in" inputmode="decimal" autocomplete="off" data-a="0.319|0.3194|0.32" data-h="0.28 + 1.96 × 0.0201。" style="width:6ch" aria-label="上界"></p>
+<p class="eq">下次要邊際誤差 \(\le 0.02\)：用 \(p^* = 0.28\) 需要 <input class="in" inputmode="decimal" autocomplete="off" data-a="1937" data-h="1.96² × 0.28 × 0.72 / 0.02² = 1936.2，無條件進位。" style="width:6ch" aria-label="n1">
+人；沒有事前估計（\(p^* = 0.5\)）需要 <input class="in" inputmode="decimal" autocomplete="off" data-a="2401" data-h="1.96² × 0.25 / 0.0004。" style="width:6ch" aria-label="n2"> 人。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(0.28 \pm 1.96 \times 0.0201 = 0.28 \pm 0.039\)，區間 \([0.241, 0.319]\)。</p>
+<p>\(n = 1.96^2 \times 0.2016/0.0004 = 1936.2 \to 1937\)；保守的 \(n = 1.96^2 \times 0.25/0.0004 = 2401\)。有事前估計可以省下約 460 人。</p></div>
+
+<h3>6.2　指數母體：樞紐量法</h3>
+<div class="work"><p>5 個元件的壽命（千小時）總和 \(\sum x_i = 60\)，假設 \(\text{Exp}(\beta)\)。求平均壽命 \(\beta\) 的 95% 信賴區間。</p>
+<p><strong>步驟 1（已完成）</strong>：由回想 5，\(Q = \frac{2\sum X_i}{\beta} \sim \chi^2_{10}\)，是樞紐量。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">查表：\(\chi^2_{0.025, 10} = 20.483\)，\(\chi^2_{0.975, 10} = 3.247\)。\(P(3.247 \le 120/\beta \le 20.483) = 0.95\)。</p>
+<p class="eq">\(\beta\) 的區間下界 <input class="in" inputmode="decimal" autocomplete="off" data-a="5.86|5.858" data-h="120 / 20.483（取倒數，大的臨界值變成下界）。" style="width:6ch" aria-label="下界">
+上界 <input class="in" inputmode="decimal" autocomplete="off" data-a="36.96|36.96|36.958|37.0" data-h="120 / 3.247。" style="width:6ch" aria-label="上界"></p>
+<p>點估計 \(\bar x = 12\) 在區間的 <select class="in" data-a="偏左" data-h="12 離 5.86 比較近。" aria-label="位置"><option value="">?</option><option>正中間</option><option>偏左</option><option>偏右</option></select>；這個區間用到常態假設嗎？<select class="in" data-a="沒有" data-h="只用到指數分配和 MGF。" aria-label="常態?"><option value="">?</option><option>有</option><option>沒有</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\beta \in [120/20.483,\ 120/3.247] = [5.86,\ 36.96]\)。區間不對稱、而且很寬：只有 5 筆資料，而且指數分配本身很分散。這是精確區間，不需要 CLT 或常態。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：哪個參數？母體是常態嗎？\(\sigma\) 已知嗎？大樣本嗎？雙尾還是單尾？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>某尺寸 \(\sigma = 3\) 已知，抽 36 個，\(\bar x = 20.4\)。求 \(\mu\) 的 95% 信賴區間。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(20.4 \pm 1.96 \times 3/6 = 20.4 \pm 0.98\)，區間 \([19.42, 21.38]\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+<p>一個 95% 區間的寬度是 4。(a) 樣本數變成 4 倍，寬度約多少？(b) 同樣的資料改算 99% 區間（\(z_{0.005} = 2.576\)），寬度約多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 寬度 \(\propto 1/\sqrt n\)，變成 2。(b) \(4 \times 2.576/1.96 \approx 5.26\)。信賴水準越高，區間越寬。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>16 根鋼索的斷裂強度（常態）\(\bar x = 82\)、\(s = 4\)。工程師只關心「強度至少多少」，求 \(\mu\) 的 95% 單尾信賴下界。（\(t_{0.05, 15} = 1.753\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(82 - 1.753 \times 4/4 = 80.25\)。「有 95% 的信心，平均強度至少 80.25」。單尾用 \(t_{0.05}\)。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>\(X_1, \dots, X_8\) iid \(U(0, \theta)\)，最大值 \(x_{(8)} = 7.2\)。求 \(\theta\) 的 95% 信賴區間（推導 4.3 的形式）。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\alpha^{1/n} = 0.05^{1/8} \approx 0.688\)。區間 \([7.2,\ 7.2/0.688] = [7.2,\ 10.47]\)。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">中</span></p>
+<p>50 個時段的來客數（Poisson），樣本平均 3.2。用 MLE 的大樣本常態近似（U5），求 \(\lambda\) 的近似 95% 區間。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat\lambda = 3.2\)，近似變異數 \(\frac{1}{nI(\hat\lambda)} = \hat\lambda/n = 0.064\)。\(3.2 \pm 1.96\sqrt{0.064} \approx 3.2 \pm 0.50\)，區間 \([2.70, 3.70]\)。這是「估計值 ± \(z\) × 標準誤」的通用形式。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6　是非題<span class="tag">易</span><span class="tag">台大型</span></p>
+<p>算出 \(\mu\) 的 95% 區間 [10.2, 12.8]。<br>(a) \(\mu\) 有 95% 的機率在 10.2 和 12.8 之間。<br>(b) 重複抽樣很多次，大約 95% 的區間會蓋住 \(\mu\)。<br>(c) 約 95% 的觀察值落在 10.2 和 12.8 之間。<br>(d) 同樣的資料，90% 區間會比較窄。<br>(e) 樣本平均一定在區間內。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。(b) <strong>對</strong>。(c) <strong>錯</strong>，區間是關於 \(\mu\) 的，不是關於個別觀察值（那是預測區間，U10-C）。(d) <strong>對</strong>。(e) <strong>對</strong>（區間以 \(\bar x\) 為中心）。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>20 個零件的厚度（常態）\(s = 2.5\)。求 \(\sigma\) 的 90% 信賴區間。（\(\chi^2_{0.05, 19} = 30.144\)，\(\chi^2_{0.95, 19} = 10.117\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\sigma^2 \in [19 \times 6.25/30.144,\ 19 \times 6.25/10.117] = [3.94,\ 11.74]\)，\(\sigma \in [1.98,\ 3.43]\)。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">易</span></p>
+<p>估計平均通勤時間，希望 99% 區間的邊際誤差不超過 3 分鐘。前導調查的標準差約 12 分鐘。需要多少人？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(n \ge (2.576 \times 12/3)^2 \approx 106.2\)，進位為 107 人。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9<span class="tag">易</span></p>
+<p>選舉民調要 95% 區間的邊際誤差 3 個百分點，事前沒有任何資訊。需要多少人？若只要求 90%（\(z_{0.05} = 1.645\)）呢？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(1.96^2 \times 0.25/0.03^2 \approx 1067.1 \to 1068\) 人。90%：\(1.645^2 \times 0.25/0.0009 \approx 751.7 \to 752\) 人。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">中央型</span></p>
+<p>平移指數 \(f(x; \theta) = e^{-(x - \theta)}\)，\(x \ge \theta\)。(a) 證明 \(Q = n(X_{(1)} - \theta)\) 是樞紐量。(b) 由此造 \(\theta\) 的 \(100(1-\alpha)\%\) 信賴區間，形式為 \([X_{(1)} - c,\ X_{(1)}]\)。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(X_i - \theta \sim \text{Exp}(1)\)，最小值 \(\sim \text{Exp}(1/n)\)（U0-C 定理 8），所以 \(Q \sim \text{Exp}(1)\)，不含 \(\theta\)。</p>
+<p>(b) \(Q \ge 0\) 一定成立。\(P(0 \le Q \le q) = 1 - e^{-q} = 1 - \alpha\)，\(q = -\ln\alpha\)。\(0 \le n(X_{(1)} - \theta) \le -\ln\alpha \iff X_{(1)} + \frac{\ln\alpha}{n} \le \theta \le X_{(1)}\)。所以 \(c = -\frac{\ln\alpha}{n}\)。評分重點：說明為什麼右端點是 \(X_{(1)}\)（\(\theta\) 不可能大於最小觀察值）。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：給一小組資料，平均數和變異數的區間都要算。</p>
+<p>某藥錠的重量（公克，常態）抽 8 顆：12.1, 11.8, 12.4, 12.0, 11.6, 12.3, 12.2, 11.9。<br>
+(1)（7%）求 \(\mu\) 的 95% 信賴區間。（\(t_{0.025, 7} = 2.365\)）<br>
+(2)（8%）求 \(\sigma^2\) 的 90% 信賴區間。（\(\chi^2_{0.05, 7} = 14.067\)，\(\chi^2_{0.95, 7} = 2.167\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) \(\bar x = 12.0375\)，\(s \approx 0.2669\)。\(12.0375 \pm 2.365 \times 0.2669/\sqrt8 = 12.0375 \pm 0.2232\)，區間 \([11.81, 12.26]\)。</p>
+<p>(2) \(s^2 \approx 0.07125\)，\(7s^2 = 0.49875\)。\(\sigma^2 \in [0.49875/14.067,\ 0.49875/2.167] = [0.0355,\ 0.2301]\)。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">北科風格</span></p>
+<p class="small muted">風格特徵：比例的區間加樣本數，題目短。</p>
+<p>某產線抽 400 個，有 32 個不良。<br>(1)（5 分）求不良率的 95% 信賴區間。<br>(2)（5 分）若要邊際誤差不超過 0.01，以本次結果為事前估計，至少要抽多少個？</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) \(\hat p = 0.08\)，標準誤 \(\sqrt{0.08 \times 0.92/400} \approx 0.01356\)。\(0.08 \pm 1.96 \times 0.01356 = 0.08 \pm 0.0266\)，區間 \([0.053, 0.107]\)。</p>
+<p>(2) \(n \ge 1.96^2 \times 0.0736/0.0001 \approx 2827.4\)，進位為 2828 個。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> A researcher reports a 95% confidence interval for a population mean of (42.1, 47.9). Which interpretation is correct?<br>
+(A) There is a 95% probability that the population mean lies between 42.1 and 47.9.<br>
+(B) 95% of the sample observations lie between 42.1 and 47.9.<br>
+(C) If the sampling were repeated many times, about 95% of the intervals constructed this way would contain the population mean.<br>
+(D) The sample mean lies in the interval with probability 0.95.<br>
+(E) A 99% interval from the same data would be narrower.</p>
+<p><strong>(2)</strong> To cut the margin of error of a confidence interval for a mean to one third, holding the confidence level fixed, the sample size must be multiplied by:<br>
+(A) 1/3　(B) \(\sqrt3\)　(C) 3　(D) 6　(E) 9</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(C)</strong>。(A) 是最常見的錯誤解讀；(D) 樣本平均一定在區間裡；(E) 99% 會比較寬。</p>
+<p>(2) <strong>(E)</strong>。邊際誤差 \(\propto 1/\sqrt n\)，變成 1/3 要 \(n\) 乘 9。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u6_intervals.py" download><code>sims/u6_intervals.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u6_intervals.py</pre>
+<p>程式重複抽樣，檢查各種區間的實際覆蓋率是否接近 95%。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：N(50, 3.5²)，n = 10 的 95% t 區間
+  圖上的 50 條區間有 41 條蓋住 μ
+  重複 200000 次的覆蓋率：0.9502（理論 0.95）
+實驗 2：n = 10，t 區間和 χ² 變異數區間的覆蓋率
+  常態母體：t 區間 0.9497、變異數區間 0.9494
+  指數母體：t 區間 0.9013、變異數區間 0.7661（都低於 0.95，變異數區間差很多）
+實驗 3：比例的 Wald 區間，n = 20
+  p = 0.05：精確覆蓋率 0.6389
+  p = 0.1：精確覆蓋率 0.8760
+  p = 0.3：精確覆蓋率 0.9474
+  p = 0.5：精確覆蓋率 0.9586
+  p = 0.1 的模擬覆蓋率 0.8763（對照上面的精確值）
+實驗 4：精確的樞紐量區間
+  指數 β = 12、n = 5：覆蓋率 0.9504（理論 0.95）
+  半完成例題 6.2：Σx = 60 → [5.86, 36.96]
+  U(0, 9)、n = 8：[X(n), X(n)/α^(1/n)] 的覆蓋率 0.9500（理論 0.95）
+實驗 5：完整例題
+  x̄ = 50.6、s = 3.502；μ 的 95% 區間 [48.09, 53.11]
+  σ² 的區間 [5.80, 40.88]，σ 的區間 [2.41, 6.39]
+  邊際誤差 2 需要 n ≥ 11.78 → 12</pre>
+<figure class="wide"><img src="../assets/fig/u6-wald.png" alt="比例的 Wald 區間在 n=20 時，實際覆蓋率隨 p 劇烈震盪，p 接近 0 或 1 時遠低於 95%"><figcaption>比例的區間 \(\hat p \pm 1.96\sqrt{\hat p(1-\hat p)/n}\) 在 \(n = 20\) 時的實際覆蓋率。\(p\) 接近 0 或 1 時遠低於 95%，中間也大多略低於 95%。這就是要檢查 \(n\hat p \ge 5\) 的原因。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 2 把母體換成指數分配，\(n = 10\)。<strong>先預測</strong>：\(t\) 區間和 \(\chi^2\) 變異數區間的覆蓋率，哪一個比較差？<br>
+(b) 在實驗 3 把 \(n\) 改成 200，Wald 區間的覆蓋率圖會怎麼變？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 變異數區間差很多（約 77%）；\(t\) 區間約 90%，還算可以。和 U1 的結論一致：平均數的推論對常態假設比較不敏感（CLT），變異數的推論非常敏感。</p>
+<p>(b) 中間大部分的 \(p\) 都接近 95%，只有非常靠近 0 或 1 時才會掉下來。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>信賴水準的正確解讀？</summary><div class="body"><p>方法的長期覆蓋率：重複抽樣，約 \(100(1-\alpha)\%\) 的區間會蓋住參數。算出來的區間不能說「參數有 95% 機率在裡面」。</p></div></details>
+<details><summary>四個基本區間？</summary><div class="body"><p>\(\bar x \pm z\sigma/\sqrt n\)；\(\bar x \pm t_{n-1}s/\sqrt n\)；\(\hat p \pm z\sqrt{\hat p(1-\hat p)/n}\)；\(\big[(n-1)s^2/\chi^2_{\alpha/2},\ (n-1)s^2/\chi^2_{1-\alpha/2}\big]\)。</p></div></details>
+<details><summary>樞紐量法的步驟？</summary><div class="body"><p>找分配不含參數的 \(Q\) → 找 \(a, b\) 使 \(P(a \le Q \le b) = 1 - \alpha\) → 解出參數。指數：\(2\sum X/\beta \sim \chi^2_{2n}\)；均勻：\(X_{(n)}/\theta\)，區間 \([x_{(n)}, x_{(n)}/\alpha^{1/n}]\)。</p></div></details>
+<details><summary>樣本數？</summary><div class="body"><p>平均數 \((z\sigma/E)^2\)；比例 \(z^2p^*(1-p^*)/E^2\)，沒資訊用 0.5；無條件進位。寬度 \(\propto 1/\sqrt n\)。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>給資料能算平均數（\(z\)、\(t\)）、比例、變異數的信賴區間，包括單尾界（完整例題、練習 3）。</li>
+<li>能用樞紐量法推導指數、均勻、平移指數母體的區間（半完成例題 6.2、推導 4.3、練習 10）。</li>
+<li>能算平均數和比例的樣本數，並正確進位（半完成例題 6.1、練習 8、9）。</li>
+<li>能正確解讀信賴水準，並說出寬度和 \(n\)、信賴水準的關係（練習 2、6，風格題 3）。</li>
+<li>第 8 段三題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「估計」一章（信賴區間、樞紐量法、大樣本信賴區間、選擇樣本數、小樣本平均數的區間、變異數的區間）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：6.3 基於 MLE 的推論（信賴區間）。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：9.1 信賴區間。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 2 講參數推論中的信賴區間。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（59 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u5.html">← U5</a><a href="../index.html">目錄</a><span class="muted">下一單元 U7（製作中）</span></nav>
+</main>
+</body>
+</html>
