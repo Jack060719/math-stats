@@ -16,7 +16,7 @@
 <body data-page="u0a">
 <nav class="topnav"><span></span><a href="../index.html">目錄</a><span class="muted">下一單元 U0-B（製作中）</span></nav>
 <h1>U0-A　單變數連續分配與變數變換</h1>
-<p class="sub">先修複習第 1 部分．預估 5 小時（進度表 W01–W02）．先修：Wackerly ch2–4。<br>
+<p class="sub">先修複習第 1 部分．預估 5 小時（進度表 W01–W02）．先修：Wackerly 的機率基礎、離散與連續隨機變數。<br>
 <strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
 <nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
 <main>
@@ -24,7 +24,7 @@
 <!-- ============ 1. 回想 ============ -->
 <section class="sec" id="pre">
 <h2><span class="bd">第 1 段</span>開頭回想題</h2>
-<p>考 Wackerly ch2–3 的機率基礎。不要翻書，先寫，再對答案。數字可以寫小數或分數。</p>
+<p>考 Wackerly 的機率基礎（條件機率、獨立、離散隨機變數）。不要翻書，先寫，再對答案。數字可以寫小數或分數。</p>
 
 <div class="task" id="r1"><p class="tl">回想 1　事件的機率</p>
 <p>\(P(A) = 0.4\)、\(P(B) = 0.5\)、\(P(A \cap B) = 0.1\)。</p>
@@ -241,7 +241,7 @@ $$f_Y(y) = \begin{cases} \dfrac{1}{3\sqrt y}, &amp; 0 &lt; y &lt; 1 \\[8pt] \dfr
 <!-- ============ 7. 練習題 ============ -->
 <section class="sec" id="prac">
 <h2><span class="bd">第 7 段</span>練習題</h2>
-<p>題目沒有照方法排序，也不告訴你用哪個方法。<strong>每題先判斷：\(g\) 是一對一嗎？要用 CDF 法、單調公式，還是分支公式？</strong>標「回顧」的是 Wackerly ch2–4 的內容。做完對答案，按「我會了」或「要再練」，第 10 段會列出你要再練的題目。</p>
+<p>題目沒有照方法排序，也不告訴你用哪個方法。<strong>每題先判斷：\(g\) 是一對一嗎？要用 CDF 法、單調公式，還是分支公式？</strong>標「回顧」的是 Wackerly 機率基礎和常見分配的內容。做完對答案，按「我會了」或「要再練」，第 10 段會列出你要再練的題目。</p>
 
 <div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
 <p>\(X \sim U(0,1)\)，\(Y = -2\ln X\)。求 \(f_Y\)，指出它是什麼分配，並求 \(P(Y &gt; 2)\)。</p>
@@ -445,7 +445,7 @@ python sims/u0a_transform.py</pre>
 
 <h3>參考來源</h3>
 <ul class="refs">
-<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>（7th ed.）：Ch 4（連續型隨機變數、常見分配）；Ch 6.1–6.4（函數的分配：CDF 法、變換法）。<span class="muted">章節編號依第 7 版，請對照你手上的版本。</span></li>
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「連續隨機變數與其機率分配」（均勻、常態、Gamma、指數、Beta）；「隨機變數函數的分配」（分配函數法、變換法）。<span class="muted">只寫主題名稱，不寫章節編號，任何版本都能從目錄找到。</span></li>
 <li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：2.4 連續分配、2.5 CDF、2.6 單變數變數變換、2.10 模擬機率分配。</li>
 <li>Chan, <em>Introduction to Probability for Data Science</em>：4.1–4.3（pdf、期望值、CDF）、4.5–4.6（均勻、指數、常態）、4.7 隨機變數的函數、4.8 亂數生成。</li>
 <li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（2nd ed.）：Ch 5（5.3 均勻分配的普遍性，即逆轉換抽樣）、8.1 變數變換。</li>
