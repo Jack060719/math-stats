@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U1 抽樣分配與敘述統計</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u1">
+<nav class="topnav"><a href="u0c.html">← U0-C</a><a href="../index.html">目錄</a><span class="muted">下一單元 U2（製作中）</span></nav>
+<h1>U1　抽樣分配與敘述統計</h1>
+<p class="sub">預估 5 小時（進度表 W05–W07）．先修：U0 全部；Wackerly 的「與常態分配有關的抽樣分配」。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U0-C（MGF、獨立和）和 U0-A（常見分配的關係）。這一單元的每個定理都建立在它們上面。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　常態的線性組合</p>
+<p>\(X_1, X_2\) iid \(N(3, 4)\)。</p>
+<p class="eq">\(X_1 - X_2 \sim N(\mu, \sigma^2)\)：\(\mu =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0" data-h="3 − 3。" style="width:4ch" aria-label="mu">
+\(\sigma^2 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="8" data-h="係數平方：1·4 + 1·4。" style="width:4ch" aria-label="sigma2"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>相減的變異數也是相加：\((-1)^2 \cdot 4 = 4\)。所以 \(\sigma^2 = 8\)。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　卡方是 Gamma</p>
+<p>\(\chi^2_\nu\) 就是 \(\text{Gamma}(\nu/2,\ 2)\)。</p>
+<p class="eq">\(\chi^2_6\) 的平均數 <input class="in" inputmode="decimal" autocomplete="off" data-a="6" data-h="αβ = 3·2。" style="width:4ch" aria-label="平均">
+變異數 <input class="in" inputmode="decimal" autocomplete="off" data-a="12" data-h="αβ² = 3·4。" style="width:4ch" aria-label="變異數"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>一般地，\(E[\chi^2_\nu] = \nu\)，\(\operatorname{Var}(\chi^2_\nu) = 2\nu\)。這兩個公式這一單元會一直用。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　標準常態的平方</p>
+<p>\(Z \sim N(0,1)\)，\(Z^2\) 的分配是 <select class="in" data-a="χ²₁" data-h="U0-A 的分支公式例題：f(y) ∝ y^(−1/2) e^(−y/2)。" aria-label="Z^2 的分配"><option value="">?</option><option>N(0, 1)</option><option>χ²₁</option><option>Exp(1)</option><option>t₁</option></select>；
+\(Z_1, \dots, Z_5\) iid 時 \(\sum Z_i^2\) 的自由度是 <input class="in" inputmode="decimal" autocomplete="off" data-a="5" data-h="獨立 χ² 相加，自由度相加。" style="width:4ch" aria-label="自由度">。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>MGF：\(\big[(1-2t)^{-1/2}\big]^5 = (1-2t)^{-5/2}\)，是 \(\chi^2_5\)。</p></div>
+
+<div class="task" id="r4"><p class="tl">回想 4　MGF 的唯一性</p>
+<p>\(W\) 和 \(V\) 獨立，\(W + V\) 的 MGF 是 \((1 - 2t)^{-5}\)，\(V\) 的 MGF 是 \((1 - 2t)^{-1/2}\)。</p>
+<p class="eq">\(W \sim \chi^2_k\)，\(k =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="9" data-h="M_W = (1 − 2t)^(−5) ÷ (1 − 2t)^(−1/2) = (1 − 2t)^(−9/2)。" style="width:4ch" aria-label="k"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>獨立時 \(M_{W+V} = M_WM_V\)，所以 \(M_W = (1-2t)^{-9/2}\)，對應 \(\chi^2_9\)。推導 4.2 就是用這個「相除」的技巧證明 \((n-1)S^2/\sigma^2 \sim \chi^2_{n-1}\)。</p></div>
+
+<div class="q" id="r5"><p class="qh">回想 5　證明（紙筆）</p>
+<p>證明：\(Z_1, \dots, Z_n\) iid \(N(0,1)\) 時，\(\sum Z_i^2 \sim \chi^2_n\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>每個 \(Z_i^2 \sim \chi^2_1\)（U0-A），MGF 是 \((1-2t)^{-1/2}\)，\(t &lt; \tfrac12\)。獨立，所以和的 MGF 是乘積 \((1-2t)^{-n/2}\)，這是 \(\chi^2_n = \text{Gamma}(n/2, 2)\) 的 MGF，由唯一性得證。∎</p>
+<p class="why">這也是 \(\chi^2_n\) 的另一種定義：\(n\) 個獨立標準常態的平方和。下面所有定理都用這個定義。</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>統計推論的流程是：從母體抽樣本，算出一個數字（統計量），再用它猜母體。要知道「猜得多準」，就得知道<strong>統計量本身的分配</strong>，也就是<strong>抽樣分配</strong>（sampling distribution）。這一單元回答兩個問題：</p>
+<ul>
+<li><strong>描述資料</strong>：平均數、中位數、標準差、四分位數、盒鬚圖。北科每年都有一題給一組資料要你算；台大工工的英文選擇題常問「偏態時平均數和中位數誰大」「每個數乘 2 加 3 後標準差變多少」。</li>
+<li><strong>\(\bar X\) 和 \(S^2\) 的分配</strong>：常態母體下，\(\bar X\) 是常態、\((n-1)S^2/\sigma^2\) 是 \(\chi^2_{n-1}\)、\((\bar X - \mu)/(S/\sqrt n)\) 是 \(t_{n-1}\)、兩個樣本變異數的比是 \(F\)。U6 的信賴區間、U7 的檢定、U10 的 ANOVA 和迴歸，全部都是這四個結果的應用。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u1-skew.png" alt="右偏的停機時間資料：直方圖上平均數在中位數右邊，下方盒鬚圖標出一個超出上界的離群值"><figcaption>右偏的資料（例如停機時間、所得）：少數很大的值把平均數往右拉，中位數不太受影響。盒鬚圖用 \(Q_3 + 1.5\,\text{IQR}\) 標出離群值。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 敘述統計</h3>
+<p>資料 \(x_1, \dots, x_n\)，排序後為 \(x_{(1)} \le \cdots \le x_{(n)}\)。</p>
+<div class="tw"><table>
+<tr><th>量</th><th>定義</th><th>受極端值影響？</th></tr>
+<tr><td>平均數（mean）</td><td>\(\bar x = \frac1n\sum x_i\)</td><td>大</td></tr>
+<tr><td>中位數（median）</td><td>排序後正中間；\(n\) 為偶數時取中間兩個的平均</td><td>小（穩健，robust）</td></tr>
+<tr><td>樣本變異數（sample variance）</td><td>\(s^2 = \frac{1}{n-1}\sum(x_i - \bar x)^2\)</td><td>大</td></tr>
+<tr><td>標準差（standard deviation）</td><td>\(s = \sqrt{s^2}\)</td><td>大</td></tr>
+<tr><td>四分位數（quartiles）</td><td>\(Q_1\)：下半部的中位數；\(Q_3\)：上半部的中位數</td><td>小</td></tr>
+<tr><td>四分位距（IQR）</td><td>\(Q_3 - Q_1\)</td><td>小</td></tr>
+<tr><td>變異係數（coefficient of variation）</td><td>\(s/\bar x\)，沒有單位，用來比較不同單位的資料</td><td>大</td></tr>
+</table></div>
+<p><strong>四分位數的算法</strong>：本講義用「中位數把資料切成兩半，\(n\) 為奇數時兩半都<strong>不含</strong>中位數，再各取中位數」。不同課本和軟體的算法略有不同（例如 numpy 預設用內插），答案可能差一點；考試寫出你用的規則就好。</p>
+<p class="key-p"><strong>五數摘要與盒鬚圖</strong>：最小值、\(Q_1\)、中位數、\(Q_3\)、最大值。<strong>離群值</strong>（outlier）的常用判斷：小於 \(Q_1 - 1.5\,\text{IQR}\) 或大於 \(Q_3 + 1.5\,\text{IQR}\)。</p>
+<p class="key-p"><strong>偏態</strong>（skewness）：右偏（正偏，右尾長）時通常平均數 > 中位數；左偏時平均數 &lt; 中位數；對稱時兩者相等。</p>
+<p class="key-p"><strong>線性變換</strong>：\(y_i = a + bx_i\) 時，\(\bar y = a + b\bar x\)，\(s_y = |b|\,s_x\)，中位數和四分位數也跟著 \(a + b(\cdot)\) 變（\(b &lt; 0\) 時 \(Q_1\)、\(Q_3\) 對調），IQR 乘 \(|b|\)。<strong>加常數不改變分散程度</strong>。</p>
+
+<h3>3.2 \(\bar X\) 和 \(S^2\)</h3>
+<p>\(X_1, \dots, X_n\) iid，平均數 \(\mu\)、變異數 \(\sigma^2\)。\(\bar X = \frac1n\sum X_i\)，\(S^2 = \frac1{n-1}\sum(X_i - \bar X)^2\)。</p>
+<p class="key-p"><strong>定理 1（任何母體）</strong>：\(E[\bar X] = \mu\)，\(\operatorname{Var}(\bar X) = \sigma^2/n\)，\(E[S^2] = \sigma^2\)。\(\sigma/\sqrt n\) 稱為 \(\bar X\) 的<strong>標準誤</strong>（standard error）。</p>
+<p class="key-p"><strong>定理 2（常態母體）</strong>：若 \(X_i \sim N(\mu, \sigma^2)\)，則<br>
+(a) \(\bar X \sim N(\mu, \sigma^2/n)\)；<br>
+(b) \(\dfrac{(n-1)S^2}{\sigma^2} \sim \chi^2_{n-1}\)；<br>
+(c) \(\bar X\) 和 \(S^2\) <strong>獨立</strong>。</p>
+
+<h3>3.3 \(\chi^2\)、\(t\)、\(F\) 分配</h3>
+<p class="key-p"><strong>定義</strong>（\(Z \sim N(0,1)\)、\(V \sim \chi^2_\nu\)、\(V_1 \sim \chi^2_{\nu_1}\)、\(V_2 \sim \chi^2_{\nu_2}\)，各自獨立）：</p>
+$$T = \frac{Z}{\sqrt{V/\nu}} \sim t_\nu, \qquad F = \frac{V_1/\nu_1}{V_2/\nu_2} \sim F_{\nu_1, \nu_2}.$$
+<p class="key-p"><strong>定理 3</strong>（常態母體）：</p>
+$$\frac{\bar X - \mu}{S/\sqrt n} \sim t_{n-1}, \qquad \frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim F_{n_1 - 1,\ n_2 - 1}.$$
+<p>第二式的兩組樣本要獨立，各自來自常態母體。</p>
+<p class="key-p"><strong>性質</strong>：<br>
+• \(E[T] = 0\)（\(\nu &gt; 1\)），\(\operatorname{Var}(T) = \frac{\nu}{\nu - 2}\)（\(\nu &gt; 2\)），比常態<strong>尾巴重</strong>；\(\nu \to \infty\) 時 \(t_\nu \to N(0,1)\)。\(t_1\) 就是柯西分配。<br>
+• \(T \sim t_\nu \Rightarrow T^2 \sim F_{1, \nu}\)。<br>
+• \(F \sim F_{\nu_1, \nu_2} \Rightarrow 1/F \sim F_{\nu_2, \nu_1}\)；\(E[F] = \frac{\nu_2}{\nu_2 - 2}\)（\(\nu_2 &gt; 2\)）。</p>
+<p class="key-p"><strong>臨界值的記號</strong>（Wackerly 的慣例，本講義全部照用）：\(z_\alpha\)、\(t_{\alpha,\nu}\)、\(\chi^2_{\alpha,\nu}\)、\(F_{\alpha,\nu_1,\nu_2}\) 都是<strong>右尾面積為 \(\alpha\)</strong> 的點。所以 \(\chi^2_{0.95, 9}\) 是小的那個值（3.325），\(\chi^2_{0.05, 9}\) 是大的（16.919）。</p>
+<p class="key-p"><strong>F 的左尾</strong>：\(F_{1-\alpha, \nu_1, \nu_2} = \dfrac{1}{F_{\alpha, \nu_2, \nu_1}}\)（自由度對調）。F 表通常只列右尾，左尾要用這個式子。</p>
+
+<div class="tw"><table>
+<tr><th>本單元用到的查表值</th><th>值</th><th>本單元用到的查表值</th><th>值</th></tr>
+<tr><td>\(z_{0.025}\)</td><td>1.960</td><td>\(\chi^2_{0.05, 9}\)</td><td>16.919</td></tr>
+<tr><td>\(t_{0.05, 9}\)</td><td>1.833</td><td>\(\chi^2_{0.95, 9}\)</td><td>3.325</td></tr>
+<tr><td>\(t_{0.025, 9}\)</td><td>2.262</td><td>\(\chi^2_{0.05, 15}\)、\(\chi^2_{0.10, 15}\)</td><td>24.996、22.307</td></tr>
+<tr><td>\(t_{0.025, 10}\)</td><td>2.228</td><td>\(F_{0.05, 7, 10}\)、\(F_{0.05, 10, 7}\)</td><td>3.14、3.64</td></tr>
+<tr><td>\(F_{0.05, 1, 10}\)</td><td>4.96</td><td>\(F_{0.05, 9, 15}\)</td><td>2.59</td></tr>
+</table></div>
+<p class="small muted">其他值請查 Wackerly 書末的附表，或用 <code>scipy.stats.chi2.isf(alpha, df)</code>、<code>t.isf</code>、<code>f.isf</code>（isf 就是「右尾面積 α 的點」）。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>樣本變異數除以 \(n\)</strong>：除以 \(n\) 會系統性低估 \(\sigma^2\)（偏誤 \(-\sigma^2/n\)）。計算機的 \(\sigma_n\) 和 \(\sigma_{n-1}\) 鍵要分清楚。</li>
+<li><strong>以為 \(S\) 也是 \(\sigma\) 的不偏估計量</strong>：\(E[S^2] = \sigma^2\)，但 \(E[S] &lt; \sigma\)（練習 4）。</li>
+<li><strong>非常態母體也用 \(\chi^2\)</strong>：定理 1 對任何母體成立，定理 2、3 一定要常態。母體偏斜時，\((n-1)S^2/\sigma^2\) 的分配和 \(\chi^2\) 差很多，<strong>樣本再大也不會改善</strong>（第 9 段的模擬）。\(\bar X\) 則可以靠 CLT 近似常態（U2）。</li>
+<li><strong>\(\sigma\) 已知卻用 \(t\)、\(\sigma\) 未知卻用 \(z\)</strong>：分母是 \(\sigma\) 用 \(z\)，是 \(S\) 用 \(t\)。</li>
+<li><strong>F 的左尾直接取倒數，自由度沒有對調</strong>：\(F_{0.95, 7, 10} = 1/F_{0.05, 10, 7}\)，不是 \(1/F_{0.05, 7, 10}\)。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 \(E[S^2] = \sigma^2\)（任何母體）</h3>
+<p><strong>代數恆等式</strong>：把 \(X_i - \mu = (X_i - \bar X) + (\bar X - \mu)\) 平方後加總，交叉項 \(2(\bar X - \mu)\sum(X_i - \bar X) = 0\)：</p>
+$$\sum_{i=1}^n (X_i - \mu)^2 = \sum_{i=1}^n (X_i - \bar X)^2 + n(\bar X - \mu)^2. \qquad (\ast)$$
+<p class="why">\(\sum(X_i - \bar X) = n\bar X - n\bar X = 0\)，這是交叉項消失的原因。</p>
+<p>兩邊取期望值：左邊 \(= n\sigma^2\)；\(E[n(\bar X - \mu)^2] = n\operatorname{Var}(\bar X) = \sigma^2\)。所以</p>
+$$E\Big[\sum(X_i - \bar X)^2\Big] = n\sigma^2 - \sigma^2 = (n-1)\sigma^2.$$
+<p>除以 \(n - 1\) 就得到 \(E[S^2] = \sigma^2\)。∎</p>
+<details class="fold th"><summary>先想一下：為什麼直覺上要除以 \(n-1\) 而不是 \(n\)？</summary><div class="body"><p>\(\bar X\) 是用同一組資料算出來的，會「靠近」這組資料，所以 \(\sum(X_i - \bar X)^2\) 比 \(\sum(X_i - \mu)^2\) 小（\((\ast)\) 式少了 \(n(\bar X - \mu)^2\) 那一項）。用 \(\bar X\) 代替 \(\mu\) 「用掉」一個自由度：\(n\) 個偏差 \(X_i - \bar X\) 的和一定是 0，只有 \(n-1\) 個能自由變動。</p></div></details>
+
+<h3>4.2 \((n-1)S^2/\sigma^2 \sim \chi^2_{n-1}\)（常態母體）</h3>
+<p>\((\ast)\) 式兩邊除以 \(\sigma^2\)：</p>
+$$\underbrace{\sum_{i=1}^n \Big(\frac{X_i - \mu}{\sigma}\Big)^2}_{\chi^2_n} = \underbrace{\frac{(n-1)S^2}{\sigma^2}}_{W} + \underbrace{\Big(\frac{\bar X - \mu}{\sigma/\sqrt n}\Big)^2}_{\chi^2_1}.$$
+<p class="why">左邊是 \(n\) 個獨立標準常態的平方和（回想 5）；右邊第二項是一個標準常態的平方（定理 2(a)）。</p>
+<p>由定理 2(c)，\(W\)（只和 \(S^2\) 有關）和最後一項（只和 \(\bar X\) 有關）獨立，所以 MGF 相乘：</p>
+$$(1-2t)^{-n/2} = M_W(t)\,(1-2t)^{-1/2} \ \Longrightarrow\ M_W(t) = (1-2t)^{-(n-1)/2}.$$
+<p>這是 \(\chi^2_{n-1}\) 的 MGF，由唯一性得證。∎</p>
+<p class="small muted">定理 2(c)（\(\bar X\) 和 \(S^2\) 獨立）的證明要用多變數常態或 Helmert 變換，四校都沒考過，這裡直接使用。你只要記得：<strong>只有常態母體才有這個性質</strong>（第 9 段的模擬）。</p>
+
+<h3>4.3 \(t\) 統計量和 \(\operatorname{Var}(S^2)\)</h3>
+<p>把定理 3 的 \(t\) 統計量改寫成「\(Z\) 除以 \(\sqrt{\chi^2/\text{自由度}}\)」：</p>
+$$\frac{\bar X - \mu}{S/\sqrt n} = \frac{(\bar X - \mu)/(\sigma/\sqrt n)}{\sqrt{\dfrac{(n-1)S^2/\sigma^2}{n-1}}} = \frac{Z}{\sqrt{W/(n-1)}}.$$
+<p class="why">分子分母同除以 \(\sigma/\sqrt n\)；\(\sigma\) 被消掉，所以這個統計量可以在 \(\sigma\) 未知時使用。\(Z\) 和 \(W\) 獨立（定理 2(c)），符合 \(t\) 的定義，所以 \(\sim t_{n-1}\)。∎</p>
+<p>另外，由 \(\operatorname{Var}(\chi^2_{n-1}) = 2(n-1)\)：</p>
+$$\operatorname{Var}(S^2) = \frac{\sigma^4}{(n-1)^2}\operatorname{Var}(W) = \frac{2\sigma^4}{n-1}.$$
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：自動充填機的品質檢查</h2>
+<p>一台充填機每瓶的容量 \(X \sim N(500, 16)\)（毫升，\(\sigma = 4\)）。每小時抽 10 瓶。<br>
+(a) 求樣本平均超過 502 毫升的機率。<br>
+(b) 品管規定：樣本變異數 \(S^2\) 超過 \(b\) 就要停機檢查，希望機器正常時誤停的機率只有 5%。求 \(b\)。<br>
+(c) 若 \(\sigma\) 未知，找常數 \(c\) 使 \(P\big(|\bar X - \mu| \le cS/\sqrt{10}\big) = 0.95\)。<br>
+(d) 如果容量其實不是常態（例如右偏），(a)、(b) 哪一個比較不可靠？</p>
+
+<div class="work"><h4>步驟 1　(a) 用定理 2(a)</h4>
+<p>\(\bar X \sim N(500, 16/10)\)，標準誤 \(4/\sqrt{10} \approx 1.265\)。</p>
+$$P(\bar X &gt; 502) = P\Big(Z &gt; \frac{502 - 500}{1.265}\Big) = P(Z &gt; 1.58) \approx 0.057.$$
+<p class="why">單瓶超過 502 的機率是 \(P(Z &gt; 0.5) \approx 0.31\)；平均數的分散小很多，所以機率小很多。</p></div>
+
+<div class="work"><h4>步驟 2　(b) 用定理 2(b)</h4>
+<p>要 \(P(S^2 &gt; b) = 0.05\)。換成卡方：</p>
+$$\begin{aligned}P\Big(\frac{9S^2}{16} &gt; \frac{9b}{16}\Big) &= P\Big(\chi^2_9 &gt; \frac{9b}{16}\Big) \\ &= 0.05 \ \Longrightarrow\ \frac{9b}{16} \\ &= \chi^2_{0.05, 9} \\ &= 16.919.\end{aligned}$$
+<p>所以 \(b = 16 \times 16.919/9 \approx 30.08\)（毫升²），也就是 \(S &gt; 5.48\) 毫升時停機。</p></div>
+<details class="fold th"><summary>先想一下：為什麼 \(b\) 比 \(\sigma^2 = 16\) 大這麼多？</summary><div class="body"><p>\(n = 10\) 時 \(S^2\) 本身很不穩定：\(\operatorname{Var}(S^2) = 2\sigma^4/9 \approx 56.9\)，標準差約 7.5，和 \(\sigma^2 = 16\) 同一個量級。小樣本的變異數估計很粗略，這也是變異數的信賴區間（U6）總是很寬的原因。</p></div></details>
+
+<div class="work"><h4>步驟 3　(c) 用定理 3</h4>
+<p>\(T = \frac{\bar X - \mu}{S/\sqrt{10}} \sim t_9\)。要 \(P(|T| \le c) = 0.95\)，兩尾各 0.025：\(c = t_{0.025, 9} = 2.262\)。</p>
+<p class="why">若 \(\sigma\) 已知，對應的常數是 \(z_{0.025} = 1.96\)。\(t\) 比較大，因為用 \(S\) 代替 \(\sigma\) 多了不確定性。這一步就是 U6 的 \(t\) 信賴區間 \(\bar X \pm t_{\alpha/2, n-1}S/\sqrt n\)。</p></div>
+
+<div class="work"><h4>步驟 4　(d) 哪一個需要常態？</h4>
+<p>(a) 只用到 \(\bar X\) 的分配，母體不是常態時可以靠 CLT 近似（\(n = 10\) 偏小，但通常還可以）。(b) 用到 \((n-1)S^2/\sigma^2 \sim \chi^2\)，這個結果<strong>對常態假設非常敏感</strong>：右偏母體的 \(S^2\) 分散得多，誤停率會遠高於 5%。第 9 段的模擬會看到這件事。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題練敘述統計（北科型），第二題練 \(t\)、\(F\) 的查表和關係。第二題留空的步驟比較多。</p>
+
+<h3>6.1　停機時間資料</h3>
+<div class="work"><p>某產線 12 次停機的時間（分鐘），已排序：3, 5, 6, 6, 7, 8, 9, 10, 12, 13, 15, 42。</p>
+<p><strong>步驟 1（已完成）</strong>：總和 136，\(\bar x = 136/12 \approx 11.33\)；樣本標準差 \(s \approx 10.27\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">中位數 <input class="in" inputmode="decimal" autocomplete="off" data-a="8.5" data-h="n = 12，第 6、7 個的平均。" style="width:5ch" aria-label="中位數">
+\(Q_1 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="6" data-h="下半部 3, 5, 6, 6, 7, 8 的中位數。" style="width:4ch" aria-label="Q1">
+\(Q_3 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="12.5" data-h="上半部 9, 10, 12, 13, 15, 42 的中位數。" style="width:5ch" aria-label="Q3"></p>
+<p class="eq">離群值上界 \(Q_3 + 1.5\,\text{IQR} =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="22.25" data-h="IQR = 6.5，1.5 × 6.5 = 9.75。" style="width:6ch" aria-label="上界">
+拿掉 42 之後的平均數 <input class="in" inputmode="decimal" autocomplete="off" data-a="8.545|94/11|8.55" data-h="(136 − 42)/11。" style="width:6ch" aria-label="新平均"></p>
+<p>這組資料是 <select class="in" data-a="右偏" data-h="平均數比中位數大很多，右邊有一個很長的尾巴。" aria-label="偏態"><option value="">?</option><option>右偏</option><option>左偏</option><option>對稱</option></select>；要描述「典型的停機時間」比較適合用 <select class="in" data-a="中位數" data-h="哪一個不受 42 影響？" aria-label="適合的量"><option value="">?</option><option>平均數</option><option>中位數</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>中位數 \((8 + 9)/2 = 8.5\)；\(Q_1 = (6 + 6)/2 = 6\)；\(Q_3 = (12 + 13)/2 = 12.5\)；\(\text{IQR} = 6.5\)；上界 \(12.5 + 9.75 = 22.25\)，所以 42 是離群值。</p>
+<p>拿掉 42：平均數從 11.33 掉到 8.55，中位數只從 8.5 變成 8。一個極端值就讓平均數變了 2.8 分鐘，這就是「穩健」的意思。</p></div>
+
+<h3>6.2　\(t\) 和 \(F\) 的查表</h3>
+<div class="work"><p>兩條產線的產品重量都是常態且變異數相同。從第一條抽 \(n_1 = 8\) 個、第二條抽 \(n_2 = 11\) 個，樣本變異數分別為 \(S_1^2\)、\(S_2^2\)。</p>
+<p><strong>步驟 1（已完成）</strong>：由定理 3，\(\sigma_1 = \sigma_2\) 時 \(S_1^2/S_2^2 \sim F_{7, 10}\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">\(P(S_1^2/S_2^2 &gt; 3.14) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.05" data-h="查表：F_{0.05,7,10} = 3.14。" style="width:5ch" aria-label="右尾機率">
+左尾點 \(F_{0.95, 7, 10} = 1/F_{0.05, ?, ?}\)，其中 \(F_{0.05,10,7} = 3.64\)，所以 \(F_{0.95,7,10} \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.275|0.27|0.2747" data-h="自由度對調後取倒數：1/3.64。" style="width:6ch" aria-label="左尾點"></p>
+<p class="eq">另外，\(T \sim t_{10}\) 時 \(P(T^2 &gt; c) = 0.05\)，\(c = (t_{0.025,10})^2 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="4.96|4.964|4.965" data-h="2.228²；也等於 F_{0.05,1,10}。" style="width:6ch" aria-label="c"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(F_{0.95, 7, 10} = 1/3.64 \approx 0.275\)。所以 \(P(0.275 \le S_1^2/S_2^2 \le 3.14) = 0.90\)。</p>
+<p>\(T^2 &gt; c\) 等於 \(|T| &gt; \sqrt c\)，兩尾各 0.025，所以 \(\sqrt c = t_{0.025, 10} = 2.228\)，\(c = 4.96\)。查 F 表：\(F_{0.05, 1, 10} = 4.96\)，正好相等，這就是 \(T^2 \sim F_{1, \nu}\)。U10-C 迴歸裡「係數 \(t\) 檢定的平方等於 ANOVA 的 \(F\)」就是這個關係。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：是敘述統計？只用定理 1（任何母體）？還是要用常態母體的 \(\chi^2\)、\(t\)、\(F\)？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>某城市一月的日均溫平均 20°C、標準差 5°C、中位數 19°C、IQR 6°C。換成華氏（\(F = 32 + 1.8C\)）後，四個量各是多少？變異係數有沒有改變？</p>
+<details><summary>答案</summary><div class="body">
+<p>平均 \(32 + 1.8 \times 20 = 68\)°F；標準差 \(1.8 \times 5 = 9\)°F；中位數 \(32 + 1.8 \times 19 = 66.2\)°F；IQR \(1.8 \times 6 = 10.8\)°F。</p>
+<p>變異係數從 \(5/20 = 0.25\) 變成 \(9/68 \approx 0.13\)，<strong>改變了</strong>。變異係數只在「乘常數」時不變，加常數會改變它，所以只適合用在有絕對零點的資料（重量、時間），不適合溫度。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+<p>某零件的不良率 \(p = 0.1\)。抽 \(n = 100\) 個，\(\hat p\) 是樣本不良率。求 \(E[\hat p]\) 和 \(\hat p\) 的標準誤。要讓標準誤降到 0.015 以下，\(n\) 至少要多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat p\) 是 \(n\) 個 Bernoulli 的平均，\(\mu = p\)、\(\sigma^2 = p(1-p)\)。由定理 1：\(E[\hat p] = 0.1\)，標準誤 \(\sqrt{0.09/100} = 0.03\)。</p>
+<p>\(\sqrt{0.09/n} \le 0.015 \Rightarrow n \ge 0.09/0.000225 = 400\)。標準誤減半，樣本數要變成 4 倍。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>常態母體，\(\sigma^2 = 9\)，\(n = 16\)。用第 3 段的查表值，求 \(P(S^2 &gt; 14.4)\) 落在哪個範圍。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\frac{15 \times 14.4}{9} = 24\)。所以 \(P(S^2 &gt; 14.4) = P(\chi^2_{15} &gt; 24)\)。</p>
+<p>\(\chi^2_{0.10, 15} = 22.307 &lt; 24 &lt; 24.996 = \chi^2_{0.05, 15}\)，所以機率在 0.05 和 0.10 之間（精確值約 0.065）。考試只有表時，答案寫成範圍就可以。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>常態母體。(a) 證明 \(\operatorname{Var}(S^2) = 2\sigma^4/(n-1)\)。(b) 說明為什麼 \(E[S] &lt; \sigma\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 見推導 4.3：\(S^2 = \frac{\sigma^2}{n-1}W\)，\(W \sim \chi^2_{n-1}\)，\(\operatorname{Var}(W) = 2(n-1)\)。</p>
+<p>(b) \(\operatorname{Var}(S) = E[S^2] - (E[S])^2 &gt; 0\)（\(S\) 不是常數），所以 \((E[S])^2 &lt; E[S^2] = \sigma^2\)，\(E[S] &lt; \sigma\)。\(n = 10\) 時 \(E[S] \approx 0.973\sigma\)（第 9 段模擬會驗證）。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">中</span><span class="tag">中央型</span></p>
+<p>\(X_1, X_2, X_3, X_4\) iid \(N(0, \sigma^2)\)。求常數 \(c\) 使 \(\dfrac{c(X_1 + X_2)}{\sqrt{X_3^2 + X_4^2}}\) 服從 \(t\) 分配，並寫出自由度。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(Z = \frac{X_1 + X_2}{\sqrt2\,\sigma} \sim N(0,1)\)；\(V = \frac{X_3^2 + X_4^2}{\sigma^2} \sim \chi^2_2\)；兩者獨立（用到的變數不同）。</p>
+$$\frac{Z}{\sqrt{V/2}} = \frac{(X_1 + X_2)/(\sqrt2\sigma)}{\sqrt{X_3^2 + X_4^2}/(\sqrt2\sigma)} = \frac{X_1 + X_2}{\sqrt{X_3^2 + X_4^2}} \sim t_2.$$
+<p>所以 \(c = 1\)，自由度 2。這類題目的做法固定：把分子湊成標準常態、分母湊成 \(\sqrt{\chi^2/\text{自由度}}\)，\(\sigma\) 會自己消掉。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6<span class="tag">易</span></p>
+<p>證明：\(F \sim F_{\nu_1, \nu_2}\) 則 \(1/F \sim F_{\nu_2, \nu_1}\)。並由此推出 \(F_{1-\alpha, \nu_1, \nu_2} = 1/F_{\alpha, \nu_2, \nu_1}\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(1/F = \frac{V_2/\nu_2}{V_1/\nu_1}\)，正好符合 \(F_{\nu_2, \nu_1}\) 的定義。</p>
+<p>\(1 - \alpha = P(F &gt; F_{1-\alpha,\nu_1,\nu_2}) = P\big(1/F &lt; 1/F_{1-\alpha,\nu_1,\nu_2}\big)\)，所以 \(P(1/F &gt; 1/F_{1-\alpha,\nu_1,\nu_2}) = \alpha\)。因為 \(1/F \sim F_{\nu_2,\nu_1}\)，這個點就是 \(F_{\alpha,\nu_2,\nu_1}\)。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>同一個常態母體抽出兩組獨立樣本，\(n_1 = 10\)、\(n_2 = 16\)。求 \(b\) 使 \(P(S_1^2/S_2^2 \le b) = 0.95\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(S_1^2/S_2^2 \sim F_{9, 15}\)，\(b = F_{0.05, 9, 15} = 2.59\)。即使兩個母體完全一樣，樣本變異數的比也常常差到兩倍以上，所以 U10-A 的 F 檢定在小樣本時檢定力很低。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">易</span><span class="tag">台大型</span></p>
+<p>十位員工的月薪（萬元）平均 4.5、中位數 4.2。其中一位的月薪 6 被誤登為 60。修正之前，平均數、中位數、標準差、IQR 各會怎樣？</p>
+<details><summary>答案</summary><div class="body">
+<p>平均數多了 \((60 - 6)/10 = 5.4\)，被高估很多；標準差大幅高估。中位數：6 和 60 都在中位數上方（6 &gt; 4.2），排序位置不變，<strong>中位數不變</strong>；IQR 也幾乎不受影響（6 若在最上面的四分之一，\(Q_3\) 不變）。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9　是非題<span class="tag">易</span></p>
+<p>(a) 任何母體，\(S^2\) 都是 \(\sigma^2\) 的不偏估計量。<br>(b) 任何母體，\(\bar X\) 和 \(S^2\) 都獨立。<br>(c) \(t_\nu\) 的尾巴比 \(N(0,1)\) 重，自由度越大越接近常態。<br>(d) 右偏資料的平均數通常小於中位數。<br>(e) 樣本變異數乘以 \((n-1)/\sigma^2\) 在任何母體都是卡方分配。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>對</strong>（定理 1，只要變異數存在）。(b) <strong>錯</strong>，只有常態才獨立；指數母體的 \(\bar X\) 和 \(S^2\) 正相關（第 9 段）。(c) <strong>對</strong>。(d) <strong>錯</strong>，右偏時平均數通常比較大。(e) <strong>錯</strong>，要常態。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">考研難度</span></p>
+<p>\(X_1, \dots, X_n\) iid \(N(\mu, \sigma^2)\)。<br>
+(a) 證明 \(\dfrac{n(\bar X - \mu)^2}{S^2} \sim F_{1, n-1}\)。<br>
+(b) 一個新的觀察值 \(X_{n+1}\)（和前面獨立，同分配）。證明 \(\dfrac{X_{n+1} - \bar X}{S\sqrt{1 + 1/n}} \sim t_{n-1}\)。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 這是定理 3 的 \(t\) 統計量的平方，由 \(T^2 \sim F_{1,\nu}\) 得證。或直接寫成 \(\frac{Z^2/1}{W/(n-1)}\)，\(Z^2 \sim \chi^2_1\)、\(W \sim \chi^2_{n-1}\) 獨立。</p>
+<p>(b) \(X_{n+1} - \bar X \sim N\big(0,\ \sigma^2(1 + \frac1n)\big)\)（兩者獨立，變異數相加）。標準化得 \(Z\)；它和 \(S^2\) 獨立（\(X_{n+1}\) 和 \(\bar X\) 都和 \(S^2\) 獨立）。所以 \(\frac{Z}{\sqrt{W/(n-1)}}\) 化簡後就是題目的式子。評分重點：變異數 \(\sigma^2(1 + 1/n)\) 和獨立性的說明。這就是 U10-C <strong>預測區間</strong>的原型。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，模仿各校的出題風格，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">北科風格</span></p>
+<p class="small muted">風格特徵：給一小組資料，算敘述統計量並解讀。</p>
+<p>八家供應商的交期（天）：21, 25, 26, 28, 30, 31, 35, 52。<br>
+(1)（6 分）求平均數、中位數、樣本標準差。<br>
+(2)（6 分）求五數摘要，並判斷有沒有離群值。<br>
+(3)（3 分）描述這組資料的分配形狀。</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) 總和 248，\(\bar x = 31\)；中位數 \((28 + 30)/2 = 29\)。偏差 \(-10, -6, -5, -3, -1, 0, 4, 21\)，平方和 628，\(s^2 = 628/7 \approx 89.71\)，\(s \approx 9.47\)。</p>
+<p>(2) 下半部 21, 25, 26, 28：\(Q_1 = 25.5\)；上半部 30, 31, 35, 52：\(Q_3 = 33\)。五數摘要：21, 25.5, 29, 33, 52。IQR 7.5，上界 \(33 + 11.25 = 44.25\)，下界 \(25.5 - 11.25 = 14.25\)，所以 52 是離群值。</p>
+<p>(3) 右偏：平均數 31 大於中位數 29，右邊有離群值。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：常態母體的抽樣分配推導，加一個小計算。</p>
+<p>\(X_1, \dots, X_5\) iid \(N(\mu, \sigma^2)\)，\(Y_1, \dots, Y_{10}\) iid \(N(\mu, 2\sigma^2)\)，兩組獨立。<br>
+(a)（6 分）\(S_X^2\)、\(S_Y^2\) 是兩組的樣本變異數。求 \(\dfrac{2S_X^2}{S_Y^2}\) 的分配。<br>
+(b)（6 分）求 \(E\big[S_X^2 + S_Y^2\big]\) 和 \(\operatorname{Var}\big(S_X^2 + S_Y^2\big)\)。<br>
+(c)（8 分）找常數 \(k\) 使 \(\dfrac{k(\bar X - \bar Y)}{\sqrt{4S_X^2 + 9S_Y^2/2}}\) 服從 \(t\) 分配，並寫出自由度。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(\frac{S_X^2/\sigma^2}{S_Y^2/(2\sigma^2)} = \frac{2S_X^2}{S_Y^2} \sim F_{4, 9}\)。</p>
+<p>(b) \(E = \sigma^2 + 2\sigma^2 = 3\sigma^2\)。獨立所以變異數相加：\(\frac{2\sigma^4}{4} + \frac{2(2\sigma^2)^2}{9} = \frac{\sigma^4}{2} + \frac{8\sigma^4}{9} = \frac{25\sigma^4}{18}\)。</p>
+<p>(c) \(\bar X - \bar Y \sim N\big(0, \frac{\sigma^2}{5} + \frac{2\sigma^2}{10}\big) = N\big(0, \frac{2\sigma^2}{5}\big)\)，所以 \(Z = \frac{\bar X - \bar Y}{\sigma\sqrt{2/5}}\)。</p>
+<p>卡方部分：\(\frac{4S_X^2}{\sigma^2} \sim \chi^2_4\)，\(\frac{9S_Y^2}{2\sigma^2} \sim \chi^2_9\)，獨立相加得 \(V = \frac{4S_X^2 + 9S_Y^2/2}{\sigma^2} \sim \chi^2_{13}\)。</p>
+$$T = \frac{Z}{\sqrt{V/13}} = \frac{(\bar X - \bar Y)\sqrt{5/2}\,\sqrt{13}}{\sqrt{4S_X^2 + 9S_Y^2/2}} \sim t_{13}.$$
+<p>所以 \(k = \sqrt{65/2} \approx 5.70\)，自由度 13。評分重點：分子的變異數、兩個卡方相加的自由度、說明 \(\bar X - \bar Y\) 和兩個 \(S^2\) 獨立。這就是 U10-A 合併變異數 \(t\) 檢定的推廣。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">風格特徵：英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> A sample of household incomes has mean $72,000 and median $58,000. Which statement is most appropriate?<br>
+(A) The distribution is likely skewed to the left.<br>
+(B) The distribution is likely skewed to the right, and the median better describes a typical household.<br>
+(C) The standard deviation must be smaller than the IQR.<br>
+(D) Removing the largest income would increase the mean.<br>
+(E) The mean and median would both be unaffected by an extreme value.</p>
+<p><strong>(2)</strong> Every value in a data set is converted by \(y = 3 - 2x\). The original standard deviation is 4 and the original IQR is 5. The new standard deviation and IQR are:<br>
+(A) −8 and −10　(B) 8 and 10　(C) 5 and 7　(D) 8 and 7　(E) 11 and 13</p>
+<p><strong>(3)</strong> Let \(X_1, \dots, X_{25}\) be a random sample from \(N(\mu, \sigma^2)\) with both parameters unknown. Which quantity follows a \(t\) distribution with 24 degrees of freedom?<br>
+(A) \(5(\bar X - \mu)/\sigma\)　(B) \(5(\bar X - \mu)/S\)　(C) \(24S^2/\sigma^2\)　(D) \((\bar X - \mu)/(S/24)\)　(E) \(S^2/\sigma^2\)</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>。平均數 &gt; 中位數表示右偏；(D) 拿掉最大值會讓平均數<strong>變小</strong>。</p>
+<p>(2) <strong>(B)</strong>。乘 \(-2\)：分散程度乘 \(|-2| = 2\)，加 3 沒有影響；標準差和 IQR 不會是負的。</p>
+<p>(3) <strong>(B)</strong>。\(\sqrt{25} = 5\)，\(\frac{\bar X - \mu}{S/5}\)。(A) 是 \(N(0,1)\)；(C) 是 \(\chi^2_{24}\)；(D) 的分母寫錯；(E) 是 \(\chi^2_{24}/24\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u1_sampling.py" download><code>sims/u1_sampling.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u1_sampling.py</pre>
+<p>程式會印出每個實驗的 KS 檢定 p 值和數值比較。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：停機時間資料（半完成例題 6.1）
+  平均 11.333、中位數 8.5、s = 10.272
+  Q1 = 6.0、Q3 = 12.5、IQR = 6.5、上界 = 22.25；離群值：[42]
+  拿掉 42：平均 8.545、中位數 8.0
+  （對照 numpy 預設的內插法：Q1 = 6.0、Q3 = 12.25，和講義的規則略有不同）
+實驗 2：n = 10，9S²/σ² 是不是 χ²₉
+  常態母體 9S²/σ² ~ χ²₉                    KS 檢定 p 值 = 0.712  ✓ 符合
+  指數母體 9S²/σ² ~ χ²₉（應該不符合）             KS 檢定 p 值 = 0.000  ✗ 不符合
+  超過 χ²(0.05, 9) = 16.919 的比例：常態 0.0491（理論 0.05）、指數 0.1202
+  完整例題 (b)：P(S² &gt; 30.08) 模擬 0.0491（理論 0.05）
+  完整例題 (a)：P(X̄ &gt; 502) 模擬 0.0562（理論 0.0569）
+實驗 3：t 統計量
+  (X̄ − μ)/(S/√n) ~ t₉                 KS 檢定 p 值 = 0.828  ✓ 符合
+  P(|T| ≤ 2.262)：模擬 0.9502（理論 0.95）
+  P(|T| &gt; 1.96)：模擬 0.0817（t₉ 理論 0.0816，常態才是 0.05）
+  Var(T)：模擬 1.284（理論 9/7 = 1.286）
+實驗 4：E[S²]、E[S]、Var(S²)（σ = 4，n = 10）
+  E[S²]：模擬 15.997（理論 16）；除以 n 的版本：14.397（理論 14.4）
+  E[S]：模擬 3.8906（理論 3.8906 = 0.9727σ，比 σ = 4 小）
+  Var(S²)：模擬 56.60（理論 2σ⁴/9 = 56.89）
+實驗 5：X̄ 和 S 的相關、F 分配
+  corr(X̄, S)：常態 -0.0009（理論 0）、指數 +0.7644（正相關，不獨立）
+  S₁²/S₂² ~ F(7, 10)                   KS 檢定 p 值 = 0.578  ✓ 符合
+  P(F &gt; 3.14)：模擬 0.0493（理論 0.05）；P(F &lt; 0.275)：模擬 0.0495（理論 0.05）</pre>
+<p class="small muted">KS p 值每次執行會因亂數略有不同；只要不是非常小（例如小於 0.001）就代表符合。實驗 2 的指數母體<strong>應該</strong>不符合，這正是要示範的事。</p>
+<figure class="wide"><img src="../assets/fig/u1-s2.png" alt="左：常態母體 n=10 的 9S²/σ² 直方圖和卡方 9 的 pdf 吻合；右：指數母體的直方圖比卡方 9 分散得多，右尾長很多"><figcaption>\(n = 10\) 時 \((n-1)S^2/\sigma^2\) 的分配。左：常態母體，和 \(\chi^2_9\) 吻合。右：指數母體（變異數一樣），分散得多，「超過 \(\chi^2_{0.05,9}\)」的比例遠大於 5%。</figcaption></figure>
+<figure class="wide"><img src="../assets/fig/u1-indep.png" alt="X̄ 對 S 的散布圖：常態母體看不出關係，指數母體明顯正相關"><figcaption>\(\bar X\) 對 \(S\) 的散布圖（各 3000 組，\(n = 10\)）。常態母體沒有關係（定理 2(c)）；指數母體平均數大的樣本，標準差也大。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 2 把 \(n\) 從 10 改成 100。<strong>先預測</strong>：指數母體超過臨界值的比例會接近 5% 嗎？<br>
+(b) 在實驗 3 把自由度改成 3 和 30，比較 \(P(|T| &gt; 1.96)\) 和常態的 0.05。<br>
+(c) 在實驗 4 把除數從 \(n-1\) 改成 \(n\)，看 \(S^2\) 的平均是不是約 \(\frac{n-1}{n}\sigma^2\)。</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 不會，反而更糟：約 17%（\(n = 10\) 時約 12%）。原因：\(S^2\) 的變異數是 \(\frac{\sigma^4}{n}\big(\kappa - \frac{n-3}{n-1}\big)\)，其中 \(\kappa\) 是峰度，指數分配 \(\kappa = 9\)，常態是 3。樣本變大時 \(\chi^2\) 臨界值相對於中心越來越窄，但 \(S^2\) 實際的分散一直是常態的好幾倍，所以超過的比例不降反升。這是本單元最重要的觀念：<strong>變異數的推論需要常態，而且樣本大也救不了</strong>。</p>
+<p>(b) \(t_3\) 約 0.145，\(t_{30}\) 約 0.059，自由度越大越接近 0.05。</p>
+<p>(c) 會，\(n = 10\) 時約 \(0.9\sigma^2\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>哪些量穩健、哪些不穩健？</summary><div class="body"><p>穩健：中位數、四分位數、IQR。不穩健：平均數、標準差、全距、變異係數。右偏：平均數 &gt; 中位數。離群值：\(Q_1 - 1.5\,\text{IQR}\) 以下、\(Q_3 + 1.5\,\text{IQR}\) 以上。</p></div></details>
+<details><summary>\(y = a + bx\) 時各量怎麼變？</summary><div class="body"><p>位置（平均、中位數、四分位數）：\(a + b(\cdot)\)。分散（標準差、IQR、全距）：乘 \(|b|\)。變異數乘 \(b^2\)。</p></div></details>
+<details><summary>任何母體都成立的？</summary><div class="body"><p>\(E[\bar X] = \mu\)，\(\operatorname{Var}(\bar X) = \sigma^2/n\)，\(E[S^2] = \sigma^2\)。關鍵恆等式 \(\sum(X_i - \mu)^2 = \sum(X_i - \bar X)^2 + n(\bar X - \mu)^2\)。</p></div></details>
+<details><summary>常態母體才成立的？</summary><div class="body"><p>\(\bar X \sim N(\mu, \sigma^2/n)\)；\((n-1)S^2/\sigma^2 \sim \chi^2_{n-1}\)；\(\bar X \perp S^2\)；\(\frac{\bar X - \mu}{S/\sqrt n} \sim t_{n-1}\)；\(\frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim F_{n_1-1, n_2-1}\)；\(\operatorname{Var}(S^2) = \frac{2\sigma^4}{n-1}\)。</p></div></details>
+<details><summary>\(t\)、\(F\) 的定義和關係？</summary><div class="body"><p>\(t_\nu = Z/\sqrt{\chi^2_\nu/\nu}\)；\(F = \frac{\chi^2_{\nu_1}/\nu_1}{\chi^2_{\nu_2}/\nu_2}\)（獨立）。\(t_\nu^2 = F_{1,\nu}\)；\(1/F_{\nu_1,\nu_2} = F_{\nu_2,\nu_1}\)；\(F_{1-\alpha,\nu_1,\nu_2} = 1/F_{\alpha,\nu_2,\nu_1}\)。臨界值記號：右尾面積 \(\alpha\)。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>給一組資料，能算出平均數、中位數、標準差、五數摘要，判斷離群值和偏態（半完成例題 6.1、風格題 1）。</li>
+<li>能證明 \(E[S^2] = \sigma^2\)，並說出為什麼除以 \(n - 1\)。</li>
+<li>能用 MGF 和「相除」的技巧說明 \((n-1)S^2/\sigma^2 \sim \chi^2_{n-1}\)，並說出它需要常態。</li>
+<li>給一個由常態變數組成的式子，能湊成 \(t\) 或 \(F\) 並找出常數和自由度（練習 5、風格題 2）。</li>
+<li>會查 \(\chi^2\)、\(t\)、\(F\) 表，包括 F 的左尾（半完成例題 6.2）。</li>
+<li>第 8 段三題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「什麼是統計學」一章（敘述統計、經驗法則）；「與常態分配有關的抽樣分配」（\(\bar X\)、\(S^2\)、\(\chi^2\)、\(t\)、\(F\)）；書末的統計表。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：4.6 常態分配理論（\(\chi^2\)、\(t\)、\(F\)）；5.5 敘述統計。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：9.1.5 Student's t 分配（輔助閱讀）。</li>
+<li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（2nd ed.，只能線上閱讀，未逐節核對）：常態分配相關的一章（卡方、t 分配）。</li>
+<li>StatProofBook：<a href="https://statproofbook.github.io/P/resvar-unb.html">樣本變異數的不偏性</a>。</li>
+<li>mavam/stat-cookbook：\(\chi^2\)、\(t\)、\(F\) 的平均數和變異數表（核對第 3 段的性質）。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（92 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u0c.html">← U0-C</a><a href="../index.html">目錄</a><span class="muted">下一單元 U2（製作中）</span></nav>
+</main>
+</body>
+</html>
