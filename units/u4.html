@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U4 充分統計量（基本）</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u4">
+<nav class="topnav"><a href="u3.html">← U3</a><a href="../index.html">目錄</a><span class="muted">下一單元 U5（製作中）</span></nav>
+<h1>U4　充分統計量（基本）</h1>
+<p class="sub">預估 2 小時（進度表 W10–W12）．先修：U3；Wackerly 的「點估計的性質與方法」中的充分性。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U3（概似函數、MLE）和條件機率。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　Bernoulli 的概似函數</p>
+<p>\(X_1, \dots, X_n\) iid Bernoulli(\(p\))。\(L(p) = p^{a}(1-p)^{n-a}\)，其中 \(a\) 是 <select class="in" data-a="Σxᵢ" data-h="每個 xᵢ = 1 貢獻一個 p。" aria-label="a"><option value="">?</option><option>Σxᵢ</option><option>x₁</option><option>max xᵢ</option><option>n</option></select>。所以 \(L(p)\) 只透過這個量和資料有關。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(L(p) = \prod p^{x_i}(1-p)^{1-x_i} = p^{\sum x_i}(1-p)^{n - \sum x_i}\)。兩組資料只要成功次數一樣，概似函數就完全一樣，MLE 也一樣。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　支撐集合跟參數有關</p>
+<p>\(U(0, \theta)\) 的 MLE 是 <select class="in" data-a="X₍ₙ₎" data-h="U3 推導 4.3。" aria-label="MLE"><option value="">?</option><option>2X̄</option><option>X₍ₙ₎</option><option>X₍₁₎</option></select>；它的概似函數 \(L(\theta) = \theta^{-n}\mathbf 1\{\theta \ge \ldots\}\) 只透過這個量和資料有關。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(L(\theta) = \theta^{-n}\mathbf 1\{x_{(n)} \le \theta\}\)。只要知道最大值，其他資料對 \(\theta\) 沒有額外的資訊。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　條件機率</p>
+<p>\(X_1, X_2\) iid Bernoulli(\(p\))。</p>
+<p class="eq">\(P(X_1 = 1 \mid X_1 + X_2 = 1) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.5|1/2" data-h="p(1 − p) / [2p(1 − p)]。" style="width:5ch" aria-label="條件機率"></p>
+<p>這個答案和 \(p\) 有沒有關係？<select class="in" data-a="沒有" data-h="p 被約掉了。" aria-label="有關?"><option value="">?</option><option>有</option><option>沒有</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\frac{P(X_1 = 1, X_2 = 0)}{P(X_1 + X_2 = 1)} = \frac{p(1-p)}{2p(1-p)} = \frac12\)。知道總和之後，「哪一個是 1」完全不含 \(p\) 的資訊。這就是充分統計量的定義。</p></div>
+
+<div class="q" id="r5"><p class="qh">回想 4　證明（紙筆）</p>
+<p>\(X_1, \dots, X_n\) iid Bernoulli(\(p\))，\(T = \sum X_i\)。證明對任何 0/1 序列 \(x\)（其中 \(\sum x_i = t\)），\(P(X = x \mid T = t) = 1/\binom nt\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(P(X = x, T = t) = P(X = x) = p^t(1-p)^{n-t}\)（\(T = t\) 已經被 \(X = x\) 決定）。\(P(T = t) = \binom nt p^t(1-p)^{n-t}\)。相除得 \(1/\binom nt\)。∎</p>
+<p class="why">給定成功次數 \(t\)，\(t\) 個 1 的位置是「從 \(n\) 個位置隨機選 \(t\) 個」，和 \(p\) 無關。</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>一千筆資料，能不能只記一兩個數字，而不損失任何關於參數的資訊？<strong>充分統計量</strong>（sufficient statistic）就是這樣的數字。它的用處：</p>
+<ul>
+<li><strong>資料縮減</strong>：只要保留 \(T\) 就好。</li>
+<li><strong>好的估計量和檢定都是 \(T\) 的函數</strong>：MLE 一定只透過 \(T\) 依賴資料；U5 的最佳不偏估計量、U8 的最強力檢定，也都以充分統計量為基礎。</li>
+<li><strong>考試</strong>：中央工管偶爾直接問「求充分統計量」，通常配合 MLE 一起出。用<strong>因式分解定理</strong>兩三行就能寫完，是好拿的分數。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u4-cond.png" alt="Poisson 母體在兩個不同的 λ 下，給定總和 T=6 時 X1 的條件分配完全一樣，都是 Bin(6, 1/3)"><figcaption>Poisson 母體，\(n = 3\)。給定總和 \(T = 6\)，\(X_1\) 的條件分配在 \(\lambda = 1\) 和 \(\lambda = 4\) 時完全一樣（都是 \(\text{Bin}(6, \frac13)\)）：知道 \(T\) 之後，資料的細節不再含有 \(\lambda\) 的資訊。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+<p class="key-p"><strong>定義 1</strong>：統計量 \(T = T(X_1, \dots, X_n)\) 稱為 \(\theta\) 的<strong>充分統計量</strong>，如果給定 \(T = t\) 時，樣本 \((X_1, \dots, X_n)\) 的條件分配<strong>不依賴 \(\theta\)</strong>。</p>
+<p class="key-p"><strong>定理 1（因式分解定理，factorization theorem）</strong>：\(T\) 是 \(\theta\) 的充分統計量，若且唯若聯合 pdf（或 pmf）可以寫成</p>
+$$L(\theta) = \prod_{i=1}^n f(x_i; \theta) = g\big(T(x);\ \theta\big)\cdot h(x),$$
+<p>其中 \(g\) 只透過 \(T(x)\) 依賴資料，\(h\) 完全不含 \(\theta\)。</p>
+<p class="key-p"><strong>定理 2（指數族，exponential family）</strong>：若 \(f(x; \theta) = h(x)\,c(\theta)\exp\big(w(\theta)\,t(x)\big)\)，而且<strong>支撐集合不依賴 \(\theta\)</strong>，則 \(\sum_{i=1}^n t(X_i)\) 是充分統計量。</p>
+<p class="key-p"><strong>性質</strong>：(a) 充分統計量的一對一函數也是充分統計量（\(\sum X_i\) 充分 ⇔ \(\bar X\) 充分）。(b) MLE 是充分統計量的函數（因為 \(\ell(\theta) = \ln g(T; \theta) + \ln h(x)\)，只有第一項和 \(\theta\) 有關）。(c) 整個樣本 \((X_1, \dots, X_n)\) 一定是充分的，但沒有縮減任何東西；我們要找的是「最精簡」的。</p>
+
+<div class="tw"><table>
+<tr><th>母體</th><th>充分統計量</th><th>指數族？</th></tr>
+<tr><td>Bernoulli(\(p\))、二項、幾何</td><td>\(\sum X_i\)</td><td>是</td></tr>
+<tr><td>Poisson(\(\lambda\))</td><td>\(\sum X_i\)</td><td>是</td></tr>
+<tr><td>\(\text{Exp}(\beta)\)；\(\text{Gamma}(\alpha, \beta)\)，\(\alpha\) 已知</td><td>\(\sum X_i\)</td><td>是</td></tr>
+<tr><td>\(N(\mu, \sigma^2)\)，\(\sigma^2\) 已知</td><td>\(\sum X_i\)</td><td>是</td></tr>
+<tr><td>\(N(\mu_0, \sigma^2)\)，\(\mu_0\) 已知</td><td>\(\sum(X_i - \mu_0)^2\)</td><td>是</td></tr>
+<tr><td>\(N(\mu, \sigma^2)\)，兩個都未知</td><td>\(\big(\sum X_i,\ \sum X_i^2\big)\)，等價於 \((\bar X, S^2)\)</td><td>是（二維）</td></tr>
+<tr><td>\(\theta x^{\theta - 1}\)，\(0 &lt; x &lt; 1\)</td><td>\(\sum\ln X_i\)（或 \(\prod X_i\)）</td><td>是</td></tr>
+<tr><td>\(U(0, \theta)\)</td><td>\(X_{(n)}\)</td><td>否（支撐集合依賴 \(\theta\)）</td></tr>
+<tr><td>\(e^{-(x - \theta)}\)，\(x \ge \theta\)</td><td>\(X_{(1)}\)</td><td>否</td></tr>
+</table></div>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>因式分解時漏掉指標函數</strong>：\(U(0, \theta)\) 的 \(\theta^{-n}\) 本身不含資料，但 \(\mathbf 1\{x_{(n)} \le \theta\}\) 含有 \(\theta\) 和資料，一定要寫進 \(g\)。漏掉會得到「常數是充分統計量」的錯誤結論。</li>
+<li><strong>支撐集合依賴 \(\theta\) 還用指數族</strong>：定理 2 的前提不成立。</li>
+<li><strong>兩個參數都未知時只寫 \(\bar X\)</strong>：常態兩個參數都未知時，\(\bar X\) 不是充分的，要 \((\bar X, S^2)\)。</li>
+<li><strong>把 \(\theta\) 放進 \(h\)</strong>：\(h(x)\) 必須完全不含 \(\theta\)，連支撐集合的條件也不能有 \(\theta\)。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 用定義：Poisson 的 \(\sum X_i\)</h3>
+<p>\(T = \sum X_i \sim \text{Poisson}(n\lambda)\)（U0-C）。對 \(\sum x_i = t\)：</p>
+$$P(X = x \mid T = t) = \frac{\prod_i e^{-\lambda}\lambda^{x_i}/x_i!}{e^{-n\lambda}(n\lambda)^t/t!} = \frac{t!}{\prod_i x_i!}\Big(\frac1n\Big)^t.$$
+<p class="why">分子的 \(e^{-n\lambda}\lambda^t\) 和分母約掉，剩下的和 \(\lambda\) 無關。這正是「把 \(t\) 個事件平均分到 \(n\) 個格子」的多項分配，所以 \(X_1 \mid T = t \sim \text{Bin}(t, 1/n)\)（第 2 段的圖）。∎</p>
+<p>用定義要先知道 \(T\) 的分配，通常比較麻煩，所以實際上都用因式分解。</p>
+
+<h3>4.2 用因式分解：同一個例子</h3>
+$$L(\lambda) = \prod_i\frac{e^{-\lambda}\lambda^{x_i}}{x_i!} = \underbrace{e^{-n\lambda}\lambda^{\sum x_i}}_{g(\sum x_i;\ \lambda)}\cdot\underbrace{\frac{1}{\prod_i x_i!}}_{h(x)}.$$
+<p>所以 \(\sum X_i\) 充分。兩行就完成。</p>
+
+<h3>4.3 支撐集合依賴參數：\(U(0, \theta)\)</h3>
+$$L(\theta) = \prod_i \frac1\theta\mathbf 1\{0 \le x_i \le \theta\} = \underbrace{\theta^{-n}\mathbf 1\{x_{(n)} \le \theta\}}_{g(x_{(n)};\ \theta)}\cdot\underbrace{\mathbf 1\{x_{(1)} \ge 0\}}_{h(x)}.$$
+<p class="why">「每個 \(x_i \le \theta\)」等價於「\(x_{(n)} \le \theta\)」；「每個 \(x_i \ge 0\)」不含 \(\theta\)，放進 \(h\)。所以 \(X_{(n)}\) 充分。∎</p>
+
+<h3>4.4 兩個參數：常態</h3>
+<p>展開 \(\sum(x_i - \mu)^2 = \sum x_i^2 - 2\mu\sum x_i + n\mu^2\)：</p>
+$$L(\mu, \sigma^2) = (2\pi\sigma^2)^{-n/2}\exp\Big(-\frac{\sum x_i^2 - 2\mu\sum x_i + n\mu^2}{2\sigma^2}\Big)\cdot 1.$$
+<p>只透過 \(\big(\sum x_i, \sum x_i^2\big)\) 依賴資料，\(h(x) = 1\)。所以 \(\big(\sum X_i, \sum X_i^2\big)\) 是 \((\mu, \sigma^2)\) 的（聯合）充分統計量；它和 \((\bar X, S^2)\) 一對一，所以 \((\bar X, S^2)\) 也是。∎</p>
+<details class="fold th"><summary>先想一下：如果 \(\sigma^2\) 已知，為什麼 \(\sum X_i\) 就夠了？</summary><div class="body"><p>\(\sigma^2\) 已知時，\(\exp\big(-\sum x_i^2/(2\sigma^2)\big)\) 不含未知參數，可以移到 \(h(x)\)。剩下 \(g\) 只透過 \(\sum x_i\) 依賴資料。哪些是「參數」會改變答案。</p></div></details>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：\(f(x; \theta) = \theta^2 x e^{-\theta x}\)</h2>
+<p>\(X_1, \dots, X_n\) iid，pdf \(f(x; \theta) = \theta^2 x e^{-\theta x}\)，\(x &gt; 0\)，\(\theta &gt; 0\)。<br>
+(a) 用因式分解定理求 \(\theta\) 的充分統計量。(b) 把 \(f\) 寫成指數族的形式並核對。(c) 求 MLE，並說明它是充分統計量的函數。</p>
+
+<div class="work"><h4>步驟 1　(a) 因式分解</h4>
+$$L(\theta) = \prod_i \theta^2 x_i e^{-\theta x_i} = \underbrace{\theta^{2n}e^{-\theta\sum x_i}}_{g(\sum x_i;\ \theta)}\cdot\underbrace{\prod_i x_i}_{h(x)}.$$
+<p>\(\prod x_i\) 不含 \(\theta\)，放進 \(h\)。所以 \(T = \sum X_i\) 充分。</p></div>
+
+<div class="work"><h4>步驟 2　(b) 指數族</h4>
+<p>\(f(x; \theta) = \underbrace{x}_{h(x)}\cdot\underbrace{\theta^2}_{c(\theta)}\cdot\exp\big(\underbrace{-\theta}_{w(\theta)}\cdot\underbrace{x}_{t(x)}\big)\)，支撐集合 \(x &gt; 0\) 不依賴 \(\theta\)。由定理 2，\(\sum t(X_i) = \sum X_i\) 充分，和 (a) 一致。</p>
+<p class="why">這其實是 \(\text{Gamma}(2, 1/\theta)\)。所有 \(\alpha\) 已知的 Gamma 都是這個形式。</p></div>
+
+<div class="work"><h4>步驟 3　(c) MLE</h4>
+<p>\(\ell(\theta) = 2n\ln\theta - \theta\sum x_i + \sum\ln x_i\)，\(\ell' = \frac{2n}{\theta} - \sum x_i = 0\)：</p>
+$$\hat\theta = \frac{2n}{\sum X_i} = \frac{2}{\bar X}.$$
+<p>只透過 \(T = \sum X_i\) 依賴資料，符合性質 (b)。\(\sum\ln x_i\) 那一項來自 \(h\)，微分後消失。</p></div>
+<details class="fold th"><summary>先想一下：\(\prod X_i\) 也是統計量，它是充分的嗎？</summary><div class="body"><p>不是。給定 \(\prod x_i\)，\(\sum x_i\) 還可以有很多不同的值，概似函數 \(\theta^{2n}e^{-\theta\sum x_i}\) 也就不同，所以 \(\prod X_i\) 遺失了關於 \(\theta\) 的資訊。在這個例子裡它屬於 \(h\)，和 \(\theta\) 無關。（對照：\(\theta x^{\theta-1}\) 的充分統計量才是 \(\prod X_i\)。）</p></div></details>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+
+<h3>6.1　幾何分配</h3>
+<div class="work"><p>\(P(X = k) = (1-p)^{k-1}p\)，\(k = 1, 2, \dots\)。</p>
+<p><strong>步驟 1（已完成）</strong>：\(L(p) = \prod_i(1-p)^{x_i - 1}p = p^n(1-p)^{\sum x_i - n}\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p>\(h(x) =\) <select class="in" data-a="1" data-h="L 裡除了 p 和 Σx 之外還剩什麼？" aria-label="h"><option value="">?</option><option>1</option><option>∏xᵢ</option><option>pⁿ</option></select>；充分統計量是 <select class="in" data-a="Σxᵢ" data-h="g 只透過哪個量依賴資料？" aria-label="T"><option value="">?</option><option>Σxᵢ</option><option>∏xᵢ</option><option>x₍ₙ₎</option></select>。</p>
+<p>寫成指數族：\(P(X = x) = \frac{p}{1-p}\exp\big(x\ln(1-p)\big)\)，所以 \(w(p) =\) <select class="in" data-a="ln(1 − p)" data-h="和 t(x) = x 相乘的那個函數。" aria-label="w"><option value="">?</option><option>ln(1 − p)</option><option>p/(1 − p)</option><option>ln p</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(L(p) = g(\sum x_i; p)\cdot 1\)，所以 \(\sum X_i\) 充分。U3 練習 2 的 MLE \(\hat p = n/\sum x_i\) 也確實只依賴 \(\sum x_i\)。</p></div>
+
+<h3>6.2　\(U(\theta, 2\theta)\)：二維的充分統計量</h3>
+<div class="work"><p>\(X_1, \dots, X_n\) iid \(U(\theta, 2\theta)\)，\(\theta &gt; 0\)。只有一個參數，但支撐集合的兩端都依賴 \(\theta\)。</p>
+<p><strong>步驟 1（已完成）</strong>：\(f(x; \theta) = \frac1\theta\mathbf 1\{\theta \le x \le 2\theta\}\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–3 換你做</p>
+<p>「每個 \(x_i \ge \theta\)」等價於 <select class="in" data-a="x₍₁₎ ≥ θ" data-h="最小的那個 ≥ θ，其他自然也是。" aria-label="下界"><option value="">?</option><option>x₍₁₎ ≥ θ</option><option>x₍ₙ₎ ≥ θ</option><option>x̄ ≥ θ</option></select>；「每個 \(x_i \le 2\theta\)」等價於 <select class="in" data-a="x₍ₙ₎ ≤ 2θ" data-h="最大的那個 ≤ 2θ。" aria-label="上界"><option value="">?</option><option>x₍₁₎ ≤ 2θ</option><option>x₍ₙ₎ ≤ 2θ</option></select>。</p>
+<p>所以 \(L(\theta) = \theta^{-n}\mathbf 1\{x_{(n)}/2 \le \theta \le x_{(1)}\}\)，充分統計量是 <select class="in" data-a="(X₍₁₎, X₍ₙ₎)" data-h="g 同時用到最小值和最大值。" aria-label="T"><option value="">?</option><option>X₍ₙ₎</option><option>X₍₁₎</option><option>(X₍₁₎, X₍ₙ₎)</option><option>ΣXᵢ</option></select>；MLE 是 <select class="in" data-a="X₍ₙ₎/2" data-h="θ^(−n) 遞減，取允許範圍的左端點。" aria-label="MLE"><option value="">?</option><option>X₍ₙ₎/2</option><option>X₍₁₎</option><option>2X̄/3</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>一個參數不代表充分統計量只有一維：這裡需要 \((X_{(1)}, X_{(n)})\) 兩個數字。MLE \(X_{(n)}/2\) 只用到其中一個，但仍然是 \((X_{(1)}, X_{(n)})\) 的函數。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p><strong>每題先判斷：支撐集合依不依賴參數？能不能寫成指數族？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>\(f(x; \theta) = \theta x^{\theta - 1}\)，\(0 &lt; x &lt; 1\)。用指數族求充分統計量。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(f = \theta\exp\big((\theta - 1)\ln x\big) = \underbrace{\tfrac1x}_{h}\cdot\underbrace{\theta}_{c}\cdot\exp(\underbrace{\theta}_{w}\underbrace{\ln x}_{t})\)，支撐集合不依賴 \(\theta\)。充分統計量 \(\sum\ln X_i\)，等價於 \(\prod X_i\)。U3 完整例題的 MLE \(-n/\sum\ln X_i\) 正是它的函數。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+<p>\(N(\mu_0, \sigma^2)\)，\(\mu_0\) 已知。求 \(\sigma^2\) 的充分統計量。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(L = (2\pi\sigma^2)^{-n/2}\exp\big(-\sum(x_i - \mu_0)^2/(2\sigma^2)\big)\)，\(h = 1\)。充分統計量 \(\sum(X_i - \mu_0)^2\)。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>平移指數 \(f(x; \theta) = e^{-(x - \theta)}\)，\(x \ge \theta\)。求充分統計量。為什麼不能用指數族？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(L = e^{n\theta}\mathbf 1\{x_{(1)} \ge \theta\}\cdot e^{-\sum x_i}\)，充分統計量 \(X_{(1)}\)。支撐集合 \(x \ge \theta\) 依賴 \(\theta\)，不符合定理 2 的前提。（如果硬套，會誤以為 \(\sum X_i\) 充分。）</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>Weibull 分配，形狀參數 \(k\) 已知：\(f(x; \theta) = \frac{k}{\theta}x^{k-1}e^{-x^k/\theta}\)，\(x &gt; 0\)。求 \(\theta\) 的充分統計量和 MLE。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(L = \theta^{-n}e^{-\sum x_i^k/\theta}\cdot k^n\prod x_i^{k-1}\)，充分統計量 \(\sum X_i^k\)。\(\ell' = -\frac n\theta + \frac{\sum x_i^k}{\theta^2} = 0\)，MLE \(\hat\theta = \frac1n\sum X_i^k\)。（\(k = 2\) 就是 U3 練習 10 的 Rayleigh，只是參數化不同。）</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5　是非題<span class="tag">易</span></p>
+<p>(a) 若 \(\sum X_i\) 充分，則 \(\bar X\) 也充分。<br>(b) \(N(\mu, \sigma^2)\) 兩個參數都未知時，\(\bar X\) 是 \(\mu\) 的充分統計量。<br>(c) MLE 一定是充分統計量的函數。<br>(d) 整個樣本一定是充分統計量。<br>(e) \(U(0, \theta)\) 屬於指數族。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>對</strong>（一對一）。(b) <strong>錯</strong>，要 \((\bar X, S^2)\)。(c) <strong>對</strong>（MLE 唯一時；不唯一時可以選一個是充分統計量的函數）。(d) <strong>對</strong>。(e) <strong>錯</strong>。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6　證明<span class="tag exam">考研難度</span></p>
+<p>\(X_1, X_2\) iid \(\text{Poisson}(\lambda)\)。用<strong>定義</strong>說明 \(X_1\) 本身<strong>不是</strong> \(\lambda\) 的充分統計量。（提示：算 \(P(X_1 = 0, X_2 = 0 \mid X_1 = 0)\)。）</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>\(P(X_1 = 0, X_2 = 0 \mid X_1 = 0) = P(X_2 = 0) = e^{-\lambda}\)，依賴 \(\lambda\)。所以給定 \(X_1\)，樣本的條件分配還和 \(\lambda\) 有關，\(X_1\) 不充分。評分重點：舉出一個具體的條件機率，並指出它含 \(\lambda\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。台科和北科近五年沒有單獨考充分統計量，所以這裡只有兩題。建議計時：每題 12 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：充分統計量和 MLE 一起出，最後問一個分配。</p>
+<p>\(X_1, \dots, X_n\) iid，pdf \(f(x; \theta) = \frac{3x^2}{\theta^3}\)，\(0 &lt; x &lt; \theta\)。<br>
+(a)（5 分）求 \(\theta\) 的充分統計量。<br>
+(b)（5 分）求 \(\theta\) 的 MLE。<br>
+(c)（8 分）求 MLE 的 pdf，以及使它不偏的常數倍數。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(L = \frac{3^n\prod x_i^2}{\theta^{3n}}\mathbf 1\{x_{(n)} \le \theta\}\)，\(g = \theta^{-3n}\mathbf 1\{x_{(n)} \le \theta\}\)，\(h = 3^n\prod x_i^2\)。充分統計量 \(X_{(n)}\)。</p>
+<p>(b) \(\theta \ge x_{(n)}\) 時 \(\theta^{-3n}\) 遞減，MLE \(= X_{(n)}\)。</p>
+<p>(c) \(F(x) = (x/\theta)^3\)，\(F_{(n)}(y) = (y/\theta)^{3n}\)，\(f_{(n)}(y) = \frac{3n\,y^{3n-1}}{\theta^{3n}}\)，\(0 &lt; y &lt; \theta\)。\(E[X_{(n)}] = \frac{3n}{3n+1}\theta\)，所以 \(\frac{3n+1}{3n}X_{(n)}\) 不偏。評分重點：(a) 指標函數要放進 \(g\)。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。5 分。</p>
+<p>Let \(X_1, \dots, X_n\) be a random sample from a normal distribution with unknown mean \(\mu\) and unknown variance \(\sigma^2\). Which of the following is a sufficient statistic for \((\mu, \sigma^2)\)?<br>
+(A) \(\bar X\)　(B) \(S^2\)　(C) \(\big(\sum X_i, \sum X_i^2\big)\)　(D) \(X_{(n)} - X_{(1)}\)　(E) the sample median</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(C)</strong>。兩個參數都未知時需要二維的統計量；(A)、(B) 各只有一半的資訊。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u4_sufficiency.py" download><code>sims/u4_sufficiency.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u4_sufficiency.py</pre>
+<p>程式用模擬檢查「給定 \(T\)，資料的條件分配和參數無關」。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：Poisson，n = 3，給定 T = 6 時 X₁ 的條件分配
+  λ = 1：符合條件的樣本 50503 個；條件機率 0.088 0.266 0.327 0.220 0.082 0.016 0.002
+  λ = 4：符合條件的樣本 25370 個；條件機率 0.084 0.261 0.331 0.222 0.084 0.016 0.001
+  理論 Bin(6, 1/3)：      0.088 0.263 0.329 0.219 0.082 0.016 0.001
+實驗 2：Bernoulli，n = 6，給定 T = 3，各種排列的條件機率
+  p = 0.2：出現 20 種排列（理論 20 種），條件機率最小 0.0488、最大 0.0515（理論都是 0.0500）
+  p = 0.7：出現 20 種排列（理論 20 種），條件機率最小 0.0490、最大 0.0511（理論都是 0.0500）
+實驗 3：對照組。給定 X₁ = 0（不充分），P(X₂ = 0 | X₁ = 0)
+  λ = 1：模擬 0.3672，理論 e^(−λ) = 0.3679（依賴 λ，所以 X₁ 不充分）
+  λ = 4：模擬 0.0189，理論 e^(−λ) = 0.0183（依賴 λ，所以 X₁ 不充分）</pre>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 1 把條件改成給定 \(X_1\)（不充分的統計量），看 \(P(X_2 = 0 \mid X_1 = 0)\) 在兩個 \(\lambda\) 下是否不同。<br>
+(b) 在實驗 3 改成給定 \(\bar X\) 的一個小範圍，看常態母體 \(\sigma\) 未知時 \(X_1\) 的條件分配是否還依賴 \(\sigma\)。</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 會不同：\(e^{-1} \approx 0.37\) 對 \(e^{-4} \approx 0.02\)（練習 6）。</p>
+<p>(b) 會依賴：\(\sigma\) 大時 \(X_1 - \bar X\) 比較分散。只給 \(\bar X\) 不夠，要 \((\bar X, S^2)\) 才充分。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>充分統計量的定義？</summary><div class="body"><p>給定 \(T = t\)，樣本的條件分配不依賴 \(\theta\)。</p></div></details>
+<details><summary>因式分解定理？</summary><div class="body"><p>\(L(\theta) = g(T(x); \theta)\,h(x)\)，\(h\) 不含 \(\theta\)。指標函數 \(\mathbf 1\{\cdot\}\) 若含 \(\theta\) 要放進 \(g\)。</p></div></details>
+<details><summary>指數族？</summary><div class="body"><p>\(f = h(x)c(\theta)e^{w(\theta)t(x)}\)，支撐集合不依賴 \(\theta\) ⇒ \(\sum t(X_i)\) 充分。</p></div></details>
+<details><summary>常見的充分統計量？</summary><div class="body"><p>Bernoulli、Poisson、指數、幾何、常態（\(\sigma\) 已知）：\(\sum X_i\)。常態兩個都未知：\((\sum X_i, \sum X_i^2)\)。\(\theta x^{\theta-1}\)：\(\prod X_i\)。\(U(0, \theta)\)：\(X_{(n)}\)。平移指數：\(X_{(1)}\)。\(U(\theta, 2\theta)\)：\((X_{(1)}, X_{(n)})\)。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能用定義驗證一個簡單的充分統計量（回想 4、推導 4.1）。</li>
+<li>能用因式分解定理求充分統計量，包括支撐集合依賴參數的情況（推導 4.3、半完成例題 6.2）。</li>
+<li>能把常見分配寫成指數族的形式，讀出 \(t(x)\)（完整例題、練習 1）。</li>
+<li>能說明 MLE 是充分統計量的函數。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「點估計的性質與方法」一章中的充分性、因式分解準則。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：6.1.1 充分統計量。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 10 講（廣義線性模型）開頭的指數族介紹。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（22 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u3.html">← U3</a><a href="../index.html">目錄</a><span class="muted">下一單元 U5（製作中）</span></nav>
+</main>
+</body>
+</html>
