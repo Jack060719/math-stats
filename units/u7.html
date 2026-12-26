@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U7 假設檢定基礎</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u7">
+<nav class="topnav"><a href="u6.html">← U6</a><a href="../index.html">目錄</a><span class="muted">下一單元 U8（製作中）</span></nav>
+<h1>U7　假設檢定基礎</h1>
+<p class="sub">預估 6 小時（進度表 W14–W15）．先修：U6；Wackerly 的「假設檢定」一章。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U6（區間和樣本數）、U1（查表）、U2（常態近似）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　標準化</p>
+<p>\(\bar X \sim N(\mu, 16/16)\)。</p>
+<p class="eq">\(\mu = 500\) 時 \(P(\bar X &lt; 498.355) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.05|0.050" data-h="z = (498.355 − 500)/1 = −1.645。" style="width:6ch" aria-label="機率1">
+\(\mu = 497\) 時同一個機率 \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.912|0.9123|0.91" data-h="z = (498.355 − 497)/1 = 1.355。" style="width:6ch" aria-label="機率2"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>同一個事件「\(\bar X &lt; 498.355\)」在不同的 \(\mu\) 下機率不同：0.05 和 0.912。這兩個數字就是完整例題裡的<strong>型一錯誤機率</strong>和<strong>檢定力</strong>。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　信賴區間</p>
+<p>\(\mu\) 的 95% 區間是 [2.1, 3.9]。\(\mu = 4\) 在區間 <select class="in" data-a="外" data-h="4 > 3.9。" aria-label="位置"><option value="">?</option><option>內</option><option>外</option></select>；\(\mu = 3\) 在區間 <select class="in" data-a="內" data-h="2.1 ≤ 3 ≤ 3.9。" aria-label="位置2"><option value="">?</option><option>內</option><option>外</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>這一單元會說：在 5% 水準的雙尾檢定下，\(H_0: \mu = 4\) 會被拒絕，\(H_0: \mu = 3\) 不會。區間就是「不會被拒絕的值」的集合。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　樣本數</p>
+<p class="eq">\(\big((1.645 + 1.645) \times 4 / 2\big)^2 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="43.3|43.30|43.296" data-h="3.29 × 2 = 6.58，再平方。" style="width:6ch" aria-label="計算">，進位後是 <input class="in" inputmode="decimal" autocomplete="off" data-a="44" data-h="無條件進位。" style="width:4ch" aria-label="進位"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(6.58^2 = 43.30\)，進位為 44。這是完整例題 (d) 的樣本數，形式和 U6 的 \((z\sigma/E)^2\) 很像，只是多了一個 \(z_\beta\)。</p></div>
+
+<div class="q" id="r4"><p class="qh">回想 4（紙筆）</p>
+<p>\(X \sim \text{Bin}(10, p)\)。規則「\(X \ge 4\) 就認為 \(p &gt; 0.2\)」。\(p = 0.2\) 時這個規則出錯的機率是多少？\(p = 0.5\) 時規則判斷正確的機率是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(P(X \ge 4 \mid p = 0.2) \approx 0.121\)；\(P(X \ge 4 \mid p = 0.5) \approx 0.828\)。</p>
+<p class="why">前者是型一錯誤機率 \(\alpha\)，後者是 \(p = 0.5\) 時的檢定力。離散的檢定，\(\alpha\) 通常不會剛好是 0.05。</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>工程上常要做「是或否」的決定：這批貨的平均重量是不是不足？新製程的不良率有沒有比 5% 高？<strong>假設檢定</strong>（hypothesis testing）提供一個控制錯誤機率的決策規則。</p>
+<ul>
+<li>四校每年都考。台科、北科給資料做 \(z\)、\(t\)、比例、變異數檢定，算 p 值。</li>
+<li><strong>中央 115 年、台大 112 年都考了型二錯誤、檢定力和樣本數</strong>，計算量大，這是本單元的重點（第 3 段的定理 2、完整例題 (c)(d)）。</li>
+<li>台大的英文選擇題常考 <strong>p 值的正確解讀</strong>。</li>
+<li>U10 的兩樣本、ANOVA、迴歸、卡方檢定，全部沿用這一單元的架構。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u7-power.png" alt="左尾 z 檢定的檢定力曲線：μ=500 時等於 0.05，μ 越小越接近 1；n=44 的曲線比 n=16 陡"><figcaption>完整例題的<strong>檢定力函數</strong>：拒絕 \(H_0\) 的機率對真正的 \(\mu\) 作圖。在 \(\mu = 500\)（\(H_0\) 成立）等於 \(\alpha = 0.05\)；\(\mu\) 越小越容易拒絕。樣本數從 16 增加到 44，曲線變陡，\(\mu = 498\) 的檢定力從 0.64 提高到 0.95。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 檢定的要素</h3>
+<p class="key-p"><strong>虛無假設</strong>（null hypothesis）\(H_0\) 和<strong>對立假設</strong>（alternative hypothesis）\(H_1\)（或 \(H_a\)）。\(H_0\) 通常是「沒有差別、維持現狀」，<strong>等號放在 \(H_0\)</strong>；想要證明的主張放在 \(H_1\)。</p>
+<p class="key-p"><strong>檢定統計量</strong>（test statistic）和<strong>拒絕域</strong>（rejection region）：統計量落在拒絕域就拒絕 \(H_0\)，否則「不拒絕 \(H_0\)」（不說「接受」）。</p>
+<div class="tw"><table>
+<tr><th></th><th>\(H_0\) 為真</th><th>\(H_1\) 為真</th></tr>
+<tr><td>拒絕 \(H_0\)</td><td><strong>型一錯誤</strong>，機率 \(\alpha\)</td><td>正確，機率 \(1 - \beta\) = <strong>檢定力</strong></td></tr>
+<tr><td>不拒絕 \(H_0\)</td><td>正確，機率 \(1 - \alpha\)</td><td><strong>型二錯誤</strong>，機率 \(\beta\)</td></tr>
+</table></div>
+<p>\(\alpha\) 稱為<strong>顯著水準</strong>（significance level），事先決定。\(\beta\) 依賴 \(H_1\) 下的真正參數值，所以要說「在 \(\mu = 497\) 時的 \(\beta\)」。<strong>檢定力函數</strong> \(\pi(\theta) = P(\text{拒絕 } H_0 \mid \theta)\)。</p>
+<p class="key-p"><strong>p 值</strong>（p-value）：假設 \(H_0\) 成立，得到「和觀察到的結果一樣極端或更極端」的機率。<strong>p 值 \(\le \alpha\) ⇔ 拒絕 \(H_0\)</strong>。雙尾檢定的 p 值是單尾的兩倍。</p>
+
+<h3>3.2 單一母體的檢定</h3>
+<div class="tw"><table>
+<tr><th>參數</th><th>條件</th><th>檢定統計量（\(H_0\) 下的分配）</th></tr>
+<tr><td>\(\mu\)</td><td>常態且 \(\sigma\) 已知，或大樣本</td><td>\(Z = \dfrac{\bar X - \mu_0}{\sigma/\sqrt n} \sim N(0,1)\)</td></tr>
+<tr><td>\(\mu\)</td><td>常態，\(\sigma\) 未知</td><td>\(T = \dfrac{\bar X - \mu_0}{S/\sqrt n} \sim t_{n-1}\)</td></tr>
+<tr><td>\(p\)</td><td>大樣本（\(np_0 \ge 5\)、\(n(1-p_0) \ge 5\)）</td><td>\(Z = \dfrac{\hat p - p_0}{\sqrt{p_0(1-p_0)/n}} \approx N(0,1)\)</td></tr>
+<tr><td>\(\sigma^2\)</td><td>常態</td><td>\(\chi^2 = \dfrac{(n-1)S^2}{\sigma_0^2} \sim \chi^2_{n-1}\)</td></tr>
+</table></div>
+<p>拒絕域依 \(H_1\) 的方向：\(H_1: \mu &gt; \mu_0\) 拒絕 \(Z &gt; z_\alpha\)；\(H_1: \mu &lt; \mu_0\) 拒絕 \(Z &lt; -z_\alpha\)；\(H_1: \mu \ne \mu_0\) 拒絕 \(|Z| &gt; z_{\alpha/2}\)。比例檢定的分母用 \(p_0\)（\(H_0\) 的值），不是 \(\hat p\)。</p>
+
+<h3>3.3 檢定力和樣本數（\(z\) 檢定）</h3>
+<p class="key-p"><strong>定理 1</strong>：右尾 \(z\) 檢定（\(H_1: \mu &gt; \mu_0\)，\(\sigma\) 已知），在真正的平均數 \(\mu_1 &gt; \mu_0\) 時</p>
+$$\pi(\mu_1) = P\Big(Z &gt; z_\alpha - \frac{\mu_1 - \mu_0}{\sigma/\sqrt n}\Big) = 1 - \Phi\Big(z_\alpha - \frac{(\mu_1 - \mu_0)\sqrt n}{\sigma}\Big).$$
+<p>左尾檢定把 \(\mu_1 - \mu_0\) 換成 \(\mu_0 - \mu_1\)。雙尾檢定有兩項：\(\Phi\big(-z_{\alpha/2} + d\big) + \Phi\big(-z_{\alpha/2} - d\big)\)，\(d = (\mu_1 - \mu_0)\sqrt n/\sigma\)。</p>
+<p class="key-p"><strong>定理 2（樣本數）</strong>：單尾 \(z\) 檢定，要在 \(\mu_1\) 達到檢定力 \(1 - \beta\)：</p>
+$$n \ge \Big(\frac{(z_\alpha + z_\beta)\,\sigma}{\mu_1 - \mu_0}\Big)^2.$$
+<p>雙尾檢定把 \(z_\alpha\) 換成 \(z_{\alpha/2}\)（忽略另一尾那一小項）。無條件進位。</p>
+<p class="key-p"><strong>定理 3（區間和檢定的對應）</strong>：\(\mu\) 的 \(100(1-\alpha)\%\) 雙尾區間，正好是所有「在水準 \(\alpha\) 的雙尾檢定下不會被拒絕的 \(\mu_0\)」的集合。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>「p 值是 \(H_0\) 為真的機率」</strong>：p 值是假設 \(H_0\) 成立時，資料這麼極端的機率。</li>
+<li><strong>不拒絕 \(H_0\) 就說「證明了 \(H_0\)」</strong>：可能只是樣本太小、檢定力不足。</li>
+<li><strong>看了資料才決定單尾或雙尾、決定 \(\alpha\)</strong>：會讓實際的型一錯誤機率變大。</li>
+<li><strong>比例檢定的標準誤用 \(\hat p\)</strong>：檢定在 \(H_0\) 下算，用 \(p_0\)；信賴區間才用 \(\hat p\)。</li>
+<li><strong>\(\beta\) 只寫一個數字不說在哪個參數值</strong>。</li>
+<li><strong>以為 \(\alpha + \beta = 1\)</strong>：兩者是不同條件下的機率，沒有這個關係。固定 \(n\) 時，\(\alpha\) 調小會讓 \(\beta\) 變大。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 檢定力公式（定理 1）</h3>
+<p>拒絕域 \(\frac{\bar X - \mu_0}{\sigma/\sqrt n} &gt; z_\alpha\)，等價於 \(\bar X &gt; \mu_0 + z_\alpha\sigma/\sqrt n\)。真正的平均數是 \(\mu_1\) 時，\(\bar X \sim N(\mu_1, \sigma^2/n)\)：</p>
+$$\begin{aligned}\pi(\mu_1) &= P\Big(\frac{\bar X - \mu_1}{\sigma/\sqrt n} &gt; \frac{\mu_0 + z_\alpha\sigma/\sqrt n - \mu_1}{\sigma/\sqrt n}\Big) \\ &= P\Big(Z &gt; z_\alpha - \frac{\mu_1 - \mu_0}{\sigma/\sqrt n}\Big).\end{aligned}$$
+<p class="why">關鍵：拒絕域是在 \(H_0\) 下訂的（用 \(\mu_0\)），但機率要在真正的 \(\mu_1\) 下算（用 \(\mu_1\) 標準化）。考試最常錯在這裡。</p>
+
+<h3>4.2 樣本數公式（定理 2）</h3>
+<p>要 \(\pi(\mu_1) \ge 1 - \beta\)，也就是 \(z_\alpha - \frac{(\mu_1 - \mu_0)\sqrt n}{\sigma} \le -z_\beta\)：</p>
+$$\frac{(\mu_1 - \mu_0)\sqrt n}{\sigma} \ge z_\alpha + z_\beta \ \Longrightarrow\ n \ge \Big(\frac{(z_\alpha + z_\beta)\sigma}{\mu_1 - \mu_0}\Big)^2.$$
+<details class="fold th"><summary>先想一下：從公式看，哪些因素會讓需要的樣本數變大？</summary><div class="body"><p>\(\alpha\) 更小（\(z_\alpha\) 變大）、要求的檢定力更高（\(z_\beta\) 變大）、\(\sigma\) 更大、要偵測的差距 \(\mu_1 - \mu_0\) 更小。差距減半，樣本數要 4 倍。</p></div></details>
+
+<h3>4.3 區間和檢定的對應（定理 3）</h3>
+<p>雙尾 \(z\) 檢定不拒絕 \(H_0: \mu = \mu_0\) ⇔ \(\Big|\frac{\bar x - \mu_0}{\sigma/\sqrt n}\Big| \le z_{\alpha/2}\) ⇔ \(\bar x - z_{\alpha/2}\frac{\sigma}{\sqrt n} \le \mu_0 \le \bar x + z_{\alpha/2}\frac{\sigma}{\sqrt n}\)。最後一式就是 \(\mu_0\) 落在信賴區間內。∎</p>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：充填量不足的檢定（含檢定力和樣本數）</h2>
+<p>充填機標示 500 毫升，容量 \(N(\mu, 16)\)（\(\sigma = 4\) 已知）。消保單位懷疑平均充填量不足，抽 \(n = 16\) 瓶，\(\alpha = 0.05\)。<br>
+(a) 寫出假設和拒絕域（用 \(\bar x\) 表示）。<br>
+(b) 觀察到 \(\bar x = 498.2\)。求 \(z\) 值和 p 值，下結論。<br>
+(c) 若真正的 \(\mu = 497\)，求檢定力和型二錯誤機率。<br>
+(d) 希望 \(\mu = 498\) 時檢定力至少 0.95，需要多少瓶？</p>
+
+<div class="work"><h4>步驟 1　(a) 假設和拒絕域</h4>
+<p>要證明的是「不足」，放在 \(H_1\)：\(H_0: \mu = 500\)，\(H_1: \mu &lt; 500\)（左尾）。</p>
+<p>標準誤 \(4/\sqrt{16} = 1\)。拒絕 \(H_0\) 若 \(Z &lt; -1.645\)，即 \(\bar x &lt; 500 - 1.645 = 498.355\)。</p></div>
+<details class="fold th"><summary>先想一下：為什麼 \(H_0\) 寫 \(\mu = 500\) 而不是 \(\mu \ge 500\)？</summary><div class="body"><p>兩種寫法都常見，結果一樣。\(H_0: \mu \ge 500\) 時，型一錯誤機率在 \(\mu = 500\) 時最大（檢定力函數遞減），所以只要控制 \(\mu = 500\) 這一點就夠了。用等號比較方便計算。</p></div></details>
+
+<div class="work"><h4>步驟 2　(b) 檢定</h4>
+<p>\(z = \frac{498.2 - 500}{1} = -1.80 &lt; -1.645\)，拒絕 \(H_0\)。</p>
+<p>p 值 \(= P(Z \le -1.80) \approx 0.036 &lt; 0.05\)，結論一致。<strong>結論</strong>：在 5% 水準下，有足夠證據認為平均充填量不足 500 毫升。</p></div>
+
+<div class="work"><h4>步驟 3　(c) 檢定力和 \(\beta\)</h4>
+<p>拒絕域是 \(\bar X &lt; 498.355\)（在 \(H_0\) 下訂的），現在用 \(\mu = 497\) 算機率：</p>
+$$\begin{aligned}\pi(497) &= P(\bar X &lt; 498.355 \mid \mu = 497) \\ &= \Phi\Big(\frac{498.355 - 497}{1}\Big) \\ &= \Phi(1.355) \approx 0.912.\end{aligned}$$
+<p>型二錯誤機率 \(\beta(497) \approx 0.088\)。</p>
+<p class="why">如果真正的 \(\mu\) 只少 2 毫升（\(\mu = 498\)），\(\pi(498) = \Phi(0.355) \approx 0.64\)：有 36% 的機會漏掉。這就是 (d) 要加大樣本的原因。</p></div>
+
+<div class="work"><h4>步驟 4　(d) 樣本數</h4>
+<p>左尾，\(z_\alpha = z_\beta = 1.645\)，差距 \(500 - 498 = 2\)：</p>
+$$n \ge \Big(\frac{(1.645 + 1.645) \times 4}{2}\Big)^2 = 6.58^2 \approx 43.3 \ \Longrightarrow\ n = 44.$$
+<p>驗算：\(n = 44\)，拒絕域 \(\bar x &lt; 500 - 1.645 \times 4/\sqrt{44} = 499.008\)，\(\pi(498) = \Phi\big((499.008 - 498)/0.603\big) = \Phi(1.672) \approx 0.953\)。✓</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題是 \(t\) 檢定（只有查表時怎麼寫 p 值），第二題是比例檢定。第二題留空的步驟比較多。</p>
+
+<h3>6.1　雙尾 \(t\) 檢定</h3>
+<div class="work"><p>規格要求平均 10.0。抽 12 個（常態），\(\bar x = 10.6\)、\(s = 1.2\)。在 \(\alpha = 0.05\) 下檢定 \(H_0: \mu = 10\)、\(H_1: \mu \ne 10\)。</p>
+<p><strong>步驟 1（已完成）</strong>：\(\sigma\) 未知、小樣本、常態，用 \(t_{11}\)。拒絕域 \(|t| &gt; t_{0.025, 11} = 2.201\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p class="eq">\(t =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.732|1.73" data-h="0.6 / (1.2/√12)。" style="width:6ch" aria-label="t"></p>
+<p>結論：<select class="in" data-a="不拒絕 H₀" data-h="|t| 和 2.201 比。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select>。查表 \(t_{0.05, 11} = 1.796\)、\(t_{0.10, 11} = 1.363\)，所以雙尾 p 值在 <select class="in" data-a="0.10 和 0.20 之間" data-h="1.363 < 1.732 < 1.796，單尾在 0.05 和 0.10 之間，雙尾乘 2。" aria-label="p 值範圍"><option value="">?</option><option>0.05 和 0.10 之間</option><option>0.10 和 0.20 之間</option><option>0.025 和 0.05 之間</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(t = 0.6/0.3464 = 1.732 &lt; 2.201\)，不拒絕。單尾 p 值在 0.05 和 0.10 之間，雙尾在 0.10 和 0.20 之間（精確值 0.111）。</p>
+<p>「不拒絕」不代表平均就是 10：12 筆資料的檢定力有限。</p></div>
+
+<h3>6.2　不良率有沒有超過 5%</h3>
+<div class="work"><p>供應商宣稱不良率不超過 5%。抽 200 個，16 個不良。在 \(\alpha = 0.05\) 下檢定供應商的說法是否可疑。</p>
+<p><strong>步驟 1（已完成）</strong>：\(H_0: p = 0.05\)，\(H_1: p &gt; 0.05\)。\(np_0 = 10 \ge 5\)，可用常態近似。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">\(\hat p =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.08" data-h="16/200。" style="width:5ch" aria-label="p hat">
+標準誤（用 \(p_0\)）<input class="in" inputmode="decimal" autocomplete="off" data-a="0.0154|0.01541|0.015" data-h="√(0.05 × 0.95/200)。" style="width:6ch" aria-label="se">
+\(z =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.95|1.947|1.946" data-h="(0.08 − 0.05)/0.0154。" style="width:6ch" aria-label="z">
+p 值 \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.026|0.0258|0.0256" data-h="P(Z > 1.95)。" style="width:6ch" aria-label="p 值"></p>
+<p>結論：<select class="in" data-a="拒絕 H₀，有證據認為不良率超過 5%" data-h="p 值 < 0.05。" aria-label="結論"><option value="">?</option><option>拒絕 H₀，有證據認為不良率超過 5%</option><option>不拒絕 H₀，證明不良率不超過 5%</option><option>不拒絕 H₀，證據不足</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(z = 0.03/0.01541 \approx 1.95\)，p 值 \(\approx 0.026 &lt; 0.05\)，拒絕 \(H_0\)。</p>
+<p>精確的二項 p 值 \(P(X \ge 16 \mid p = 0.05) \approx 0.044\)（第 9 段），比常態近似的 0.026 大，但結論相同。\(np_0 = 10\) 只是剛好過門檻，近似不算很準。</p>
+<p>如果標準誤誤用 \(\hat p\)：\(\sqrt{0.08 \times 0.92/200} = 0.0192\)，\(z = 1.56\)，p 值 0.059，結論就會相反。檢定的標準誤一定用 \(p_0\)。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先寫出：\(H_0\)、\(H_1\)（單尾或雙尾）、統計量和它在 \(H_0\) 下的分配。</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1　寫假設<span class="tag">易</span></p>
+<p>寫出 \(H_0\) 和 \(H_1\)：(a) 新配方是否讓平均乾燥時間少於目前的 30 分鐘？(b) 機台的平均尺寸是否偏離目標值 25 mm？(c) 新包裝的破損率是否低於 2%？(d) 重量的變異數是否超過規格 0.04？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(\mu = 30\) 對 \(\mu &lt; 30\)。(b) \(\mu = 25\) 對 \(\mu \ne 25\)。(c) \(p = 0.02\) 對 \(p &lt; 0.02\)。(d) \(\sigma^2 = 0.04\) 對 \(\sigma^2 &gt; 0.04\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+<p>\(\sigma = 6\) 已知，\(n = 36\)，\(\bar x = 52.3\)。檢定 \(H_0: \mu = 50\) 對 \(H_1: \mu \ne 50\)，求 p 值。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(z = 2.3/1 = 2.3\)，雙尾 p 值 \(= 2P(Z &gt; 2.3) \approx 0.021\)。在 5% 水準拒絕，1% 水準不拒絕。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>重量的變異數規格上限 0.04。抽 15 個（常態），\(s^2 = 0.07\)。在 \(\alpha = 0.05\) 下檢定變異數是否超過規格。（\(\chi^2_{0.05, 14} = 23.685\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(H_0: \sigma^2 = 0.04\)，\(H_1: \sigma^2 &gt; 0.04\)。\(\chi^2 = 14 \times 0.07/0.04 = 24.5 &gt; 23.685\)，拒絕；p 值約 0.040。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>練習 2 的雙尾檢定（\(\alpha = 0.05\)，\(n = 36\)，\(\sigma = 6\)）。真正的 \(\mu = 52\) 時，檢定力是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(d = (52 - 50)\sqrt{36}/6 = 2\)。\(\pi = \Phi(-1.96 + 2) + \Phi(-1.96 - 2) = \Phi(0.04) + \Phi(-3.96) \approx 0.516 + 0.000 = 0.516\)。第二項幾乎是 0，所以樣本數公式可以忽略它。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">易</span></p>
+<p>\(\mu\) 的 95% 信賴區間是 [2.1, 3.9]。在 \(\alpha = 0.05\) 的雙尾檢定下：\(H_0: \mu = 4\) 和 \(H_0: \mu = 3\) 會被拒絕嗎？\(\alpha = 0.01\) 呢？</p>
+<details><summary>答案</summary><div class="body">
+<p>5%：\(\mu = 4\) 在區間外，拒絕；\(\mu = 3\) 在區間內，不拒絕。1%：99% 區間更寬，\(\mu = 3\) 一定不拒絕；\(\mu = 4\) 可能在 99% 區間內，光看 95% 區間無法判斷。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6<span class="tag">中</span></p>
+<p>小樣本的比例檢定：\(n = 20\)，\(H_0: p = 0.1\)，\(H_1: p &gt; 0.1\)，觀察到 5 個成功。\(np_0 = 2 &lt; 5\)，不能用常態近似。求精確的 p 值。</p>
+<details><summary>答案</summary><div class="body">
+<p>p 值 \(= P(X \ge 5 \mid p = 0.1) = 1 - \sum_{k=0}^{4}\binom{20}{k}0.1^k0.9^{20-k} \approx 0.043\)。在 5% 水準拒絕。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7　是非題<span class="tag">易</span><span class="tag">台大型</span></p>
+<p>(a) p 值是 \(H_0\) 為真的機率。<br>(b) p 值越小，反對 \(H_0\) 的證據越強。<br>(c) 不拒絕 \(H_0\) 表示 \(H_0\) 為真。<br>(d) 固定樣本數時，\(\alpha\) 調小，\(\beta\) 會變大。<br>(e) 檢定力是 \(H_1\) 為真時拒絕 \(H_0\) 的機率。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。(b) <strong>對</strong>。(c) <strong>錯</strong>。(d) <strong>對</strong>。(e) <strong>對</strong>。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">中</span></p>
+<p>右尾 \(z\) 檢定，\(\sigma = 10\)，\(\alpha = 0.05\)。要在真正的平均比 \(\mu_0\) 大 4 時有 80% 的檢定力（\(z_{0.20} = 0.842\)），需要多少樣本？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(n \ge \big((1.645 + 0.842) \times 10/4\big)^2 \approx 38.66\)，進位為 39。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9<span class="tag">中</span></p>
+<p>回想 4 的規則：\(n = 10\)，\(H_0: p = 0.2\)，\(H_1: p &gt; 0.2\)，\(X \ge 4\) 時拒絕。求 \(\alpha\)，以及 \(p = 0.5\) 時的檢定力。若改成 \(X \ge 5\) 才拒絕，\(\alpha\) 和檢定力怎麼變？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\alpha = P(X \ge 4 \mid 0.2) \approx 0.121\)；\(\pi(0.5) = P(X \ge 4 \mid 0.5) \approx 0.828\)。改成 \(X \ge 5\)：\(\alpha \approx 0.033\)，\(\pi(0.5) \approx 0.623\)。拒絕域變小，兩者都變小：\(\alpha\) 和 \(\beta\) 此消彼長。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">考研難度</span></p>
+<p>證明右尾 \(z\) 檢定的檢定力函數 \(\pi(\mu)\) 對 \(\mu\) 遞增，並由此說明：把 \(H_0: \mu = \mu_0\) 換成 \(H_0: \mu \le \mu_0\)，型一錯誤機率的最大值仍是 \(\alpha\)。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>\(\pi(\mu) = 1 - \Phi\big(z_\alpha - (\mu - \mu_0)\sqrt n/\sigma\big)\)。\(\mu\) 增加時括號內遞減，\(\Phi\) 遞增，所以 \(\pi\) 遞增。</p>
+<p>\(H_0: \mu \le \mu_0\) 時，型一錯誤機率是 \(\pi(\mu)\)，\(\mu \le \mu_0\)。因為遞增，最大值在 \(\mu = \mu_0\)，等於 \(\pi(\mu_0) = 1 - \Phi(z_\alpha) = \alpha\)。評分重點：寫出 \(\pi(\mu)\) 的式子，並說明單調性。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：型二錯誤、檢定力、樣本數連續三小題，計算量大。</p>
+<p>\(X \sim N(\mu, 9)\)。檢定 \(H_0: \mu = 20\) 對 \(H_1: \mu = 22\)（簡單對簡單），\(\alpha = 0.05\)。<br>
+(a)（6 分）\(n = 9\) 時，寫出拒絕域並求型二錯誤機率。<br>
+(b)（6 分）要讓型二錯誤機率不超過 0.10，\(n\) 至少多少？（\(z_{0.10} = 1.282\)）<br>
+(c)（6 分）用 (b) 的 \(n\)，實際的檢定力是多少？</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 標準誤 1。拒絕 \(\bar x &gt; 20 + 1.645 = 21.645\)。\(\beta = P(\bar X \le 21.645 \mid \mu = 22) = \Phi(-0.355) \approx 0.361\)。</p>
+<p>(b) \(n \ge \big((1.645 + 1.282) \times 3/2\big)^2 \approx 19.28\)，取 20。</p>
+<p>(c) 標準誤 \(3/\sqrt{20} = 0.671\)；拒絕 \(\bar x &gt; 20 + 1.645 \times 0.671 = 21.103\)；檢定力 \(= P(\bar X &gt; 21.103 \mid 22) = \Phi(1.337) \approx 0.909\)。評分重點：(a)(c) 拒絕域用 \(\mu_0\) 訂、機率用 \(\mu_1\) 算。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：給資料做 \(t\) 檢定，用查表給 p 值範圍。</p>
+<p>新製程的反應時間（秒，常態）10 筆：5.2, 4.8, 5.6, 5.9, 5.1, 5.4, 5.7, 5.3, 5.8, 5.5。舊製程平均 5.0 秒。<br>
+(1)（8%）在 \(\alpha = 0.01\) 下，檢定新製程的平均反應時間是否變長。（\(t_{0.01, 9} = 2.821\)）<br>
+(2)（7%）p 值落在哪個範圍？（\(t_{0.005, 9} = 3.250\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) \(\bar x = 5.43\)，\(s \approx 0.340\)。\(H_0: \mu = 5\)，\(H_1: \mu &gt; 5\)。\(t = 0.43/(0.340/\sqrt{10}) \approx 4.00 &gt; 2.821\)，拒絕。</p>
+<p>(2) \(4.00 &gt; 3.250\)，所以 p 值 \(&lt; 0.005\)（精確值約 0.0016）。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">北科風格</span></p>
+<p class="small muted">風格特徵：比例檢定，題目短。</p>
+<p>某候選人宣稱支持率超過一半。隨機訪問 400 人，220 人支持。(1)（5 分）在 \(\alpha = 0.05\) 下檢定這個說法。(2)（5 分）若改成雙尾檢定（支持率是否不等於一半），結論會變嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) \(\hat p = 0.55\)。\(z = 0.05/\sqrt{0.25/400} = 0.05/0.025 = 2.0 &gt; 1.645\)，拒絕；p 值 0.023。</p>
+<p>(2) 雙尾 p 值 0.046 &lt; 0.05，仍拒絕（但很接近）。若 \(z\) 介於 1.645 和 1.96 之間，單尾拒絕、雙尾不拒絕，所以單雙尾要在看資料之前決定。</p>
+</div></details></div>
+
+<div class="q" id="e4"><p class="qh">風格題 4<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> A test of \(H_0: \mu = 100\) yields a p-value of 0.03. Which statement is correct?<br>
+(A) The probability that \(H_0\) is true is 0.03.<br>
+(B) If \(H_0\) were true, the probability of obtaining a result at least as extreme as the observed one is 0.03.<br>
+(C) \(H_0\) would be rejected at the 0.01 level.<br>
+(D) The probability of a Type II error is 0.97.<br>
+(E) The alternative hypothesis is true with probability 0.97.</p>
+<p><strong>(2)</strong> Holding the sample size fixed, decreasing the significance level from 0.05 to 0.01 will:<br>
+(A) increase power　(B) decrease the probability of a Type II error　(C) increase the probability of a Type II error　(D) leave power unchanged　(E) increase the probability of a Type I error</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>。(A)(E) 把 p 值當成假設的機率；(C) 0.03 &gt; 0.01，不拒絕；(D) 沒有這個關係。</p>
+<p>(2) <strong>(C)</strong>。拒絕域變小，比較難拒絕，所以 \(\beta\) 變大、檢定力變小。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u7_testing.py" download><code>sims/u7_testing.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u7_testing.py</pre>
+<p>程式模擬型一錯誤率、檢定力和 p 值的分配。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：H₀: μ = 500 vs H₁: μ &lt; 500，σ = 4，α = 0.05
+  n = 16，μ = 500：拒絕率 模擬 0.0502，理論 0.0500
+  n = 16，μ = 498：拒絕率 模擬 0.6366，理論 0.6388
+  n = 16，μ = 497：拒絕率 模擬 0.9123，理論 0.9123
+  n = 44，μ = 500：拒絕率 模擬 0.0502，理論 0.0500
+  n = 44，μ = 498：拒絕率 模擬 0.9520，理論 0.9527
+  n = 44，μ = 497：拒絕率 模擬 0.9995，理論 0.9996
+實驗 2：p 值的分配（右尾 z 檢定，n = 25，σ = 1）
+  H₀ 成立：P(p ≤ 0.05) = 0.0495，P(p ≤ 0.5) = 0.4990（均勻分配）
+  H₁（μ = 0.4）：P(p ≤ 0.05) = 0.6376（檢定力，理論 0.6388）
+實驗 3：雙尾 t 檢定（n = 12，α = 0.05）的型一錯誤率
+  常態：0.0500
+  指數（偏斜）：0.0937
+  半完成例題 6.1：t = 1.732，雙尾 p 值 0.1112
+實驗 4：比例的右尾檢定 H₀: p = 0.05，n = 200，α = 0.05
+  標準誤用 p₀：型一錯誤率 0.0443；用 p̂：0.0238
+  半完成例題 6.2：z = 1.947，p 值 0.0258；精確的二項 p 值 P(X ≥ 16) = 0.0444
+實驗 5：離散檢定
+  練習 6：P(X ≥ 5 | n = 20, p = 0.1) = 0.0432
+  練習 9：X ≥ 4 拒絕：α = 0.1209（模擬 0.1199），p = 0.5 的檢定力 0.8281
+  練習 9：X ≥ 5 拒絕：α = 0.0328（模擬 0.0332），p = 0.5 的檢定力 0.6230</pre>
+<figure class="wide"><img src="../assets/fig/u7-pval.png" alt="H0 成立時 p 值的直方圖是平的（均勻分配）；H1 成立時 p 值集中在 0 附近"><figcaption>p 值的分配。\(H_0\) 成立時是 \(U(0,1)\)：每個 p 值都一樣可能，所以「p 值 \(\le 0.05\)」的機率剛好是 5%。\(H_1\) 成立時 p 值集中在 0 附近，集中的程度就是檢定力。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 3 模擬「看了資料才選單尾方向」：如果 \(\bar x &gt; \mu_0\) 就做右尾檢定，否則做左尾。<strong>先預測</strong>：實際的型一錯誤率是多少？<br>
+(b) 在實驗 1 把 \(n\) 改成 100，\(\mu = 498\) 的檢定力會變成多少？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 約 10%，是名目 5% 的兩倍：等於用 \(z_{0.05}\) 做雙尾檢定。</p>
+<p>(b) \(\Phi\big(-1.645 + 2 \times 10/4\big) = \Phi(3.355) \approx 0.9996\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>檢定的五個步驟？</summary><div class="body"><p>(1) \(H_0\)、\(H_1\)（等號在 \(H_0\)，主張在 \(H_1\)）；(2) 統計量和 \(H_0\) 下的分配；(3) 拒絕域或 p 值；(4) 計算；(5) 用題目的語言下結論（「有/沒有足夠證據……」）。</p></div></details>
+<details><summary>型一、型二錯誤和檢定力？</summary><div class="body"><p>\(\alpha = P(\text{拒絕} \mid H_0)\)；\(\beta(\theta_1) = P(\text{不拒絕} \mid \theta_1)\)；檢定力 \(= 1 - \beta\)。固定 \(n\)，\(\alpha\) 和 \(\beta\) 此消彼長。</p></div></details>
+<details><summary>檢定力和樣本數的公式？</summary><div class="body"><p>右尾：\(\pi(\mu_1) = 1 - \Phi\big(z_\alpha - (\mu_1 - \mu_0)\sqrt n/\sigma\big)\)。\(n \ge \big((z_\alpha + z_\beta)\sigma/\delta\big)^2\)，雙尾用 \(z_{\alpha/2}\)。拒絕域用 \(\mu_0\) 訂，機率用 \(\mu_1\) 算。</p></div></details>
+<details><summary>p 值的正確解讀？</summary><div class="body"><p>假設 \(H_0\) 成立，得到至少這麼極端的結果的機率。不是 \(H_0\) 為真的機率。p 值 \(\le \alpha\) ⇔ 拒絕。</p></div></details>
+<details><summary>四種單一母體檢定的統計量？</summary><div class="body"><p>\(z = \frac{\bar x - \mu_0}{\sigma/\sqrt n}\)；\(t = \frac{\bar x - \mu_0}{s/\sqrt n}\)（\(n-1\)）；\(z = \frac{\hat p - p_0}{\sqrt{p_0(1-p_0)/n}}\)；\(\chi^2 = \frac{(n-1)s^2}{\sigma_0^2}\)（\(n-1\)）。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能從文字敘述寫出正確的 \(H_0\)、\(H_1\)（練習 1）。</li>
+<li>能做 \(z\)、\(t\)、比例、變異數檢定，並給出 p 值或 p 值範圍（半完成例題、練習 3、風格題 2）。</li>
+<li>能計算特定參數值下的檢定力和 \(\beta\)，單尾和雙尾都會（完整例題 (c)、練習 4）。</li>
+<li>能用定理 2 求樣本數並驗算（完整例題 (d)、風格題 1）。</li>
+<li>能正確解讀 p 值，並說出區間和檢定的對應（練習 5、7，風格題 4）。</li>
+<li>第 8 段四題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「假設檢定」一章（檢定的要素、大樣本檢定、型二錯誤機率與樣本數、信賴區間和檢定的關係、p 值、小樣本平均數檢定、變異數檢定）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：6.3 基於 MLE 的推論（檢定與 p 值）；8.2.1–8.2.3 檢定力函數、型一和型二錯誤、拒絕域。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：9.3 假設檢定。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 5 講參數假設檢定。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（57 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u6.html">← U6</a><a href="../index.html">目錄</a><span class="muted">下一單元 U8（製作中）</span></nav>
+</main>
+</body>
+</html>
