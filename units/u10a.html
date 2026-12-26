@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U10-A 兩母體推論</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u10a">
+<nav class="topnav"><a href="u9.html">← U9</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-B（製作中）</span></nav>
+<h1>U10-A　兩母體推論</h1>
+<p class="sub">預估 5 小時（進度表 W17–W18）．先修：U6、U7；Wackerly 的「假設檢定」和「估計」兩章中關於兩母體的部分。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U0-B（線性組合的變異數）、U1（\(F\) 分配）、U7（單一母體檢定）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　差的變異數</p>
+<p>\(\bar X\)、\(\bar Y\) 獨立，\(\operatorname{Var}(\bar X) = 1.6\)，\(\operatorname{Var}(\bar Y) = 0.72\)。</p>
+<p class="eq">\(\operatorname{Var}(\bar X - \bar Y) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2.32" data-h="獨立時差的變異數是相加，不是相減。" style="width:6ch" aria-label="var"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\operatorname{Var}(\bar X - \bar Y) = \operatorname{Var}(\bar X) + \operatorname{Var}(\bar Y) = 2.32\)。所有兩樣本統計量的標準誤都從這一行來。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　\(F\) 分配</p>
+<p>兩個獨立常態樣本，\(\frac{S_1^2/\sigma_1^2}{S_2^2/\sigma_2^2} \sim F_{\nu_1, \nu_2}\)。\(n_1 = 6\)、\(n_2 = 7\)：\(\nu_1 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="5" data-h="n₁ − 1。" style="width:3ch" aria-label="nu1">，\(\nu_2 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="6" data-h="n₂ − 1。" style="width:3ch" aria-label="nu2"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>U1 定理 4：兩個獨立卡方各除以自由度再相除。\(H_0: \sigma_1^2 = \sigma_2^2\) 下，\(S_1^2/S_2^2 \sim F_{5, 6}\)。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　單樣本 \(t\)</p>
+<p class="eq">\(n = 8\)，\(\bar d = 3.125\)，\(s_d = 1.458\)。\(t = \bar d/(s_d/\sqrt n) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="6.06|6.063|6.1" data-h="3.125 / (1.458/2.828)。" style="width:6ch" aria-label="t"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(1.458/\sqrt8 = 0.5155\)，\(t = 6.06\)。這就是半完成例題 6.1 的配對 \(t\) 檢定：配對資料取差之後，就是 U7 的單樣本 \(t\)。</p></div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>工程上最常見的問題是<strong>比較</strong>：新製程比舊製程好嗎？兩家供應商的不良率一樣嗎？兩台機器的變異一樣嗎？</p>
+<ul>
+<li><strong>四校每年都考</strong>。台科、北科幾乎每份考卷都有一題兩樣本 \(t\) 或兩比例，常常先用 \(F\) 檢定判斷變異數是否相等，再決定用合併 \(t\) 或 Welch \(t\)。</li>
+<li>台大的英文選擇題愛考<strong>配對設計 vs 獨立樣本</strong>：同一批人前後測要用配對。</li>
+<li>U10-B 的 ANOVA 是兩樣本 \(t\) 推廣到多組。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u10a-welch.png" alt="兩樣本大小 5 和 20 時，合併 t 檢定的型一錯誤率隨變異數比例大幅偏離 0.05，Welch t 檢定一直接近 0.05"><figcaption>樣本數 \(n_1 = 5\)、\(n_2 = 20\)，\(H_0\) 成立，名目 \(\alpha = 0.05\)。當小樣本那組的變異數比較大時，<strong>合併 \(t\)</strong>（假設變異數相等）的型一錯誤率衝到 0.2 以上；反過來，小樣本那組變異數比較小時，合併 \(t\) 太保守（幾乎不拒絕，檢定力也跟著變差）。<strong>Welch \(t\)</strong> 一直維持在 0.05 附近。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+<p>兩個獨立樣本：\(X_1, \dots, X_{n_1}\) 來自母體 1，\(Y_1, \dots, Y_{n_2}\) 來自母體 2。</p>
+
+<h3>3.1 平均數差 \(\mu_1 - \mu_2\)</h3>
+<div class="tw"><table>
+<tr><th>情況</th><th>統計量（\(H_0: \mu_1 - \mu_2 = \Delta_0\) 下的分配）</th></tr>
+<tr><td>\(\sigma_1, \sigma_2\) 已知，或大樣本</td><td>\(Z = \dfrac{\bar X - \bar Y - \Delta_0}{\sqrt{\sigma_1^2/n_1 + \sigma_2^2/n_2}} \sim N(0, 1)\)</td></tr>
+<tr><td>常態，\(\sigma_1 = \sigma_2\) 未知（<strong>合併</strong>，pooled）</td><td>\(T = \dfrac{\bar X - \bar Y - \Delta_0}{S_p\sqrt{1/n_1 + 1/n_2}} \sim t_{n_1 + n_2 - 2}\)，\(S_p^2 = \dfrac{(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2}{n_1 + n_2 - 2}\)</td></tr>
+<tr><td>常態，\(\sigma_1 \ne \sigma_2\)（<strong>Welch</strong>）</td><td>\(T = \dfrac{\bar X - \bar Y - \Delta_0}{\sqrt{S_1^2/n_1 + S_2^2/n_2}} \approx t_\nu\)，\(\nu = \dfrac{(a_1 + a_2)^2}{a_1^2/(n_1 - 1) + a_2^2/(n_2 - 1)}\)，\(a_i = S_i^2/n_i\)</td></tr>
+<tr><td><strong>配對</strong>資料（paired）</td><td>取差 \(D_i = X_i - Y_i\)：\(T = \dfrac{\bar D - \Delta_0}{S_D/\sqrt n} \sim t_{n-1}\)</td></tr>
+</table></div>
+<p>信賴區間都是「估計值 ± 臨界值 × 標準誤」。Welch 的自由度通常不是整數，查表時<strong>無條件捨去</strong>（比較保守）。</p>
+
+<h3>3.2 比例差 \(p_1 - p_2\)（大樣本）</h3>
+<p><strong>信賴區間</strong>：\(\hat p_1 - \hat p_2 \pm z_{\alpha/2}\sqrt{\dfrac{\hat p_1(1-\hat p_1)}{n_1} + \dfrac{\hat p_2(1-\hat p_2)}{n_2}}\)。</p>
+<p><strong>檢定 \(H_0: p_1 = p_2\)</strong>：\(H_0\) 下兩個比例相同，用<strong>合併比例</strong> \(\hat p = \dfrac{x_1 + x_2}{n_1 + n_2}\)：</p>
+$$Z = \frac{\hat p_1 - \hat p_2}{\sqrt{\hat p(1 - \hat p)(1/n_1 + 1/n_2)}}.$$
+
+<h3>3.3 變異數比 \(\sigma_1^2/\sigma_2^2\)（常態）</h3>
+<p>\(H_0: \sigma_1^2 = \sigma_2^2\)：\(F = S_1^2/S_2^2 \sim F_{n_1 - 1, n_2 - 1}\)。雙尾時，習慣把<strong>大的樣本變異數放分子</strong>，只和右尾的 \(F_{\alpha/2}\) 比較。</p>
+<p class="key-p"><strong>定理 1（下尾臨界值）</strong>：\(F_{1-\alpha, \nu_1, \nu_2} = \dfrac{1}{F_{\alpha, \nu_2, \nu_1}}\)（注意自由度對調）。</p>
+<p class="key-p"><strong>定理 2（\(\sigma_1^2/\sigma_2^2\) 的信賴區間）</strong>：\(\Big[\dfrac{S_1^2}{S_2^2}\cdot\dfrac{1}{F_{\alpha/2, \nu_1, \nu_2}},\ \dfrac{S_1^2}{S_2^2}\cdot F_{\alpha/2, \nu_2, \nu_1}\Big]\)。</p>
+
+<h3>3.4 檢定力和樣本數（兩樣本 \(z\)）</h3>
+<p class="key-p"><strong>定理 3</strong>：兩組各 \(n\) 個，共同 \(\sigma\)，要在差距 \(\delta\) 時達到檢定力 \(1 - \beta\)（單尾）：</p>
+$$n \ge \frac{2\sigma^2(z_\alpha + z_\beta)^2}{\delta^2}\quad\text{（每組；雙尾把 } z_\alpha \text{ 換成 } z_{\alpha/2}\text{）}.$$
+<p>和 U7 定理 2 比較，多了一個 2：差的變異數是 \(2\sigma^2/n\)。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>配對資料當成獨立樣本</strong>：同一個人前後測、同一塊材料切兩半，要用配對 \(t\)。用獨立 \(t\) 會把個體差異算進誤差，檢定力大降（半完成例題 6.1）。</li>
+<li><strong>差的變異數用相減</strong>：\(\operatorname{Var}(\bar X - \bar Y) = \operatorname{Var}(\bar X) + \operatorname{Var}(\bar Y)\)。</li>
+<li><strong>比例檢定和區間用同一個標準誤</strong>：檢定 \(p_1 = p_2\) 用合併比例；區間用各自的 \(\hat p_i\)。</li>
+<li><strong>\(F\) 的自由度順序寫反</strong>：分子的自由度在前。</li>
+<li><strong>變異數明顯不同還硬用合併 \(t\)</strong>：尤其兩組樣本數差很多時，型一錯誤率會失控（第 2 段的圖）。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 合併 \(t\) 統計量的分配</h3>
+<p>兩個常態母體，共同 \(\sigma^2\)。三件事：</p>
+<ol>
+<li>\(\bar X - \bar Y \sim N\big(\mu_1 - \mu_2,\ \sigma^2(1/n_1 + 1/n_2)\big)\)，標準化得 \(Z\)。</li>
+<li>\(\frac{(n_1 - 1)S_1^2}{\sigma^2} + \frac{(n_2 - 1)S_2^2}{\sigma^2} \sim \chi^2_{n_1 - 1} + \chi^2_{n_2 - 1} = \chi^2_{n_1 + n_2 - 2}\)（獨立卡方相加），也就是 \(\frac{(n_1 + n_2 - 2)S_p^2}{\sigma^2} \sim \chi^2_{n_1 + n_2 - 2}\)。</li>
+<li>\(\bar X, \bar Y\) 和 \(S_1^2, S_2^2\) 獨立（U1 定理 2）。</li>
+</ol>
+<p>由 \(t\) 的定義 \(Z/\sqrt{V/\nu}\)，\(\sigma\) 相消：</p>
+$$\begin{aligned}T &= \frac{(\bar X - \bar Y - (\mu_1 - \mu_2))/\big(\sigma\sqrt{1/n_1 + 1/n_2}\big)}{\sqrt{S_p^2/\sigma^2}} \\ &= \frac{\bar X - \bar Y - (\mu_1 - \mu_2)}{S_p\sqrt{1/n_1 + 1/n_2}} \sim t_{n_1 + n_2 - 2}.\end{aligned}$$
+
+<h3>4.2 為什麼配對能提高檢定力</h3>
+<p>同一個體的兩個量測相關，相關係數 \(\rho &gt; 0\)。由 U0-B：</p>
+$$\operatorname{Var}(X_i - Y_i) = \sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2.$$
+<p>\(\rho\) 越大，差的變異數越小，標準誤越小，檢定力越大。獨立樣本相當於 \(\rho = 0\)。</p>
+<details class="fold th"><summary>先想一下：配對有沒有代價？</summary><div class="body"><p>自由度從 \(n_1 + n_2 - 2 = 2n - 2\) 降到 \(n - 1\)，臨界值變大一點。如果配對沒有造成正相關（\(\rho \approx 0\)），配對反而稍微吃虧。實務上同一個體的前後測幾乎都有很強的正相關，配對幾乎總是划算。</p></div></details>
+
+<h3>4.3 下尾臨界值（定理 1）</h3>
+<p>若 \(F \sim F_{\nu_1, \nu_2}\)，則 \(1/F \sim F_{\nu_2, \nu_1}\)。\(P(F \le F_{1-\alpha, \nu_1, \nu_2}) = \alpha\) ⇔ \(P(1/F \ge 1/F_{1-\alpha, \nu_1, \nu_2}) = \alpha\)，所以 \(1/F_{1-\alpha, \nu_1, \nu_2} = F_{\alpha, \nu_2, \nu_1}\)。∎</p>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：兩台機器的充填量</h2>
+<p>兩台機器的充填量（常態），獨立抽樣：<br>
+A 機（\(n_1 = 6\)）：12.3, 11.8, 12.6, 12.1, 12.4, 11.9<br>
+B 機（\(n_2 = 7\)）：11.6, 11.9, 11.2, 11.8, 11.5, 12.0, 11.4<br>
+(a) 在 \(\alpha = 0.05\) 下檢定兩台機器的變異數是否相等。(b) 依 (a) 的結論，檢定兩台機器的平均充填量是否不同。(c) 求 \(\mu_1 - \mu_2\) 的 95% 信賴區間。</p>
+
+<div class="work"><h4>步驟 1　敘述統計</h4>
+<p>\(\bar x_1 = 12.183\)，\(s_1^2 = 0.4683/5 = 0.09367\)；\(\bar x_2 = 11.629\)，\(s_2^2 = 0.4943/6 = 0.08238\)。</p></div>
+
+<div class="work"><h4>步驟 2　(a) \(F\) 檢定</h4>
+<p>\(F = 0.09367/0.08238 = 1.137\)（大的放分子）。\(F_{0.025, 5, 6} = 5.99\)。\(1.137 &lt; 5.99\)，不拒絕：沒有證據顯示變異數不同，可以用合併 \(t\)。</p></div>
+
+<div class="work"><h4>步驟 3　(b) 合併 \(t\) 檢定</h4>
+$$s_p^2 = \frac{5(0.09367) + 6(0.08238)}{11} = 0.08751,$$
+$$\text{標準誤} = \sqrt{0.08751\Big(\frac16 + \frac17\Big)} = 0.1646.$$
+<p>\(t = \frac{12.183 - 11.629}{0.1646} = 3.37\)。\(t_{0.025, 11} = 2.201\)，\(|t| &gt; 2.201\)，拒絕 \(H_0\)；\(t_{0.005, 11} = 3.106 &lt; 3.37\)，所以雙尾 p 值 \(&lt; 0.01\)（精確 0.006）。</p></div>
+
+<div class="work"><h4>步驟 4　(c) 信賴區間</h4>
+<p>\(0.555 \pm 2.201 \times 0.1646 = 0.555 \pm 0.362\)，區間 \([0.19, 0.92]\)。不含 0，和 (b) 的結論一致（U7 定理 3）。</p>
+<p class="why">(a) 的「不拒絕」不代表變異數一定相等，只是沒有足夠證據說不等。有些教科書建議直接用 Welch（不必先做 \(F\) 檢定）；考試照題目要求的流程做。這組資料用 Welch 會得到 \(t = 3.35\)、自由度約 10.4，結論相同。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題是配對設計，第二題是兩比例。第二題留空的步驟比較多。</p>
+
+<h3>6.1　訓練前後（配對）</h3>
+<div class="work"><p>8 位作業員在訓練前後的作業時間（秒）：</p>
+<div class="tw"><table>
+<tr><th>作業員</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td></tr>
+<tr><th>訓練前</th><td>82</td><td>75</td><td>90</td><td>68</td><td>77</td><td>85</td><td>73</td><td>80</td></tr>
+<tr><th>訓練後</th><td>78</td><td>73</td><td>85</td><td>67</td><td>72</td><td>83</td><td>70</td><td>77</td></tr>
+</table></div>
+<p>在 \(\alpha = 0.05\) 下檢定訓練是否縮短作業時間。</p>
+<p><strong>步驟 1（已完成）</strong>：同一位作業員前後測，用配對。\(d = \) 前 − 後 \(= 4, 2, 5, 1, 5, 2, 3, 3\)。\(H_0: \mu_D = 0\)，\(H_1: \mu_D &gt; 0\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p class="eq">\(\bar d =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3.125" data-h="25/8。" style="width:6ch" aria-label="dbar">
+\(s_d \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.458|1.46" data-h="偏差平方和 14.875，除以 7 再開根號。" style="width:6ch" aria-label="sd">
+\(t \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="6.06|6.063|6.1" data-h="回想 3。" style="width:6ch" aria-label="t"></p>
+<p>臨界值 \(t_{0.05, 7} = 1.895\)，結論：<select class="in" data-a="拒絕 H₀" data-h="6.06 > 1.895。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select>。</p>
+<p>如果<strong>錯用</strong>獨立樣本 \(t\)，會得到 \(t = 0.94\)（自由度 14，臨界值 1.761），結論是 <select class="in" data-a="不拒絕 H₀" data-h="0.94 < 1.761。" aria-label="錯用結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>配對：\(t = 6.06\)，p 值約 0.0003，強烈拒絕。獨立：\(t = 0.94\)，不拒絕。作業員之間的差異（68 到 90 秒）遠大於訓練效果（約 3 秒），獨立樣本的標準誤被個體差異撐大，訊號就被淹沒了。</p></div>
+
+<h3>6.2　兩條產線的不良率</h3>
+<div class="work"><p>甲線抽 300 個有 54 個不良，乙線抽 300 個有 36 個不良。在 \(\alpha = 0.05\) 下檢定兩線不良率是否不同，並求 \(p_1 - p_2\) 的 95% 信賴區間。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 1–4 換你做</p>
+<p class="eq">\(\hat p_1 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.18" data-h="54/300。" style="width:5ch" aria-label="p1">
+\(\hat p_2 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.12" data-h="36/300。" style="width:5ch" aria-label="p2">
+合併 \(\hat p =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.15" data-h="90/600。" style="width:5ch" aria-label="pp"></p>
+<p class="eq">\(z \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2.06|2.058|2.05" data-h="0.06 / √(0.15 × 0.85 × 2/300)。" style="width:6ch" aria-label="z">
+結論：<select class="in" data-a="拒絕 H₀" data-h="和 1.96 比。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select></p>
+<p class="eq">區間的標準誤（不合併）\(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.0291|0.029" data-h="√(0.18 × 0.82/300 + 0.12 × 0.88/300)。" style="width:6ch" aria-label="se">
+區間下界 \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.003|0.0031|0.0030" data-h="0.06 − 1.96 × 0.0291。" style="width:6ch" aria-label="lo"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(z = 0.06/0.02915 = 2.06 &gt; 1.96\)，拒絕（p 值 0.040）。區間 \(0.06 \pm 1.96 \times 0.0291 = [0.003, 0.117]\)，剛好不含 0，結論一致。兩種標準誤（0.0292 和 0.0291）在這裡很接近；兩組比例差很多時會差比較多。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：獨立還是配對？比較的是平均數、比例還是變異數？變異數可以假設相等嗎？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">中</span></p>
+<p>\(n_1 = 10\)、\(s_1 = 4\)；\(n_2 = 15\)、\(s_2 = 9\)。求 Welch 檢定的標準誤和自由度。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(a_1 = 16/10 = 1.6\)，\(a_2 = 81/15 = 5.4\)，標準誤 \(\sqrt{7} \approx 2.646\)。\(\nu = \frac{7^2}{1.6^2/9 + 5.4^2/14} = \frac{49}{0.2844 + 2.0829} \approx 20.7\)，捨去為 20。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">中</span></p>
+<p>\(n_1 = 11\)、\(s_1^2 = 20\)；\(n_2 = 16\)、\(s_2^2 = 8\)（常態）。求 \(\sigma_1^2/\sigma_2^2\) 的 90% 信賴區間。（\(F_{0.05, 10, 15} = 2.544\)，\(F_{0.05, 15, 10} = 2.845\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(s_1^2/s_2^2 = 2.5\)。區間 \([2.5/2.544,\ 2.5 \times 2.845] = [0.98, 7.11]\)。含 1，所以 10% 水準下不拒絕變異數相等。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>兩組比較平均數，\(\sigma = 5\)，想在差距 3 時有 90% 的檢定力（雙尾 \(\alpha = 0.05\)，\(z_{0.10} = 1.282\)）。每組需要多少人？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(n \ge 2 \times 25 \times (1.96 + 1.282)^2/9 \approx 58.4\)，每組 59 人。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4　選方法<span class="tag">易</span></p>
+<p>各題該用哪個方法？(a) 20 塊鋼板，每塊切兩半，一半用 A 塗料、一半用 B 塗料，比較耐蝕時間。(b) 兩家供應商各抽 200 個，比較不良率。(c) 兩台機器各抽 10 個，比較尺寸的一致性。(d) 男生 12 人、女生 15 人，比較反應時間，兩組樣本標準差是 3.1 和 8.4。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 配對 \(t\)。(b) 兩比例 \(z\)。(c) \(F\) 檢定（一致性 = 變異數）。(d) Welch \(t\)：標準差差很多，樣本小。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">易</span></p>
+<p>大樣本：\(n_1 = 40\)、\(\bar x_1 = 72\)、\(s_1 = 8\)；\(n_2 = 50\)、\(\bar x_2 = 68\)、\(s_2 = 6\)。檢定 \(\mu_1 = \mu_2\)（雙尾），求 p 值。</p>
+<details><summary>答案</summary><div class="body">
+<p>標準誤 \(\sqrt{64/40 + 36/50} = \sqrt{2.32} = 1.523\)。\(z = 4/1.523 = 2.63\)，p 值 \(\approx 0.009\)。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6<span class="tag">易</span></p>
+<p>已知 \(F_{0.05, 8, 5} = 4.818\)，求 \(F_{0.95, 5, 8}\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(1/4.818 = 0.2075\)（定理 1，自由度對調）。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>想估計兩城市支持率的差，95% 區間的邊際誤差不超過 0.03，兩城各抽同樣人數，沒有事前資訊。每城需要多少人？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(1.96\sqrt{0.25/n + 0.25/n} \le 0.03\) ⇒ \(n \ge 1.96^2 \times 0.5/0.0009 \approx 2134.2\)，每城 2135 人。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8　證明<span class="tag">中</span></p>
+<p>證明 \(S_p^2\) 是共同變異數 \(\sigma^2\) 的不偏估計量（不需要常態假設）。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(E[S_i^2] = \sigma^2\)（U1 定理 1）。\(E[S_p^2] = \frac{(n_1 - 1)\sigma^2 + (n_2 - 1)\sigma^2}{n_1 + n_2 - 2} = \sigma^2\)。∎ 權重是自由度，所以樣本大的那組權重大。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9<span class="tag">中</span></p>
+<p>前後測的標準差都是 10，相關係數 0.8。比較「配對 \(n = 20\)」和「兩組獨立各 20 人」時 \(\bar D\)（或 \(\bar X - \bar Y\)）的標準誤。</p>
+<details><summary>答案</summary><div class="body">
+<p>配對：\(\operatorname{Var}(D) = 100 + 100 - 2(0.8)(100) = 40\)，標準誤 \(\sqrt{40/20} = 1.414\)。獨立：\(\sqrt{100/20 + 100/20} = 3.162\)。配對的標準誤不到一半。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10<span class="tag">中</span></p>
+<p>兩樣本 \(z\) 檢定，\(\sigma = 5\)，每組 20 人，雙尾 \(\alpha = 0.05\)。真正的差距是 4 時，檢定力是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>標準誤 \(\sqrt{2 \times 25/20} = 1.581\)，\(d = 4/1.581 = 2.53\)。檢定力 \(\approx \Phi(2.53 - 1.96) + \Phi(-2.53 - 1.96) = \Phi(0.57) + 0.000 \approx 0.716\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：先 \(F\) 檢定，再決定用哪一種 \(t\)。</p>
+<p>兩家供應商的零件強度（常態）：甲 \(n_1 = 10\)、\(\bar x_1 = 25.4\)、\(s_1 = 2.1\)；乙 \(n_2 = 12\)、\(\bar x_2 = 23.1\)、\(s_2 = 3.6\)。<br>
+(1)（6%）在 \(\alpha = 0.10\) 下檢定兩家的變異數是否相等。（\(F_{0.05, 11, 9} = 3.102\)，\(F_{0.05, 9, 11} = 2.896\)）<br>
+(2)（9%）依 (1) 的結論，在 \(\alpha = 0.05\) 下檢定甲的平均強度是否比乙高。（\(t_{0.05, 20} = 1.725\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) 大的放分子：\(F = 3.6^2/2.1^2 = 2.939\)，自由度 \((11, 9)\)。\(2.939 &lt; F_{0.05, 11, 9} = 3.102\)，不拒絕（雙尾 10%，所以用右尾 5%）。</p>
+<p>(2) \(s_p^2 = \frac{9(4.41) + 11(12.96)}{20} = 9.1125\)，標準誤 \(\sqrt{9.1125(1/10 + 1/12)} = 1.2925\)。\(t = 2.3/1.2925 = 1.78 &gt; 1.725\)，拒絕，p 值約 0.045。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">北科風格</span></p>
+<p class="small muted">風格特徵：兩比例，題目短。</p>
+<p>舊包裝抽 150 個有 18 個破損，新包裝抽 200 個有 12 個破損。在 \(\alpha = 0.05\) 下檢定新包裝的破損率是否比較低。（10 分）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat p_1 = 0.12\)（舊），\(\hat p_2 = 0.06\)（新），合併 \(\hat p = 30/350 = 0.0857\)。\(H_1: p_1 &gt; p_2\)。\(z = \frac{0.06}{\sqrt{0.0857 \times 0.9143 \times (1/150 + 1/200)}} = 1.98 &gt; 1.645\)，拒絕，p 值約 0.024。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：兩樣本的樣本數與檢定力。</p>
+<p>比較兩種配方的平均強度，兩組都是 \(N(\mu_i, 16)\)，各抽 \(n\) 個。檢定 \(H_0: \mu_1 = \mu_2\) 對 \(H_1: \mu_1 &gt; \mu_2\)，\(\alpha = 0.05\)。<br>
+(a)（8 分）要在 \(\mu_1 - \mu_2 = 2\) 時有 0.90 的檢定力，\(n\) 至少多少？（\(z_{0.10} = 1.282\)）<br>
+(b)（7 分）若預算只夠每組 30 個，\(\mu_1 - \mu_2 = 2\) 時的檢定力是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(n \ge 2 \times 16 \times (1.645 + 1.282)^2/4 \approx 68.5\)，每組 69 個。</p>
+<p>(b) 標準誤 \(\sqrt{32/30} = 1.033\)。檢定力 \(= \Phi(2/1.033 - 1.645) = \Phi(0.291) \approx 0.615\)。</p>
+</div></details></div>
+
+<div class="q" id="e4"><p class="qh">風格題 4<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> Twelve drivers each test two tire brands, one brand on each side of the same car, and tread wear is recorded. The most appropriate analysis is:<br>
+(A) a two-sample pooled t-test　(B) Welch's t-test　(C) a paired t-test on the within-car differences　(D) an F-test for equal variances　(E) a two-proportion z-test</p>
+<p><strong>(2)</strong> Which statement about comparing two independent normal means is correct?<br>
+(A) The pooled t-test is valid even when variances differ greatly and sample sizes are very unequal.<br>
+(B) Welch's test uses \(n_1 + n_2 - 2\) degrees of freedom.<br>
+(C) The variance of \(\bar X - \bar Y\) is \(\sigma_1^2/n_1 - \sigma_2^2/n_2\).<br>
+(D) Welch's test does not require the assumption of equal population variances.<br>
+(E) A paired design always has lower power than an independent design.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(C)</strong>。同一台車的兩邊，路況和駕駛習慣相同，是配對設計。</p>
+<p>(2) <strong>(D)</strong>。(A) 第 2 段的圖顯示會失控；(B) Welch 用近似自由度；(C) 應該相加；(E) 有正相關時配對的檢定力通常較高。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u10a_two_sample.py" download><code>sims/u10a_two_sample.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u10a_two_sample.py</pre>
+<p>程式比較合併 \(t\) 和 Welch \(t\) 的型一錯誤率、配對和獨立設計的檢定力，並核對例題。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：H₀ 成立，α = 0.05 的型一錯誤率（n₁ = 5，n₂ = 20）
+  σ₁²/σ₂² = 0.111：合併 t 0.0021，Welch t 0.0488
+  σ₁²/σ₂² = 0.250：合併 t 0.0057，Welch t 0.0508
+  σ₁²/σ₂² = 0.500：合併 t 0.0187，Welch t 0.0536
+  σ₁²/σ₂² = 1.000：合併 t 0.0501，Welch t 0.0563
+  σ₁²/σ₂² = 2.000：合併 t 0.1089，Welch t 0.0568
+  σ₁²/σ₂² = 4.000：合併 t 0.1865，Welch t 0.0557
+  σ₁²/σ₂² = 9.000：合併 t 0.2682，Welch t 0.0547
+  n₁ = n₂ = 12、σ₁²/σ₂² = 9：合併 t 0.0578，Welch t 0.0507
+實驗 2：前後測 σ = 10、相關 0.8、真正差距 3，n = 20，單尾 α = 0.05
+  配對 t 的檢定力 0.6560；錯用獨立 t 的檢定力 0.0780
+  配對 SE 理論 1.414，模擬 SD(D̄) 1.412；獨立 SE 理論 3.162
+實驗 3：F 檢定（雙尾 α = 0.05，n₁ = n₂ = 10）在 H₀ 下的拒絕率
+  常態：0.0492
+  指數：0.2314
+實驗 4：例題
+  完整例題：F = 1.137；合併 t = 3.371，p = 0.0062；Welch t = 3.353，df = 10.4，p = 0.0069
+  半完成例題 6.1：配對 t = 6.063，p = 0.00025；錯用獨立 t = 0.940，p = 0.1817
+  半完成例題 6.2：z = 2.058，p = 0.0396
+  兩比例 z 檢定在 H₀ 下的拒絕率 0.0493</pre>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 1 把兩組樣本數都改成 12。<strong>先預測</strong>：變異數比是 9 的時候，合併 \(t\) 的型一錯誤率還會失控嗎？<br>
+(b) 在實驗 3 把母體改成指數分配，\(F\) 檢定的型一錯誤率會怎樣？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 只會略高（約 0.06）：樣本數相等時合併 \(t\) 對變異數不等相當穩健，問題出在「樣本數不等」加上「變異數不等」。</p>
+<p>(b) 大幅超過 0.05（約 0.2 以上）。\(F\) 檢定和 U6 的 \(\chi^2\) 變異數區間一樣，對常態假設非常敏感。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>選方法的流程？</summary><div class="body"><p>配對？→ 配對 \(t\)。比例？→ 兩比例 \(z\)。變異數？→ \(F\)。平均數：\(\sigma\) 已知或大樣本 → \(z\)；變異數相等 → 合併 \(t\)（\(n_1 + n_2 - 2\)）；不等 → Welch。</p></div></details>
+<details><summary>合併變異數？</summary><div class="body"><p>\(S_p^2 = \frac{(n_1 - 1)S_1^2 + (n_2 - 1)S_2^2}{n_1 + n_2 - 2}\)，標準誤 \(S_p\sqrt{1/n_1 + 1/n_2}\)。</p></div></details>
+<details><summary>兩比例的兩種標準誤？</summary><div class="body"><p>檢定 \(p_1 = p_2\)：合併 \(\hat p\)，\(\sqrt{\hat p(1-\hat p)(1/n_1 + 1/n_2)}\)。區間：\(\sqrt{\hat p_1(1-\hat p_1)/n_1 + \hat p_2(1-\hat p_2)/n_2}\)。</p></div></details>
+<details><summary>\(F\) 的下尾和區間？</summary><div class="body"><p>\(F_{1-\alpha, \nu_1, \nu_2} = 1/F_{\alpha, \nu_2, \nu_1}\)。\(\sigma_1^2/\sigma_2^2\) 的區間 \(\big[\frac{s_1^2}{s_2^2}/F_{\alpha/2, \nu_1, \nu_2},\ \frac{s_1^2}{s_2^2}F_{\alpha/2, \nu_2, \nu_1}\big]\)。</p></div></details>
+<details><summary>兩樣本的樣本數？</summary><div class="body"><p>每組 \(n \ge 2\sigma^2(z_\alpha + z_\beta)^2/\delta^2\)，雙尾用 \(z_{\alpha/2}\)。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能判斷該用哪一種兩樣本方法（練習 4、風格題 4）。</li>
+<li>能做合併 \(t\)、Welch \(t\)、配對 \(t\)，以及對應的信賴區間（完整例題、半完成例題 6.1、練習 1）。</li>
+<li>能做兩比例的檢定和區間，分清楚兩種標準誤（半完成例題 6.2、風格題 2）。</li>
+<li>能做 \(F\) 檢定和變異數比的區間，會用下尾臨界值公式（練習 2、6）。</li>
+<li>能算兩樣本的樣本數和檢定力（練習 3、10，風格題 3）。</li>
+<li>第 8 段四題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「估計」一章（兩平均數差、兩比例差的區間；小樣本的兩平均數差）和「假設檢定」一章（兩樣本檢定、變異數的檢定、樣本數）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：9.3 假設檢定。</li>
+<li>StatProofBook：兩樣本 \(t\) 檢定（<code>P/ug-ttest2</code>）、配對 \(t\) 檢定（<code>P/ug-ttestp</code>）、兩樣本 \(z\) 檢定（<code>P/ugkv-ztest2</code>）。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（74 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u9.html">← U9</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-B（製作中）</span></nav>
+</main>
+</body>
+</html>
