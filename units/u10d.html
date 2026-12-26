@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U10-D 類別資料：卡方檢定</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u10d">
+<nav class="topnav"><a href="u10c.html">← U10-C</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-E（製作中）</span></nav>
+<h1>U10-D　類別資料：卡方檢定</h1>
+<p class="sub">預估 4 小時（進度表 W23–W24）．先修：U7、U9；Wackerly 的「類別資料分析」一章。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U3（MLE）、U2（Poisson、二項）、U9（Wilks 的自由度）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　Poisson 的 MLE</p>
+<p class="eq">100 件產品的瑕疵數：0 個的 30 件、1 個 36 件、2 個 20 件、3 個 10 件、4 個 4 件。\(\hat\lambda = \bar x =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.22" data-h="(0 + 36 + 40 + 30 + 16)/100。" style="width:5ch" aria-label="lambda"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\hat\lambda = 122/100 = 1.22\)。完整例題用它檢定「瑕疵數是否服從 Poisson」。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　期望次數</p>
+<p class="eq">\(\lambda = 1.22\) 時 \(P(X = 0) = e^{-1.22} \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.295|0.2952|0.30" data-h="e^(−1.22)。" style="width:6ch" aria-label="p0">，100 件中期望有 <input class="in" inputmode="decimal" autocomplete="off" data-a="29.5|29.52" data-h="100 × 0.2952。" style="width:5ch" aria-label="E0"> 件是 0 個瑕疵。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>0.2952，期望 29.52 件；觀察到 30 件，非常接近。卡方檢定就是把每一類「觀察和期望的差」加總起來。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　自由度</p>
+<p>多項分配 5 類，\(H_0\) 完全指定 5 個機率。由 U9 練習 3，Wilks 的自由度是 <input class="in" inputmode="decimal" autocomplete="off" data-a="4" data-h="5 − 1：機率和必須為 1。" style="width:3ch" aria-label="df">。如果 \(H_0\) 只說「是 Poisson」、\(\lambda\) 要從資料估計，自由度少 <input class="in" inputmode="decimal" autocomplete="off" data-a="1" data-h="多估計一個參數。" style="width:3ch" aria-label="少"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(5 - 1 = 4\)；估計一個參數再減 1，變成 3。這就是本單元的 \(k - 1 - m\)。</p></div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>很多資料是<strong>次數</strong>：每一類有幾個。卡方檢定回答兩種問題：(1) 資料符不符合某個分配（<strong>適合度檢定</strong>）；(2) 兩個類別變數有沒有關係（<strong>獨立性 / 齊一性檢定</strong>）。</p>
+<ul>
+<li><strong>北科 114 年考常態性的適合度檢定、115 年考二項分配的適合度檢定</strong>，都要先估計參數，自由度是重點。</li>
+<li>台科、中央常考列聯表的獨立性檢定。</li>
+<li>它也是 U2 那些分配假設（Poisson、二項）的實際檢驗方法。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u10d-df.png" alt="估計 λ 後的卡方統計量分配，和自由度 k−2 的卡方曲線重合，比自由度 k−1 的曲線偏左"><figcaption>Poisson 資料分成 5 類、用資料估計 \(\lambda\) 之後，\(\chi^2\) 統計量的分配（直方圖）貼近 \(\chi^2_3\)（紅線，\(k - 1 - m = 3\)），而不是 \(\chi^2_4\)（灰色虛線）。用錯自由度，檢定會太保守。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 適合度檢定（goodness of fit）</h3>
+<p>\(n\) 個觀察值分成 \(k\) 類，第 \(i\) 類觀察次數 \(O_i\)。\(H_0\)：各類機率為 \(p_1, \dots, p_k\)（或資料來自某個分配族）。期望次數 \(E_i = np_i\)。</p>
+<p class="key-p"><strong>定理 1（Pearson 卡方統計量）</strong>：</p>
+$$\chi^2 = \sum_{i=1}^k\frac{(O_i - E_i)^2}{E_i} \ \overset{\cdot}{\sim}\ \chi^2_{k - 1 - m},$$
+<p>\(m\) 是用資料估計的參數個數（用 MLE）。\(\chi^2 &gt; \chi^2_{\alpha, k-1-m}\) 時拒絕（<strong>右尾</strong>）。</p>
+<div class="tw"><table>
+<tr><th>\(H_0\)</th><th>要估計的參數</th><th>自由度</th></tr>
+<tr><td>機率完全指定（例如各類相等）</td><td>無</td><td>\(k - 1\)</td></tr>
+<tr><td>Poisson</td><td>\(\lambda\)</td><td>\(k - 2\)</td></tr>
+<tr><td>二項（試驗次數已知）</td><td>\(p\)</td><td>\(k - 2\)</td></tr>
+<tr><td>常態</td><td>\(\mu, \sigma\)</td><td>\(k - 3\)</td></tr>
+</table></div>
+<p class="key-p"><strong>使用條件</strong>：每一類的期望次數至少 5（常見的經驗法則）。不足時把相鄰的類別<strong>合併</strong>，\(k\) 是合併後的類別數。</p>
+
+<h3>3.2 列聯表（contingency table）</h3>
+<p>\(r\) 列 × \(c\) 行，格子次數 \(O_{ij}\)，列和 \(R_i\)，行和 \(C_j\)，總數 \(n\)。</p>
+<ul>
+<li><strong>獨立性檢定</strong>：一組樣本，同時記錄兩個變數。\(H_0\)：兩變數獨立。</li>
+<li><strong>齊一性檢定</strong>（homogeneity）：每一列是一個獨立的母體（列和事先固定）。\(H_0\)：各母體在行變數上的分配相同。</li>
+</ul>
+<p class="key-p"><strong>定理 2</strong>：兩種檢定的計算完全相同：</p>
+$$E_{ij} = \frac{R_iC_j}{n}, \qquad \chi^2 = \sum_i\sum_j\frac{(O_{ij} - E_{ij})^2}{E_{ij}} \ \overset{\cdot}{\sim}\ \chi^2_{(r-1)(c-1)}.$$
+<p class="why">自由度：全部 \(rc - 1\) 個自由機率，減掉 \(H_0\) 下的 \((r - 1) + (c - 1)\) 個（兩個邊際分配），得 \((r-1)(c-1)\)。</p>
+<p>2 × 2 表的 \(\chi^2\) 等於 U10-A 兩比例檢定的 \(z^2\)（練習 6）。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>估計了參數卻沒減自由度</strong>：常態要減 2、Poisson 和二項要減 1。</li>
+<li><strong>期望次數太小不合併</strong>：小的 \(E_i\) 在分母，偶爾多出一兩個觀察值就讓 \(\chi^2\) 暴增，實際的型一錯誤率會超過名目值，\(\alpha\) 越小越明顯（第 9 段實驗 2）。合併後要用<strong>合併後</strong>的類別數算自由度。</li>
+<li><strong>用百分比代替次數</strong>：公式要用次數。</li>
+<li><strong>雙尾</strong>：卡方檢定只看右尾。</li>
+<li><strong>拒絕獨立就說「有因果關係」</strong>：只能說有關聯（U10-F）。</li>
+<li><strong>獨立性和齊一性分不清</strong>：看抽樣方式，但計算相同。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 \(k = 2\) 時，\(\chi^2 = z^2\)</h3>
+<p>兩類，\(O_1 = x\)、\(O_2 = n - x\)，\(E_1 = np_0\)、\(E_2 = n(1 - p_0)\)。\(O_1 - E_1 = x - np_0 = -(O_2 - E_2)\)：</p>
+$$\begin{aligned}\chi^2 &= (x - np_0)^2\Big(\frac{1}{np_0} + \frac{1}{n(1-p_0)}\Big) \\ &= \frac{(x - np_0)^2}{np_0(1 - p_0)} \\ &= \Big(\frac{\hat p - p_0}{\sqrt{p_0(1-p_0)/n}}\Big)^2 \\ &= z^2.\end{aligned}$$
+<p class="why">\(z \sim N(0,1)\)（CLT），所以 \(z^2 \sim \chi^2_1 = \chi^2_{k-1}\)。一般的 \(k\) 用多項分配的 CLT，道理相同。</p>
+
+<h3>4.2 Pearson 統計量是 LRT 的近似</h3>
+<p>多項分配的 \(-2\ln\Lambda = 2\sum O_i\ln(O_i/E_i)\)（叫做 \(G^2\)）。令 \(O_i = E_i + d_i\)，\(\sum d_i = 0\)，用 \(\ln(1 + u) \approx u - u^2/2\) 展開：</p>
+$$2\sum(E_i + d_i)\ln\Big(1 + \frac{d_i}{E_i}\Big) \approx 2\sum\Big(d_i + \frac{d_i^2}{2E_i}\Big) = \sum\frac{d_i^2}{E_i} = \chi^2.$$
+<p>所以 Pearson 的 \(\chi^2\) 自由度就是 Wilks 的自由度（U9 定理 1）：自由參數的差 \((k - 1) - m\)。</p>
+<details class="fold th"><summary>先想一下：為什麼期望次數太小時近似會壞掉？</summary><div class="body"><p>展開用到 \(d_i/E_i\) 很小。\(E_i\) 小的時候，相對誤差 \(d_i/E_i\) 不小，二次近似不準；而且 \(O_i\) 只能取少數幾個整數值，離散的分配不像連續的 \(\chi^2\)。</p></div></details>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：瑕疵數是否服從 Poisson</h2>
+<p>100 件產品的瑕疵數（回想 1）：</p>
+<div class="tw"><table>
+<tr><th>瑕疵數</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>件數 \(O_i\)</th><td>30</td><td>36</td><td>20</td><td>10</td><td>4</td></tr>
+</table></div>
+<p>在 \(\alpha = 0.05\) 下檢定瑕疵數是否服從 Poisson 分配。</p>
+
+<div class="work"><h4>步驟 1　估計參數</h4>
+<p>\(\hat\lambda = 1.22\)（MLE），\(m = 1\)。</p></div>
+
+<div class="work"><h4>步驟 2　期望次數</h4>
+<p>最後一類要寫成「≥ 4」，機率用 1 減前面四類的和，這樣五類才涵蓋所有可能的值（Poisson 可以大於 4）。</p>
+<div class="tw"><table>
+<tr><th>瑕疵數</th><td>0</td><td>1</td><td>2</td><td>3</td><td>≥ 4</td></tr>
+<tr><th>\(p_i\)</th><td>0.2952</td><td>0.3602</td><td>0.2197</td><td>0.0893</td><td>0.0355</td></tr>
+<tr><th>\(E_i\)</th><td>29.52</td><td>36.02</td><td>21.97</td><td>8.93</td><td>3.55</td></tr>
+</table></div>
+<p>最後一類 \(E = 3.55 &lt; 5\)，和「3」合併成「≥ 3」：\(O = 14\)，\(E = 12.49\)。合併後 \(k = 4\)。</p></div>
+
+<div class="work"><h4>步驟 3　統計量</h4>
+$$\begin{aligned}\chi^2 &= \frac{(30 - 29.52)^2}{29.52} + \frac{(36 - 36.02)^2}{36.02} \\ &\quad + \frac{(20 - 21.97)^2}{21.97} + \frac{(14 - 12.49)^2}{12.49} \approx 0.37.\end{aligned}$$</div>
+
+<div class="work"><h4>步驟 4　結論</h4>
+<p>自由度 \(k - 1 - m = 4 - 1 - 1 = 2\)，\(\chi^2_{0.05, 2} = 5.991\)。\(0.37 &lt; 5.991\)，不拒絕：資料和 Poisson 分配相符（p 值 0.83）。</p>
+<p class="why">「不拒絕」不等於證明是 Poisson；只是這 100 筆資料看不出偏離。自由度如果誤用 \(5 - 1 = 4\)（沒合併、沒減參數），會用錯臨界值。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題是機率完全指定的適合度檢定，第二題是齊一性檢定。第二題留空的步驟比較多。</p>
+
+<h3>6.1　四個班次的事故數</h3>
+<div class="work"><p>某工廠一年 120 件工安事故，依班次分：早班 32、中班 25、晚班 18、大夜班 45。檢定事故是否平均分布在四個班次（\(\alpha = 0.05\)）。</p>
+<p><strong>步驟 1（已完成）</strong>：\(H_0: p_i = 1/4\)，\(E_i = 30\)，沒有估計參數。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p class="eq">\(\chi^2 = \frac{4 + 25 + 144 + 225}{30} \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="13.27|13.27|13.3|13.267" data-h="398/30。" style="width:6ch" aria-label="chi2">
+自由度 <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="k − 1。" style="width:3ch" aria-label="df"></p>
+<p>\(\chi^2_{0.05, 3} = 7.815\)，結論：<select class="in" data-a="拒絕 H₀" data-h="13.27 > 7.815。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\chi^2 = 13.27 &gt; 7.815\)，拒絕（p 值 0.004）。貢獻最大的是大夜班 \((45 - 30)^2/30 = 7.5\)：大夜班的事故明顯偏多。看每一格的貢獻可以找出偏離來自哪裡。</p></div>
+
+<h3>6.2　三家供應商的合格率</h3>
+<div class="work"><p>向三家供應商各抽一批：</p>
+<div class="tw"><table>
+<tr><th></th><th>合格</th><th>不合格</th><th>合計</th></tr>
+<tr><th>甲</th><td>180</td><td>20</td><td>200</td></tr>
+<tr><th>乙</th><td>140</td><td>10</td><td>150</td></tr>
+<tr><th>丙</th><td>150</td><td>50</td><td>200</td></tr>
+<tr><th>合計</th><td>470</td><td>80</td><td>550</td></tr>
+</table></div>
+<p>檢定三家的不合格率是否相同（\(\alpha = 0.05\)）。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 1–4 換你做</p>
+<p>這是 <select class="in" data-a="齊一性檢定" data-h="每家各抽一批，列和事先固定。" aria-label="類型"><option value="">?</option><option>獨立性檢定</option><option>齊一性檢定</option><option>適合度檢定</option></select>。</p>
+<p class="eq">甲、不合格的期望次數 \(= 200 \times 80/550 \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="29.09|29.1" data-h="R × C / n。" style="width:6ch" aria-label="E"></p>
+<p class="eq">已知 \(\chi^2 \approx 28.40\)。自由度 <input class="in" inputmode="decimal" autocomplete="off" data-a="2" data-h="(3 − 1)(2 − 1)。" style="width:3ch" aria-label="df">，\(\chi^2_{0.05, 2} = 5.991\)，結論：<select class="in" data-a="拒絕 H₀" data-h="28.40 > 5.991。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select></p>
+<p>哪一家的不合格數比期望多最多？<select class="in" data-a="丙" data-h="丙的期望不合格數也是 29.09，觀察到 50。" aria-label="哪家"><option value="">?</option><option>甲</option><option>乙</option><option>丙</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>期望次數：不合格欄 29.09、21.82、29.09；合格欄 170.91、128.18、170.91。\(\chi^2 = 28.40\)，拒絕。丙的不合格數 50 遠超過期望 29.09，那一格的貢獻 \((50 - 29.09)^2/29.09 = 15.0\) 佔了一半以上。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：適合度還是列聯表？估計了幾個參數？期望次數都夠大嗎？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1　自由度<span class="tag">易</span></p>
+<p>求自由度：(a) 骰子 6 面是否公正。(b) 分成 8 組檢定常態性，\(\mu, \sigma\) 用資料估計。(c) 分成 6 類檢定 Poisson，\(\lambda\) 已知為 2。(d) 4 × 3 列聯表。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 5。(b) \(8 - 1 - 2 = 5\)。(c) \(6 - 1 = 5\)（\(\lambda\) 已知，不減）。(d) \(3 \times 2 = 6\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+<p>某產品宣稱顏色比例是紅 : 藍 : 綠 = 2 : 1 : 1。抽 200 個：紅 90、藍 60、綠 50。在 \(\alpha = 0.05\) 下檢定。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(E = 100, 50, 50\)。\(\chi^2 = 1 + 2 + 0 = 3.0 &lt; \chi^2_{0.05, 2} = 5.991\)，不拒絕。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>完整例題如果<strong>沒有合併</strong>最後一類，也忘了減參數，會用什麼自由度和臨界值？為什麼兩個錯誤都要避免？</p>
+<details><summary>答案</summary><div class="body">
+<p>自由度 4，臨界值 9.488（正確是 2 和 5.991）。不合併時 \(E = 3.55\) 的那一格近似不可靠；不減參數會讓臨界值太大，檢定太保守（第 2 段的圖），真的不是 Poisson 也比較難發現。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>3 × 3 列聯表，某格的列和 100、行和 90、總數 300。求這格的期望次數。如果這格觀察到 45，它對 \(\chi^2\) 的貢獻是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(E = 100 \times 90/300 = 30\)；貢獻 \((45 - 30)^2/30 = 7.5\)。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5　觀念<span class="tag">易</span></p>
+<p>(a) 「隨機抽 500 位員工，記錄部門和滿意度」是獨立性還是齊一性？(b) 「三個部門各抽 100 位，記錄滿意度」呢？(c) 兩者的計算有差嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 獨立性（一組樣本，兩個變數）。(b) 齊一性（列和固定）。(c) 沒有差，\(E_{ij}\) 和自由度都一樣，只是假設的敘述不同。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6　證明<span class="tag">中</span></p>
+<p>U10-A 半完成例題 6.2：甲線 54/300 不良、乙線 36/300 不良。把它寫成 2 × 2 表算 \(\chi^2\)，驗證等於 \(z^2 = 2.058^2\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>合併不良率 0.15，期望：不良 45、45，良品 255、255。\(\chi^2 = \frac{81}{45} + \frac{81}{45} + \frac{81}{255} + \frac{81}{255} = 3.6 + 0.635 = 4.235\)，\(2.058^2 = 4.235\)。✓</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>一個 2 × 3 表有一格期望次數 2.8。有哪些處理方式？</p>
+<details><summary>答案</summary><div class="body">
+<p>合併該行和相鄰的行（變成 2 × 2，自由度 1），前提是合併有實質意義（例如「不滿意」和「非常不滿意」）。也可以增加樣本，或用精確檢定（Fisher 精確檢定，不在考試範圍）。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">中</span></p>
+<p>常態性檢定：100 筆資料用 \(\bar x\) 和 \(s\) 標準化後分成 6 組，組界 \(z = -1.5, -0.75, 0, 0.75, 1.5\)。求每組的期望次數。</p>
+<details><summary>答案</summary><div class="body">
+<p>機率：0.0668、0.1598、0.2734、0.2734、0.1598、0.0668；期望：6.68、15.98、27.34、27.34、15.98、6.68。都 ≥ 5，不必合併，自由度 \(6 - 1 - 2 = 3\)。（接風格題 3。）</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">北科風格</span></p>
+<p class="small muted">風格特徵：二項分配的適合度檢定，要先估計 \(p\)、合併類別。</p>
+<p>每批抽 4 個檢驗，共 80 批，每批不良數：</p>
+<div class="tw"><table>
+<tr><th>不良數</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>批數</th><td>20</td><td>32</td><td>18</td><td>8</td><td>2</td></tr>
+</table></div>
+<p>在 \(\alpha = 0.05\) 下檢定不良數是否服從二項分配 \(\text{Bin}(4, p)\)。（10 分）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat p = \frac{0 + 32 + 36 + 24 + 8}{320} = 0.3125\)。期望：17.87、32.50、22.16、6.71、0.76。最後兩類合併為「≥ 3」：\(O = 10\)，\(E = 7.47\)。</p>
+<p>\(\chi^2 = \frac{(20 - 17.87)^2}{17.87} + \frac{(32 - 32.50)^2}{32.50} + \frac{(18 - 22.16)^2}{22.16} + \frac{(10 - 7.47)^2}{7.47} \approx 1.89\)。自由度 \(4 - 1 - 1 = 2\)，\(1.89 &lt; 5.991\)，不拒絕。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：3 × 3 列聯表。</p>
+<p>三個部門各抽 100 位員工，調查滿意度：</p>
+<div class="tw"><table>
+<tr><th></th><th>低</th><th>中</th><th>高</th></tr>
+<tr><th>生產</th><td>40</td><td>35</td><td>25</td></tr>
+<tr><th>品管</th><td>30</td><td>45</td><td>25</td></tr>
+<tr><th>研發</th><td>20</td><td>30</td><td>50</td></tr>
+</table></div>
+<p>(1)（10%）在 \(\alpha = 0.05\) 下檢定三個部門的滿意度分配是否相同。（\(\chi^2_{0.05, 4} = 9.488\)）(2)（5%）哪一格對統計量的貢獻最大？</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) 行和 90、110、100，每列 100，所以每列的期望都是 30、36.67、33.33。\(\chi^2 \approx 22.35 &gt; 9.488\)，拒絕。</p>
+<p>(2) 研發、高：\((50 - 33.33)^2/33.33 = 8.33\)。研發部門滿意度高的比例明顯偏多。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：常態性檢定，自由度和推導並重。</p>
+<p>接練習 8：觀察次數為 10、12、25、30、15、8。<br>
+(a)（8 分）在 \(\alpha = 0.05\) 下檢定常態性。（\(\chi^2_{0.05, 3} = 7.815\)）<br>
+(b)（6 分）說明為什麼自由度是 3 而不是 5，並用 \(k = 2\) 的情況說明 \(\chi^2\) 統計量和 \(z\) 檢定的關係。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 各格貢獻 1.649、0.992、0.200、0.259、0.060、0.261，\(\chi^2 \approx 3.42 &lt; 7.815\)，不拒絕。</p>
+<p>(b) 6 類有 5 個自由機率；\(\mu, \sigma\) 用資料估計，再減 2（推導 4.2：LRT 的自由度是自由參數的差）。\(k = 2\) 時 \(\chi^2 = z^2\)（推導 4.1）。評分重點：說清楚「估計 \(m\) 個參數減 \(m\)」的理由。</p>
+</div></details></div>
+
+<div class="q" id="e4"><p class="qh">風格題 4<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> A chi-square goodness-of-fit test for a Poisson distribution uses 6 categories after combining, with \(\lambda\) estimated from the data. The degrees of freedom are:<br>
+(A) 6　(B) 5　(C) 4　(D) 3　(E) 2</p>
+<p><strong>(2)</strong> In a test of independence for a contingency table, a large chi-square statistic indicates:<br>
+(A) the two variables are independent<br>
+(B) the observed counts are far from what independence would predict<br>
+(C) one variable causes the other<br>
+(D) the sample size is too small<br>
+(E) the expected counts are all less than 5</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(C)</strong>。\(6 - 1 - 1 = 4\)。</p>
+<p>(2) <strong>(B)</strong>。(C) 關聯不等於因果。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u10d_chisq.py" download><code>sims/u10d_chisq.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u10d_chisq.py</pre>
+<p>程式檢查「估計參數要減自由度」、小期望次數的影響，並核對例題。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：Poisson(λ = 2)，n = 100，5 類（0, 1, 2, 3, ≥4），λ 用資料估計
+  統計量平均 3.056（χ²₃ 平均 3，χ²₄ 平均 4）
+  用 df = 3 的拒絕率 0.0493；誤用 df = 4 的拒絕率 0.0232
+  負二項（平均 2.00、變異數 4.01）時的檢定力 0.8988
+實驗 2：機率 (0.45, 0.45, 0.06, 0.02, 0.02)，H₀ 成立；後三類合併成一類
+  n =  40（最小期望 0.8）：不合併 α=0.05 → 0.0563、α=0.01 → 0.0232；合併 α=0.05 → 0.0475、α=0.01 → 0.0101
+  n = 400（最小期望 8.0）：不合併 α=0.05 → 0.0500、α=0.01 → 0.0116；合併 α=0.05 → 0.0495、α=0.01 → 0.0100
+實驗 3：3 × 3 列聯表，兩變數獨立，n = 300
+  型一錯誤率 0.0525（名目 0.05）
+實驗 4：例題
+  完整例題：E = [29.52 36.02 21.97 12.49]，χ² = 0.368，p = 0.8321
+  半完成例題 6.1：χ² = 13.267，p = 0.0041
+  半完成例題 6.2：χ² = 28.402，df = 2，p = 6.80e-07
+  練習 6：χ² = 4.2353，z² = 4.2354
+  風格題 2：χ² = 22.348，df = 4，p = 0.00017</pre>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 2 把 \(\alpha\) 改成 0.001。<strong>先預測</strong>：\(n = 40\) 不合併時，實際的型一錯誤率是名目值的幾倍？<br>
+(b) 在實驗 1 把真正的分配改成負二項（比 Poisson 更分散），檢定力大約多少？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 好幾倍（約 0.004 到 0.005，名目 0.001）：小期望次數主要扭曲分配的尾端。\(n = 400\) 時每格期望至少 8，就幾乎沒有問題了。</p>
+<p>(b) 依分散程度而定；程式裡的設定（變異數約為平均的 2 倍）在 \(n = 100\) 時檢定力約 0.90，資料「太分散」很容易被發現。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>Pearson 統計量和自由度？</summary><div class="body"><p>\(\chi^2 = \sum(O - E)^2/E\)，右尾。適合度：\(k - 1 - m\)；列聯表：\((r-1)(c-1)\)。</p></div></details>
+<details><summary>常見分配要減幾個？</summary><div class="body"><p>Poisson、二項（\(n\) 已知）：1；常態：2；機率完全指定：0。</p></div></details>
+<details><summary>列聯表的期望次數？</summary><div class="body"><p>\(E_{ij} = R_iC_j/n\)。</p></div></details>
+<details><summary>期望次數太小？</summary><div class="body"><p>小於 5 就合併相鄰類別，自由度用合併後的類別數。</p></div></details>
+<details><summary>獨立性 vs 齊一性？</summary><div class="body"><p>一組樣本兩個變數 → 獨立性；多個母體各自抽樣 → 齊一性。計算相同。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能做機率完全指定的適合度檢定（半完成例題 6.1、練習 2）。</li>
+<li>能做 Poisson、二項、常態的適合度檢定，正確估計參數、合併類別、算自由度（完整例題、風格題 1、3）。</li>
+<li>能做列聯表的獨立性或齊一性檢定，並找出主要貢獻的格子（半完成例題 6.2、風格題 2）。</li>
+<li>能說明 \(\chi^2\) 和 \(z^2\)、LRT 的關係（推導 4.1、4.2、練習 6）。</li>
+<li>第 8 段四題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「類別資料分析」一章（多項分配的檢定、卡方檢定、列聯表、固定列和或行和的列聯表）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 6 講適合度檢定。</li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：第 9 章模型檢查。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（60 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u10c.html">← U10-C</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-E（製作中）</span></nav>
+</main>
+</body>
+</html>
