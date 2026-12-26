@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U0-C 動差生成函數與順序統計量</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u0c">
+<nav class="topnav"><a href="u0b.html">← U0-B</a><a href="../index.html">目錄</a><span class="muted">下一單元 U1（製作中）</span></nav>
+<h1>U0-C　動差生成函數與順序統計量</h1>
+<p class="sub">先修複習第 3 部分．預估 4 小時（進度表 W04–W05）．先修：U0-A、U0-B；Wackerly 的動差與動差生成函數。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U0-B（聯合分配、線性組合、全期望、Jacobian）。不要翻筆記，先寫，再對答案。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　線性組合的變異數</p>
+<p>\(\operatorname{Var}(X) = 2\)、\(\operatorname{Var}(Y) = 1\)、\(\operatorname{Cov}(X, Y) = 0.5\)。</p>
+<p class="eq">\(\operatorname{Var}(X - 2Y) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="4" data-h="Var(X) + 4Var(Y) + 2(1)(−2)Cov。" style="width:4ch" aria-label="Var(X-2Y)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(2 + 4(1) + 2(1)(-2)(0.5) = 2 + 4 - 2 = 4\)。交叉項的係數是 \(2ab = -4\)。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　邊際與條件</p>
+<p>\(f(x, y) = 2\)，\(0 &lt; x &lt; y &lt; 1\)。</p>
+<p class="eq">\(f_Y(\tfrac12) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1" data-h="固定 y，x 從 0 到 y：f_Y(y) = 2y。" style="width:4ch" aria-label="f_Y(1/2)">
+\(E[X \mid Y = y] = c\,y\)，\(c =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.5|1/2" data-h="給定 Y = y，X 在 (0, y) 上均勻。" style="width:4ch" aria-label="c"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(f_Y(y) = \int_0^y 2\,dx = 2y\)，\(f_Y(\tfrac12) = 1\)。\(f_{X \mid Y}(x \mid y) = 2/(2y) = 1/y\)，\(0 &lt; x &lt; y\)，所以 \(E[X \mid Y = y] = y/2\)。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　階層模型</p>
+<p>\(N \sim \text{Poisson}(4)\)，\(X \mid N \sim \text{Bin}(N, 0.5)\)。</p>
+<p class="eq">\(E[X] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2" data-h="E[0.5N]。" style="width:4ch" aria-label="E[X]">
+\(\operatorname{Var}(X) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2" data-h="E[0.25N] + Var(0.5N)。" style="width:4ch" aria-label="Var(X)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(E[X] = 0.5 \times 4 = 2\)；\(\operatorname{Var}(X) = 0.25 \times 4 + 0.25 \times 4 = 2\)。其實 \(X \sim \text{Poisson}(2)\)（稀疏化）。</p></div>
+
+<div class="task" id="r4"><p class="tl">回想 4　Jacobian</p>
+<p>\(U = X + Y\)、\(V = X - Y\)。反函數 \(x = (u+v)/2\)、\(y = (u-v)/2\)。</p>
+<p class="eq">\(|J| =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.5|1/2" data-h="det[[1/2, 1/2], [1/2, −1/2]]，取絕對值。" style="width:5ch" aria-label="|J|"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(J = \frac12\cdot(-\frac12) - \frac12\cdot\frac12 = -\frac12\)，\(|J| = \frac12\)。注意是「舊變數對新變數」的偏導數。</p></div>
+
+<div class="q" id="r5"><p class="qh">回想 5　證明（紙筆）</p>
+<p>\(X, Y\) 獨立的連續型隨機變數。證明 \(E[g(X)h(Y)] = E[g(X)]\,E[h(Y)]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>獨立所以 \(f(x, y) = f_X(x)f_Y(y)\)：</p>
+$$\begin{aligned}E[g(X)h(Y)] &= \iint g(x)h(y)f_X(x)f_Y(y)\,dx\,dy \\ &= \int g(x)f_X(x)\,dx \cdot \int h(y)f_Y(y)\,dy.\end{aligned}$$
+<p class="why">被積函數拆成「只有 \(x\)」乘「只有 \(y\)」，二重積分就拆成兩個積分的乘積（Fubini）。</p>
+<p>這一單元的定理 3（獨立和的 MGF）就是取 \(g(x) = e^{tx}\)、\(h(y) = e^{ty}\)。∎</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>這一單元有兩個工具，都在之後一直出現：</p>
+<ul>
+<li><strong>動差生成函數</strong>（moment generating function, MGF）：一個函數同時「裝著」所有動差，而且<strong>獨立變數的和，MGF 相乘</strong>。用它可以很快知道和的分配，不必做卷積。U1 的 \(\bar X\) 和 \(S^2\) 的分配、U2 的中央極限定理，都靠它證明。北科 113 年「常態的線性組合」、中央 113 年「Poisson 和 Gamma 的關係」都和它有關。</li>
+<li><strong>順序統計量</strong>（order statistics）：把樣本排序後的最小值、最大值、中位數。工程上就是<strong>串聯系統（最先壞的元件）和並聯系統（最後壞的元件）的壽命</strong>；台科 111 年考 k-out-of-n 系統，中央 114 年考均勻分配順序統計量的聯合 pdf。U3 的估計 \(\theta\)（例如 \(U(0, \theta)\) 的最大值）也要用到。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u0c-order.png" alt="五個獨立均勻亂數排序後，第 1 到第 5 小的值各自的直方圖，分別和 Beta(k, 6 − k) 的 pdf 吻合"><figcaption>每次抽 5 個 \(U(0,1)\) 再排序，重複二十萬次。第 \(k\) 小的值 \(X_{(k)}\) 的分配是 \(\text{Beta}(k, 6 - k)\)，平均數 \(k/6\)：五個點平均地把 \((0,1)\) 切成六段。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 動差生成函數</h3>
+<p class="key-p"><strong>定義 1</strong>：\(X\) 的 <strong>MGF</strong> 是 \(M_X(t) = E[e^{tX}]\)，前提是它在 0 附近的某個區間 \((-h, h)\) 內都存在（有限）。\(E[X^k]\) 稱為 \(k\) 階<strong>動差</strong>（moment）。</p>
+<p class="key-p"><strong>定理 1（求動差）</strong>：\(M_X^{(k)}(0) = E[X^k]\)。所以 \(E[X] = M'(0)\)，\(\operatorname{Var}(X) = M''(0) - (M'(0))^2\)。</p>
+<p class="key-p"><strong>定理 2（唯一性，uniqueness）</strong>：若 \(M_X(t) = M_Y(t)\) 對 0 附近所有 \(t\) 成立，則 \(X\) 和 \(Y\) 的分配相同。</p>
+<p class="key-p"><strong>定理 3（獨立和）</strong>：\(X_1, \dots, X_n\) 獨立時，\(M_{X_1 + \cdots + X_n}(t) = \prod_i M_{X_i}(t)\)。</p>
+<p class="key-p"><strong>定理 4（線性變換）</strong>：\(M_{aX + b}(t) = e^{bt}M_X(at)\)。</p>
+
+<div class="tw"><table>
+<tr><th>分配</th><th>MGF \(M(t)\)</th><th>存在範圍</th></tr>
+<tr><td>\(\text{Bin}(n, p)\)</td><td>\((1 - p + pe^t)^n\)</td><td>所有 \(t\)</td></tr>
+<tr><td>\(\text{Poisson}(\lambda)\)</td><td>\(\exp\big(\lambda(e^t - 1)\big)\)</td><td>所有 \(t\)</td></tr>
+<tr><td>幾何 \(p(1-p)^{k-1}\)，\(k \ge 1\)</td><td>\(\dfrac{pe^t}{1 - (1-p)e^t}\)</td><td>\(t &lt; -\ln(1-p)\)</td></tr>
+<tr><td>\(N(\mu, \sigma^2)\)</td><td>\(\exp(\mu t + \sigma^2 t^2/2)\)</td><td>所有 \(t\)</td></tr>
+<tr><td>\(\text{Exp}(\beta)\)</td><td>\((1 - \beta t)^{-1}\)</td><td>\(t &lt; 1/\beta\)</td></tr>
+<tr><td>\(\text{Gamma}(\alpha, \beta)\)</td><td>\((1 - \beta t)^{-\alpha}\)</td><td>\(t &lt; 1/\beta\)</td></tr>
+<tr><td>\(\chi^2_\nu\)</td><td>\((1 - 2t)^{-\nu/2}\)</td><td>\(t &lt; 1/2\)</td></tr>
+<tr><td>\(U(a, b)\)</td><td>\(\dfrac{e^{bt} - e^{at}}{t(b-a)}\)（\(t \ne 0\)），\(M(0) = 1\)</td><td>所有 \(t\)</td></tr>
+</table></div>
+
+<p><strong>由定理 2、3 立刻得到</strong>（各變數獨立）：</p>
+<ul>
+<li>\(\text{Poisson}(\lambda_1) + \text{Poisson}(\lambda_2) \sim \text{Poisson}(\lambda_1 + \lambda_2)\)。</li>
+<li>\(\text{Gamma}(\alpha_1, \beta) + \text{Gamma}(\alpha_2, \beta) \sim \text{Gamma}(\alpha_1 + \alpha_2, \beta)\)（\(\beta\) 要相同）；\(n\) 個 \(\text{Exp}(\beta)\) 的和是 \(\text{Gamma}(n, \beta)\)；\(\chi^2_{\nu_1} + \chi^2_{\nu_2} = \chi^2_{\nu_1 + \nu_2}\)。</li>
+<li>常態的線性組合還是常態：\(\sum a_iX_i \sim N\big(\sum a_i\mu_i,\ \sum a_i^2\sigma_i^2\big)\)。</li>
+</ul>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>以為 MGF 一定存在</strong>：柯西分配（U0-A 半完成例題 6.2）、對數常態分配的 MGF 在 0 以外都是無限大。不存在時不能用這個方法。</li>
+<li><strong>不獨立也把 MGF 相乘</strong>：定理 3 一定要獨立。</li>
+<li><strong>Gamma 的 \(\beta\) 不同也直接相加</strong>：\(\text{Exp}(1) + \text{Exp}(2)\) 不是 Gamma，MGF 是 \((1-t)^{-1}(1-2t)^{-1}\)，不是 \((1-\beta t)^{-\alpha}\) 的形式。</li>
+<li><strong>常態線性組合的變異數用 \(a_i\) 而不是 \(a_i^2\)</strong>：\(3X_1 - 2X_2\) 的變異數是 \(9\sigma_1^2 + 4\sigma_2^2\)。</li>
+</ul></div>
+
+<h3>3.2 順序統計量</h3>
+<p class="key-p"><strong>定義 2</strong>：\(X_1, \dots, X_n\) 獨立同分配（independent and identically distributed, iid），連續型，CDF \(F\)、pdf \(f\)。排序後記為 \(X_{(1)} \le X_{(2)} \le \cdots \le X_{(n)}\)，稱為<strong>順序統計量</strong>。\(X_{(1)}\) 是最小值，\(X_{(n)}\) 是最大值，\(X_{(n)} - X_{(1)}\) 是<strong>全距</strong>（range）。</p>
+<p class="key-p"><strong>定理 5（最大值和最小值）</strong>：</p>
+$$F_{(n)}(y) = F(y)^n, \qquad F_{(1)}(y) = 1 - \big(1 - F(y)\big)^n.$$
+<p class="key-p"><strong>定理 6（第 \(k\) 小）</strong>：</p>
+$$f_{(k)}(y) = \frac{n!}{(k-1)!\,(n-k)!}\,F(y)^{k-1}\big(1 - F(y)\big)^{n-k} f(y).$$
+<p class="key-p"><strong>定理 7（兩個順序統計量的聯合 pdf）</strong>：對 \(j &lt; k\)、\(u &lt; v\)，</p>
+$$\begin{aligned}f_{(j),(k)}(u, v) &= \frac{n!}{(j-1)!\,(k-j-1)!\,(n-k)!} \\ &\quad\times F(u)^{j-1}\big[F(v) - F(u)\big]^{k-j-1} \\ &\quad\times \big[1 - F(v)\big]^{n-k} f(u)f(v).\end{aligned}$$
+<p>最常用的特例是最小和最大：\(f_{(1),(n)}(u, v) = n(n-1)\big[F(v) - F(u)\big]^{n-2}f(u)f(v)\)，\(u &lt; v\)。</p>
+<p class="key-p"><strong>定理 8（兩個常用結果）</strong>：(a) \(U(0,1)\) 的 \(X_{(k)} \sim \text{Beta}(k,\ n - k + 1)\)。(b) 獨立 \(X_i \sim \text{Exp}(\beta_i)\) 時，\(\min_i X_i \sim \text{Exp}(\beta^*)\)，其中 \(1/\beta^* = \sum_i 1/\beta_i\)（速率相加），而且第 \(i\) 個最先發生的機率是 \(\dfrac{1/\beta_i}{\sum_j 1/\beta_j}\)。</p>
+<p><strong>記憶方法</strong>（定理 6）：要讓第 \(k\) 小落在 \(y\) 附近，需要 \(k-1\) 個比 \(y\) 小（機率各 \(F\)）、1 個在 \(y\) 附近（密度 \(f\)）、\(n-k\) 個比 \(y\) 大（機率各 \(1-F\)）。前面的係數是「把 \(n\) 個人分成三組」的方法數。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>最小值寫成 \(F(y)^n\)</strong>：\(F^n\) 是「全部 \(\le y\)」，是最大值。最小值要從「全部 \(&gt; y\)」的補集算。</li>
+<li><strong>聯合 pdf 忘了寫 \(u &lt; v\)</strong>：\(X_{(1)}\) 一定小於 \(X_{(n)}\)，支撐集合是三角形，所以兩者<strong>不獨立</strong>。</li>
+<li><strong>用在不獨立或不同分配的資料</strong>：定理 5–7 都假設 iid。分配不同時（例如練習 5 兩個平均數不同的指數），要回到「全部 \(&gt; y\)」的定義自己算。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 為什麼 \(M^{(k)}(0) = E[X^k]\)</h3>
+<p>把 \(e^{tX}\) 展開成泰勒級數：</p>
+$$M_X(t) = E\Big[\sum_{k=0}^{\infty}\frac{(tX)^k}{k!}\Big] = \sum_{k=0}^{\infty}\frac{E[X^k]}{k!}\,t^k.$$
+<p class="why">MGF 在 0 附近存在時，可以把期望值和無窮級數交換（這是 MGF 要求「0 附近存在」的原因之一）。</p>
+<p>這是 \(M_X\) 在 0 的泰勒展開，所以 \(t^k\) 的係數 \(\frac{M^{(k)}(0)}{k!}\) 等於 \(\frac{E[X^k]}{k!}\)。∎　這也說明了名字的由來：MGF 把所有動差「生成」出來。</p>
+
+<h3>4.2 Gamma 的 MGF（認核）</h3>
+<p>對 \(t &lt; 1/\beta\)：</p>
+$$M(t) = \int_0^\infty e^{tx}\frac{x^{\alpha-1}e^{-x/\beta}}{\Gamma(\alpha)\beta^\alpha}dx = \frac{1}{\Gamma(\alpha)\beta^\alpha}\int_0^\infty x^{\alpha-1}e^{-x(1-\beta t)/\beta}dx.$$
+<p>令 \(\beta' = \beta/(1 - \beta t)\)。被積函數是 \(\text{Gamma}(\alpha, \beta')\) 的核，積分等於 \(\Gamma(\alpha)\beta'^\alpha\)：</p>
+$$M(t) = \frac{\Gamma(\alpha)\beta'^\alpha}{\Gamma(\alpha)\beta^\alpha} = \Big(\frac{\beta'}{\beta}\Big)^\alpha = (1 - \beta t)^{-\alpha}.$$
+<p class="why">\(t \ge 1/\beta\) 時 \(1 - \beta t \le 0\)，被積函數不會衰減，積分發散，所以 MGF 只在 \(t &lt; 1/\beta\) 存在。∎</p>
+
+<h3>4.3 \(n\) 個獨立 \(\text{Exp}(\beta)\) 的和是 \(\text{Gamma}(n, \beta)\)</h3>
+<p>由定理 3：\(M_{\sum X_i}(t) = \big[(1 - \beta t)^{-1}\big]^n = (1 - \beta t)^{-n}\)，這是 \(\text{Gamma}(n, \beta)\) 的 MGF。由定理 2（唯一性），和的分配就是 \(\text{Gamma}(n, \beta)\)。∎</p>
+<details class="fold th"><summary>先想一下：如果用卷積來證，要做幾次積分？</summary><div class="body"><p>要做 \(n - 1\) 次卷積（先算兩個的和，再加第三個……），每次都要處理積分範圍。MGF 把「卷積」變成「乘法」，這就是它最大的用處。代價是：最後一步要靠唯一性，所以你必須認得各分配的 MGF（第 3 段的表要背）。</p></div></details>
+
+<h3>4.4 第 \(k\) 小的 pdf（定理 6）</h3>
+<p><strong>CDF</strong>：\(X_{(k)} \le y\) 等價於「至少 \(k\) 個觀察值 \(\le y\)」。每個觀察值 \(\le y\) 的機率是 \(F(y)\)，彼此獨立，所以 \(\le y\) 的個數 \(\sim \text{Bin}(n, F(y))\)：</p>
+$$F_{(k)}(y) = \sum_{j=k}^{n}\binom{n}{j}F(y)^j\big(1 - F(y)\big)^{n-j}.$$
+<p><strong>微分</strong>：每一項微分後都有兩部分（一部分來自 \(F^j\)，一部分來自 \((1-F)^{n-j}\)）。相鄰兩項的部分會互相抵消（伸縮和，telescoping），最後只剩 \(j = k\) 那一項的第一部分：</p>
+$$\begin{aligned}f_{(k)}(y) &= k\binom{n}{k}F(y)^{k-1}\big(1 - F(y)\big)^{n-k}f(y) \\ &= \frac{n!}{(k-1)!(n-k)!}F^{k-1}(1-F)^{n-k}f.\end{aligned}$$
+<p class="why">\(k = n\) 時 CDF 只有一項 \(F^n\)，微分得 \(nF^{n-1}f\)，和公式一致；\(k = 1\) 時 CDF \(= 1 - (1 - F)^n\)，微分得 \(n(1-F)^{n-1}f\)，也一致。第 7 段的模擬也驗證了中間的 \(k\)。∎</p>
+<details class="fold th"><summary>先想一下：\(U(0,1)\) 時，為什麼 \(X_{(k)} \sim \text{Beta}(k, n-k+1)\)？</summary><div class="body"><p>代入 \(F(y) = y\)、\(f(y) = 1\)：\(f_{(k)}(y) = \frac{n!}{(k-1)!(n-k)!}y^{k-1}(1 - y)^{n-k}\)，\(0 &lt; y &lt; 1\)。核是 \(y^{k-1}(1-y)^{(n-k+1)-1}\)，正是 \(\text{Beta}(k, n-k+1)\)。所以 \(E[X_{(k)}] = \frac{k}{n+1}\)，就是第 2 段圖裡的 \(k/6\)。</p></div></details>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：三個元件的串聯、並聯與 2-out-of-3 系統</h2>
+<p>三個相同的元件，壽命 \(X_1, X_2, X_3\) 獨立，都是 \(\text{Exp}(\beta = 6)\)（平均 6 年）。求下列三種系統的壽命分配和平均壽命：(a) 串聯（任一個壞就壞）；(b) 並聯（全部壞才壞）；(c) 2-out-of-3（至少兩個正常才能運作）。再求 (d) 並聯系統用超過 10 年的機率。</p>
+
+<div class="work"><h4>步驟 1　把系統壽命寫成順序統計量</h4>
+<p>串聯在第一個元件壞掉時壞：\(X_{(1)}\)。並聯在最後一個壞掉時壞：\(X_{(3)}\)。2-out-of-3 在<strong>第二個</strong>元件壞掉時剩一個，就不能運作：\(X_{(2)}\)。</p>
+<p>元件的 \(F(y) = 1 - e^{-y/6}\)，\(1 - F(y) = e^{-y/6}\)，\(y &gt; 0\)。</p></div>
+<details class="fold th"><summary>先想一下：k-out-of-n 系統的壽命一般是第幾個順序統計量？</summary><div class="body"><p>至少 \(k\) 個正常才能運作，所以壞掉 \(n - k + 1\) 個時系統就壞了：壽命是 \(X_{(n-k+1)}\)。串聯是 \(n\)-out-of-\(n\)，給出 \(X_{(1)}\)；並聯是 1-out-of-\(n\)，給出 \(X_{(n)}\)。</p></div></details>
+
+<div class="work"><h4>步驟 2　(a) 串聯：最小值</h4>
+<p>由定理 5：\(P(X_{(1)} &gt; y) = (e^{-y/6})^3 = e^{-y/2}\)。所以 \(X_{(1)} \sim \text{Exp}(2)\)，平均壽命 <strong>2 年</strong>。</p>
+<p class="why">也可以用定理 8(b)：速率 \(\frac16 \times 3 = \frac12\)，\(\beta^* = 2\)。三個元件一起「搶著壞」，最先壞的時間平均只有單一元件的三分之一。</p></div>
+
+<div class="work"><h4>步驟 3　(b) 並聯：最大值</h4>
+<p>\(F_{(3)}(y) = (1 - e^{-y/6})^3\)。平均數用尾機率積分 \(E[Y] = \int_0^\infty P(Y &gt; y)\,dy\)（\(Y \ge 0\)）：</p>
+$$\begin{aligned}E[X_{(3)}] &= \int_0^\infty \Big[1 - (1 - e^{-y/6})^3\Big]dy \\ &= \int_0^\infty \big(3e^{-y/6} - 3e^{-2y/6} + e^{-3y/6}\big)dy.\end{aligned}$$
+<p>逐項積分：\(3 \cdot 6 - 3 \cdot 3 + 2 = 18 - 9 + 2 = 11\)。平均 <strong>11 年</strong>。</p></div>
+<details class="fold th"><summary>先想一下：有沒有不用積分的算法？</summary><div class="body"><p>有，用無記憶性。第一個壞掉的時間平均 \(6/3 = 2\)；之後剩兩個元件，因為無記憶性，它們像全新的一樣，再過平均 \(6/2 = 3\) 年壞第二個；最後一個再過平均 6 年。合計 \(2 + 3 + 6 = 11\)。一般公式：\(E[X_{(n)}] = \beta\big(1 + \frac12 + \cdots + \frac1n\big)\)。</p></div></details>
+
+<div class="work"><h4>步驟 4　(c) 2-out-of-3：第 2 小</h4>
+<p>由定理 6（\(n = 3\)、\(k = 2\)，係數 \(\frac{3!}{1!\,1!} = 6\)）：</p>
+$$f_{(2)}(y) = 6\,(1 - e^{-y/6})\,e^{-y/6}\cdot\frac16 e^{-y/6} = e^{-y/3} - e^{-y/2}, \quad y &gt; 0.$$
+<p>檢查：\(\int_0^\infty (e^{-y/3} - e^{-y/2})dy = 3 - 2 = 1\)。平均：\(\int_0^\infty y(e^{-y/3} - e^{-y/2})dy = 9 - 4 = 5\) 年（用 \(\int_0^\infty y\,e^{-y/c}dy = c^2\)）。</p>
+<p>無記憶性的算法：\(2 + 3 = 5\)。一致。</p></div>
+
+<div class="work"><h4>步驟 5　(d) 並聯系統超過 10 年</h4>
+<p>\(P(X_{(3)} &gt; 10) = 1 - (1 - e^{-10/6})^3 \approx 1 - (0.8111)^3 \approx 1 - 0.5336 = 0.466\)。</p>
+<p>對照：單一元件超過 10 年的機率只有 \(e^{-10/6} \approx 0.189\)。並聯讓可靠度大幅提高。</p></div>
+<figure class="wide"><img src="../assets/fig/u0c-system.png" alt="串聯、2-out-of-3、並聯三種系統壽命的模擬直方圖和推導的 pdf，平均數分別為 2、5、11 年"><figcaption>三種系統壽命的模擬（各二十萬次）和推導出的 pdf。平均壽命 2、5、11 年（虛線）。</figcaption></figure>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題練 MGF，第二題練順序統計量的聯合 pdf。第二題留空的步驟比較多。</p>
+
+<h3>6.1　從 MGF 認出分配</h3>
+<div class="work"><p>\(X\) 的 MGF 是 \(M_X(t) = (0.4 + 0.6e^t)^5\)；\(Y\) 和 \(X\) 獨立，\(M_Y(t) = e^{2(e^t - 1)}\)。另外 \(V \sim N(10, 4)\)、\(W \sim N(4, 1)\) 獨立。</p>
+<p><strong>步驟 1（已完成）</strong>：對照第 3 段的表：\(X \sim \text{Bin}(5, 0.6)\)，\(Y \sim \text{Poisson}(2)\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">用定理 1：\(M_X'(0) = 5(0.6)(0.4 + 0.6)^4 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="(0.4 + 0.6)^4 = 1。" style="width:4ch" aria-label="M'(0)">
+\(\operatorname{Var}(X + Y) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3.2" data-h="獨立：Var(X) + Var(Y) = np(1 − p) + λ。" style="width:5ch" aria-label="Var(X+Y)"></p>
+<p class="eq">\(2V - 3W \sim N(\mu, \sigma^2)\)：\(\mu =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="8" data-h="2(10) − 3(4)。" style="width:4ch" aria-label="mu">
+\(\sigma^2 =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="25" data-h="係數要平方：4(4) + 9(1)。" style="width:4ch" aria-label="sigma2">
+\(P(2V - 3W &gt; 13) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.1587|0.159" data-h="標準化：(13 − 8)/5 = 1，P(Z > 1)。" style="width:6ch" aria-label="機率"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(M_X'(t) = 5(0.4 + 0.6e^t)^4 \cdot 0.6e^t\)，代 \(t = 0\) 得 3，就是 \(np\)。\(\operatorname{Var}(X) = 5(0.6)(0.4) = 1.2\)，\(\operatorname{Var}(Y) = 2\)，合計 3.2。</p>
+<p>\(M_{2V - 3W}(t) = M_V(2t)M_W(-3t) = e^{20t + 8t^2}\cdot e^{-12t + 4.5t^2} = e^{8t + 12.5t^2}\)，對照常態的 MGF \(e^{\mu t + \sigma^2t^2/2}\)：\(\mu = 8\)、\(\sigma^2 = 25\)。</p>
+<p>\(P(2V - 3W &gt; 13) = P(Z &gt; 1) \approx 0.1587\)。</p>
+<p>注意：\(X + Y\) 不是常見的分配（二項加 Poisson），MGF 是 \((0.4 + 0.6e^t)^5e^{2(e^t-1)}\)，認不出來也沒關係，平均數和變異數還是可以算。</p></div>
+
+<h3>6.2　均勻分配的全距</h3>
+<div class="work"><p>\(X_1, \dots, X_4\) iid \(U(0,1)\)。求全距 \(R = X_{(4)} - X_{(1)}\) 的分配。</p>
+<p><strong>步驟 1（已完成）</strong>：由定理 7（\(n = 4\)），\(f_{(1),(4)}(u, v) = 4\cdot3\,(v - u)^2 = 12(v - u)^2\)，\(0 &lt; u &lt; v &lt; 1\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p>補輔助變數 \(S = X_{(1)}\)：\(u = s\)、\(v = s + r\)。</p>
+<p class="eq">\(|J| =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1" data-h="det[[∂u/∂r, ∂u/∂s], [∂v/∂r, ∂v/∂s]] = det[[0, 1], [1, 1]]。" style="width:4ch" aria-label="|J|"></p>
+<p>新的支撐集合：\(0 &lt; r &lt; 1\)，\(0 &lt; s &lt; 1 - r\)。把 \(s\) 積掉，\(f_R(r) = 12r^2 \cdot (\ldots)\)：</p>
+<p>\(f_R(r) =\) <select class="in" data-a="12r²(1 − r)" data-h="12r² 不含 s，對 s 從 0 積到 1 − r。" aria-label="f_R"><option value="">?</option><option>12r²</option><option>12r²(1 − r)</option><option>12r(1 − r)²</option></select>，\(0 &lt; r &lt; 1\)，也就是 \(\text{Beta}(3, 2)\)。</p>
+<p class="eq">\(E[R] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.6|3/5" data-h="Beta(α, β) 的平均數是 α/(α + β)。" style="width:5ch" aria-label="E[R]">
+\(P(R &gt; \tfrac12) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.6875|11/16" data-h="∫_{1/2}^1 12r²(1 − r) dr = 12[r³/3 − r⁴/4] 從 1/2 到 1。" style="width:7ch" aria-label="P(R>1/2)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(J = \det\begin{pmatrix}0 &amp; 1\\ 1 &amp; 1\end{pmatrix} = -1\)，\(|J| = 1\)。\(f_{R,S}(r, s) = 12r^2\)，\(0 &lt; s &lt; 1 - r\)。</p>
+<p>\(f_R(r) = \int_0^{1-r}12r^2\,ds = 12r^2(1 - r)\)。這是 \(\text{Beta}(3, 2)\)（常數 \(\frac{\Gamma(5)}{\Gamma(3)\Gamma(2)} = 12\)），\(E[R] = \frac35\)。</p>
+<p>\(P(R &gt; \tfrac12) = 12\Big[\big(\tfrac13 - \tfrac14\big) - \big(\tfrac1{24} - \tfrac1{64}\big)\Big] = 12\cdot\tfrac{11}{192} = \tfrac{11}{16} = 0.6875\)。</p>
+<p>一般結果：\(n\) 個 \(U(0,1)\) 的全距 \(\sim \text{Beta}(n-1, 2)\)。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：用 MGF（和、線性組合、認分配）？順序統計量（最大、最小、第 k 小、聯合）？還是前面單元的工具？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>\(M_X(t) = (1 - 3t)^{-4}\)，\(t &lt; 1/3\)。指出 \(X\) 的分配，求 \(E[X]\) 和 \(\operatorname{Var}(X)\)，並用定理 1 驗證 \(E[X]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\text{Gamma}(4, 3)\)，\(E[X] = 12\)，\(\operatorname{Var}(X) = 4 \cdot 9 = 36\)。</p>
+<p>驗證：\(M'(t) = 12(1 - 3t)^{-5}\)，\(M'(0) = 12\)；\(M''(t) = 180(1 - 3t)^{-6}\)，\(M''(0) = 180\)，\(\operatorname{Var} = 180 - 144 = 36\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">中</span></p>
+<p>求 \(U(0, 1)\) 的 MGF，並用泰勒展開（不要微分）求 \(E[X]\) 和 \(E[X^2]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(M(t) = \int_0^1 e^{tx}dx = \frac{e^t - 1}{t}\)（\(t \ne 0\)），\(M(0) = 1\)。</p>
+<p>\(\frac{e^t - 1}{t} = \frac{1}{t}\big(t + \frac{t^2}{2} + \frac{t^3}{6} + \cdots\big) = 1 + \frac{t}{2} + \frac{t^2}{6} + \cdots\)。對照 \(\sum \frac{E[X^k]}{k!}t^k\)：\(E[X] = \frac12\)，\(\frac{E[X^2]}{2} = \frac16\)，\(E[X^2] = \frac13\)。</p>
+<p>在 \(t = 0\) 直接微分要用羅必達法則，展開比較快，這是推導 4.1 的實際用法。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span><span class="tag">回顧</span></p>
+<p>\(X \sim \text{Poisson}(2)\)、\(Y \sim \text{Poisson}(3)\) 獨立。求 \(P(X = 1 \mid X + Y = 4)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>由 MGF，\(X + Y \sim \text{Poisson}(5)\)。</p>
+$$\begin{aligned}P(X = 1 \mid X + Y = 4) &= \frac{P(X = 1)P(Y = 3)}{P(X + Y = 4)} \\ &= \frac{e^{-2}2\cdot e^{-3}3^3/3!}{e^{-5}5^4/4!} \\ &= \binom41\Big(\frac25\Big)\Big(\frac35\Big)^3.\end{aligned}$$
+<p>\(= 4 \times 0.4 \times 0.216 = 0.3456\)。一般結果：給定和為 \(m\)，\(X \sim \text{Bin}\big(m, \frac{\lambda_1}{\lambda_1 + \lambda_2}\big)\)。這是 U0-B 稀疏化的反方向。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">易</span></p>
+<p>\(X_1, \dots, X_n\) iid \(N(\mu, \sigma^2)\)。用 MGF 證明 \(\bar X \sim N(\mu, \sigma^2/n)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\bar X = \sum \frac1n X_i\)。由定理 3、4：\(M_{\bar X}(t) = \prod_i M_{X_i}(t/n) = \big[e^{\mu t/n + \sigma^2t^2/(2n^2)}\big]^n = e^{\mu t + (\sigma^2/n)t^2/2}\)。</p>
+<p>這是 \(N(\mu, \sigma^2/n)\) 的 MGF，由唯一性得證。U1 會一直用這個結果。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">中</span></p>
+<p>兩個獨立元件，壽命 \(X_1 \sim \text{Exp}(2)\)、\(X_2 \sim \text{Exp}(3)\)（平均 2 年和 3 年），串聯。求系統壽命的分配、平均壽命，以及元件 1 先壞的機率。</p>
+<details><summary>答案</summary><div class="body">
+<p>分配不同，不能直接用定理 5，回到定義：\(P(\min &gt; y) = P(X_1 &gt; y)P(X_2 &gt; y) = e^{-y/2}e^{-y/3} = e^{-5y/6}\)。所以 \(\min \sim \text{Exp}(6/5)\)，平均 1.2 年。</p>
+<p>元件 1 先壞的機率：\(\frac{1/2}{1/2 + 1/3} = \frac35\)。（證明：\(P(X_1 &lt; X_2) = \int_0^\infty \frac12 e^{-x/2}e^{-x/3}dx = \frac12\cdot\frac65 = \frac35\)。）</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6<span class="tag">易</span><span class="tag">台科型</span></p>
+<p>一個 2-out-of-3 系統，三個元件獨立，可靠度（在任務期間正常的機率）都是 0.9。求系統可靠度。若改成每個元件的可靠度 \(p\)，寫出一般式。</p>
+<details><summary>答案</summary><div class="body">
+<p>正常的元件數 \(\sim \text{Bin}(3, 0.9)\)，至少 2 個：\(\binom32(0.9)^2(0.1) + (0.9)^3 = 0.243 + 0.729 = 0.972\)。</p>
+<p>一般式：\(3p^2(1-p) + p^3 = 3p^2 - 2p^3\)。k-out-of-n：\(\sum_{j=k}^n\binom nj p^j(1-p)^{n-j}\)，形式和推導 4.4 的 CDF 一樣。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>\(X_1, \dots, X_n\) iid \(U(0, \theta)\)。(a) 求 \(X_{(n)}\) 的 pdf 和平均數。(b) 找常數 \(c\) 使 \(E[cX_{(n)}] = \theta\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(F_{(n)}(y) = (y/\theta)^n\)，\(f_{(n)}(y) = \frac{ny^{n-1}}{\theta^n}\)，\(0 &lt; y &lt; \theta\)。\(E[X_{(n)}] = \int_0^\theta y\cdot\frac{ny^{n-1}}{\theta^n}dy = \frac{n}{n+1}\theta\)。</p>
+<p>(b) \(c = \frac{n+1}{n}\)。最大值一定比 \(\theta\) 小，所以要放大一點。U3 會說 \(\frac{n+1}{n}X_{(n)}\) 是 \(\theta\) 的不偏估計量。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">中</span></p>
+<p>\(X_1, \dots, X_5\) iid，pdf \(f(x) = 2x\)，\(0 &lt; x &lt; 1\)。求 \(X_{(5)}\) 的中位數，以及 \(P(X_{(1)} &gt; 0.5)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(F(x) = x^2\)。\(F_{(5)}(y) = y^{10}\)，中位數 \(m\)：\(m^{10} = \frac12\)，\(m = 2^{-1/10} \approx 0.933\)。</p>
+<p>\(P(X_{(1)} &gt; 0.5) = (1 - 0.25)^5 = 0.75^5 \approx 0.237\)。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9　是非題<span class="tag">易</span></p>
+<p>(a) 每個分配都有 MGF。<br>(b) 若兩個隨機變數的 MGF 在 0 附近相等，它們的分配相同。<br>(c) \(M_{X+Y}(t) = M_X(t)M_Y(t)\) 對任何 \(X, Y\) 成立。<br>(d) iid 連續型樣本的最大值，CDF 是 \(F(y)^n\)。<br>(e) \(X_{(1)}\) 和 \(X_{(n)}\) 獨立。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>，柯西分配沒有。(b) <strong>對</strong>（定理 2）。(c) <strong>錯</strong>，要獨立。(d) <strong>對</strong>。(e) <strong>錯</strong>，聯合 pdf 的支撐集合是 \(u &lt; v\)，不是長方形。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">考研難度</span></p>
+<p>(a) \(X_i \sim \text{Gamma}(\alpha_i, \beta)\)，\(i = 1, \dots, n\)，獨立。證明 \(\sum X_i \sim \text{Gamma}(\sum\alpha_i, \beta)\)。<br>
+(b) 說明 \(X_1 \sim \text{Exp}(1)\)、\(X_2 \sim \text{Exp}(2)\) 獨立時，\(X_1 + X_2\) 不是 Gamma 分配。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(M_{\sum X_i}(t) = \prod_i(1 - \beta t)^{-\alpha_i} = (1 - \beta t)^{-\sum\alpha_i}\)，\(t &lt; 1/\beta\)。這是 \(\text{Gamma}(\sum\alpha_i, \beta)\) 的 MGF，由唯一性得證。評分重點：寫出獨立（定理 3）、存在範圍、唯一性三件事。</p>
+<p>(b) \(M(t) = (1 - t)^{-1}(1 - 2t)^{-1}\)。若它是 \(\text{Gamma}(\alpha, \beta)\)，則 \((1 - \beta t)^{-\alpha}\) 的唯一奇異點是 \(t = 1/\beta\)，但這個 MGF 在 \(t = 1/2\) 和 \(t = 1\) 兩處發散，不可能相等。（或用卷積直接算出 \(f(z) = e^{-z/2} - e^{-z}\)，不是 \(z^{\alpha-1}e^{-z/\beta}\) 的形式。）</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，模仿各校的出題風格，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：順序統計量加變換，一步一步推。</p>
+<p>\(X_1, X_2\) iid \(\text{Exp}(\beta)\)。<br>
+(a)（6 分）求 \((X_{(1)}, X_{(2)})\) 的聯合 pdf。<br>
+(b)（8 分）令 \(D = X_{(2)} - X_{(1)}\)。求 \((X_{(1)}, D)\) 的聯合 pdf，並證明兩者獨立。<br>
+(c)（6 分）求 \(E[X_{(2)}]\)。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 定理 7（\(n = 2\)）：\(f(u, v) = 2\cdot\frac{1}{\beta^2}e^{-(u+v)/\beta}\)，\(0 &lt; u &lt; v\)。</p>
+<p>(b) \(u = s\)、\(v = s + d\)，\(|J| = 1\)。\(f_{X_{(1)}, D}(s, d) = \frac{2}{\beta^2}e^{-(2s + d)/\beta} = \underbrace{\tfrac{2}{\beta}e^{-2s/\beta}}_{\text{Exp}(\beta/2)}\cdot\underbrace{\tfrac1\beta e^{-d/\beta}}_{\text{Exp}(\beta)}\)，\(s &gt; 0\)、\(d &gt; 0\)。支撐集合是長方形、可以拆開，所以獨立。</p>
+<p class="why">新的支撐集合：\(u &gt; 0\) 給出 \(s &gt; 0\)；\(u &lt; v\) 給出 \(d &gt; 0\)。</p>
+<p>(c) \(E[X_{(2)}] = E[X_{(1)}] + E[D] = \frac\beta2 + \beta = \frac{3\beta}{2}\)。這正是無記憶性的結論（完整例題步驟 3 的算法）。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：工程情境，給數字，分小題計分。</p>
+<p>元件 A、B 並聯後，再和元件 C 串聯。<br>
+(1)（5%）A、B、C 獨立，可靠度分別為 0.9、0.8、0.95。求系統可靠度。<br>
+(2)（5%）若三者壽命 iid \(\text{Exp}\)，平均 1000 小時。求系統用超過 500 小時的機率。<br>
+(3)（5%）一項工作依序經過三道工序，各工序時間 iid \(\text{Exp}\)，平均 2 分鐘。求總時間的分配，以及總時間超過 8 分鐘的機率。</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) 並聯部分 \(1 - (0.1)(0.2) = 0.98\)；再串聯 C：\(0.98 \times 0.95 = 0.931\)。</p>
+<p>(2) 每個元件 \(P(&gt; 500) = e^{-0.5} \approx 0.6065\)。系統：\(\big[1 - (1 - e^{-0.5})^2\big]e^{-0.5} \approx (1 - 0.1548)(0.6065) \approx 0.513\)。</p>
+<p>(3) 由 MGF，總時間 \(\sim \text{Gamma}(3, 2)\)。整數 \(\alpha\) 的 Gamma 尾機率可以用 Poisson 算（\(\text{Gamma}(n,\beta)\) 超過 \(t\) ⟺ 時間 \(t\) 內發生的次數 \(&lt; n\)，次數 \(\sim \text{Poisson}(t/\beta)\)）：</p>
+<p>\(P(T &gt; 8) = P\big(\text{Poisson}(4) \le 2\big) = e^{-4}(1 + 4 + 8) = 13e^{-4} \approx 0.238\)。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">風格特徵：英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> Five light bulbs operate independently, and each has an exponentially distributed lifetime with mean 10 hours. What is the expected time until the first bulb fails?<br>
+(A) 1 hour　(B) 2 hours　(C) 5 hours　(D) 10 hours　(E) 50 hours</p>
+<p><strong>(2)</strong> The moment generating function of \(X\) is \(M_X(t) = e^{3t + 2t^2}\). Which statement is correct?<br>
+(A) \(X\) is normal with mean 3 and variance 2.<br>
+(B) \(X\) is normal with mean 3 and variance 4.<br>
+(C) \(X\) is Poisson with mean 3.<br>
+(D) \(E[X^2] = 13\).<br>
+(E) Both (B) and (D).</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>。最小值 \(\sim \text{Exp}(10/5)\)，平均 2 小時（定理 8(b)：速率相加）。</p>
+<p>(2) <strong>(E)</strong>。對照 \(e^{\mu t + \sigma^2t^2/2}\)：\(\mu = 3\)，\(\sigma^2/2 = 2\)，所以 \(\sigma^2 = 4\)，(B) 對；(A) 是忘了除以 2 的常見錯誤。\(E[X^2] = \sigma^2 + \mu^2 = 4 + 9 = 13\)，(D) 也對，所以選 (E)。台大的選項常有「以上皆是」或「兩者皆對」，要每個選項都檢查完再選。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u0c_mgf_order.py" download><code>sims/u0c_mgf_order.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u0c_mgf_order.py</pre>
+<p>程式會印出每個實驗的 KS 檢定 p 值和數值比較。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：5 個 U(0,1) 的順序統計量
+  X(1) ~ Beta(1, 5)                  KS 檢定 p 值 = 0.230  ✓ 符合
+  X(2) ~ Beta(2, 4)                  KS 檢定 p 值 = 0.892  ✓ 符合
+  X(3) ~ Beta(3, 3)                  KS 檢定 p 值 = 0.970  ✓ 符合
+  X(4) ~ Beta(4, 2)                  KS 檢定 p 值 = 0.609  ✓ 符合
+  X(5) ~ Beta(5, 1)                  KS 檢定 p 值 = 0.839  ✓ 符合
+實驗 2：三個 Exp(6) 元件（完整例題）
+  串聯 X(1) ~ Exp(2)                   KS 檢定 p 值 = 0.641  ✓ 符合
+  2-of-3 X(2) 的 CDF                  KS 檢定 p 值 = 0.972  ✓ 符合
+  並聯 X(3) 的 CDF = (1−e^{−y/6})³      KS 檢定 p 值 = 0.283  ✓ 符合
+  平均壽命：串聯 1.998（理論 2）、2-of-3 5.000（理論 5）、並聯 11.011（理論 11）
+  P(並聯 &gt; 10)：模擬 0.4678，理論 0.4663
+實驗 3：MGF 與指數和
+  M(-0.5)：樣本平均 e^(tX) = 0.1254，理論 (1−2t)^(−3) = 0.1250
+  M(+0.1)：樣本平均 e^(tX) = 1.9489，理論 (1−2t)^(−3) = 1.9531
+  M(+0.2)：樣本平均 e^(tX) = 4.6003，理論 (1−2t)^(−3) = 4.6296
+  三個 Exp(2) 的和 ~ Gamma(3, 2)         KS 檢定 p 值 = 0.956  ✓ 符合
+  P(和 &gt; 8)：模擬 0.2390，理論 13e^(−4) = 0.2381
+實驗 4：4 個 U(0,1) 的全距（半完成例題 6.2）
+  R ~ Beta(3, 2)                     KS 檢定 p 值 = 0.652  ✓ 符合
+  E[R]：模擬 0.6001，理論 0.6；P(R &gt; 1/2)：模擬 0.6877，理論 0.6875
+實驗 5：2-out-of-3 可靠度、Poisson 條件分配（練習 6、練習 3）
+  2-out-of-3 可靠度：模擬 0.9725，理論 0.972
+  P(X = 1 | X + Y = 4)：模擬 0.3442，理論 0.3456（35041 個樣本）</pre>
+<p class="small muted">KS p 值每次執行會因亂數略有不同；只要不是非常小（例如小於 0.001）就代表符合。</p>
+<figure class="wide"><img src="../assets/fig/u0c-mgf.png" alt="左：Gamma(3,2) 的樣本平均 e 的 tX 和理論 MGF 曲線吻合，越接近 1/β 越不穩；右：三個指數和的直方圖和 Gamma(3,2) 的 pdf 吻合"><figcaption>左：用樣本平均估計 \(E[e^{tX}]\)，和理論 MGF \((1 - 2t)^{-3}\) 比較，\(t\) 越接近 \(1/\beta = 0.5\)，曲線越陡，到 \(t = 0.5\) 時 MGF 發散。右：三個 \(\text{Exp}(2)\) 的和就是 \(\text{Gamma}(3, 2)\)。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 1 把 \(n\) 改成 9。<strong>先預測</strong>：中位數 \(X_{(5)}\) 的分配是什麼？它的標準差比 \(n = 5\) 時的 \(X_{(3)}\) 大還是小？<br>
+(b) 在實驗 2 把元件改成 \(U(0, 12)\)（平均也是 6 年），三種系統的平均壽命變成多少？為什麼並聯的好處變小了？<br>
+(c) 在實驗 4 模擬練習 3：用 \(X \sim \text{Poisson}(2)\)、\(Y \sim \text{Poisson}(3)\)，只留下 \(X + Y = 4\) 的樣本，看 \(X\) 的分配是不是 \(\text{Bin}(4, 0.4)\)。</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) \(\text{Beta}(5, 5)\)，標準差約 0.151，比 \(\text{Beta}(3,3)\) 的 0.189 小：樣本越大，中位數越集中。</p>
+<p>(b) \(U(0,12)\) 的順序統計量平均是 \(12\cdot\frac{k}{4}\)：串聯 3、2-out-of-3 6、並聯 9。均勻分配有上限 12，「撐很久」的元件不存在，所以並聯拉長壽命的效果比指數小（指數的並聯平均是 11）。</p>
+<p>(c) 長條會和 \(\text{Bin}(4, 0.4)\) 的機率重疊，\(P(X = 1) \approx 0.346\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>MGF 的四個性質？</summary><div class="body"><p>(1) \(M^{(k)}(0) = E[X^k]\)；(2) 唯一性；(3) 獨立和 → MGF 相乘；(4) \(M_{aX+b}(t) = e^{bt}M_X(at)\)。前提：在 0 附近存在。</p></div></details>
+<details><summary>要背的 MGF？</summary><div class="body"><p>二項 \((1-p+pe^t)^n\)；Poisson \(e^{\lambda(e^t-1)}\)；常態 \(e^{\mu t+\sigma^2t^2/2}\)；Gamma \((1-\beta t)^{-\alpha}\)（指數 \(\alpha=1\)、\(\chi^2_\nu\) 是 \(\alpha=\nu/2, \beta=2\)）；幾何 \(\frac{pe^t}{1-(1-p)e^t}\)。</p></div></details>
+<details><summary>可以相加的分配？</summary><div class="body"><p>獨立時：Poisson 加 Poisson；同 \(\beta\) 的 Gamma（含指數、\(\chi^2\)）；常態的任何線性組合（變異數乘 \(a_i^2\)）；同 \(p\) 的二項。</p></div></details>
+<details><summary>順序統計量的公式？</summary><div class="body"><p>\(F_{(n)} = F^n\)；\(F_{(1)} = 1 - (1-F)^n\)；\(f_{(k)} = \frac{n!}{(k-1)!(n-k)!}F^{k-1}(1-F)^{n-k}f\)；\(f_{(1),(n)}(u,v) = n(n-1)[F(v)-F(u)]^{n-2}f(u)f(v)\)，\(u&lt;v\)。均勻：\(X_{(k)} \sim \text{Beta}(k, n-k+1)\)。</p></div></details>
+<details><summary>系統可靠度？</summary><div class="body"><p>串聯 = 最小值，並聯 = 最大值，k-out-of-n = \(X_{(n-k+1)}\)。指數元件：最小值的速率相加；\(E[X_{(n)}] = \beta(1 + \frac12 + \cdots + \frac1n)\)（無記憶性）。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>不看筆記寫出二項、Poisson、常態、Gamma 的 MGF，並用 MGF 求平均數和變異數（練習 1）。</li>
+<li>能用 MGF 證明「同 \(\beta\) 的 Gamma 相加」和「常態線性組合」，並說出前提（練習 4、練習 10）。</li>
+<li>能推出 \(X_{(1)}\)、\(X_{(n)}\) 的 CDF，並知道誰是 \(F^n\)。</li>
+<li>能寫出第 \(k\) 小的 pdf 和兩個順序統計量的聯合 pdf，並做全距或間距的變換（半完成例題 6.2、風格題 1）。</li>
+<li>能把串聯、並聯、k-out-of-n 系統寫成順序統計量並算出可靠度（完整例題、練習 6）。</li>
+<li>第 8 段三題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「離散隨機變數」與「連續隨機變數」兩章中的動差與動差生成函數；「隨機變數函數的分配」中的動差生成函數法與順序統計量。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：2.8.4 順序統計量、3.4 生成函數。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：6.1 動差生成函數與特徵函數。</li>
+<li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（2nd ed.，只能線上閱讀，未逐節核對）：動差一章（MGF）、聯合分配與變數變換兩章中的順序統計量。</li>
+<li>StatProofBook：<a href="https://statproofbook.github.io/P/mgf-sumind.html">獨立和的 MGF</a>、<a href="https://statproofbook.github.io/P/gam-mgf.html">Gamma 的 MGF</a>、<a href="https://statproofbook.github.io/P/norm-mgf.html">常態的 MGF</a>。</li>
+<li>mavam/stat-cookbook：各分配的 MGF 表（核對第 3 段的表）。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（92 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u0b.html">← U0-B</a><a href="../index.html">目錄</a><span class="muted">下一單元 U1（製作中）</span></nav>
+</main>
+</body>
+</html>
