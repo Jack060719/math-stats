@@ -14,7 +14,7 @@
 <script defer src="../assets/lesson.js"></script>
 </head>
 <body data-page="u0a">
-<nav class="topnav"><span></span><a href="../index.html">目錄</a><span class="muted">下一單元 U0-B（製作中）</span></nav>
+<nav class="topnav"><span></span><a href="../index.html">目錄</a><a href="u0b.html">下一單元 U0-B →</a></nav>
 <h1>U0-A　單變數連續分配與變數變換</h1>
 <p class="sub">先修複習第 1 部分．預估 5 小時（進度表 W01–W02）．先修：Wackerly 的機率基礎、離散與連續隨機變數。<br>
 <strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
@@ -58,7 +58,7 @@ A、B 獨立嗎？<select class="in" data-a="不獨立" data-h="比較 P(A∩B) 
 <p>\(X\) 是幾何分配 (geometric distribution)，\(P(X = k) = p(1-p)^{k-1}\)，\(k = 1, 2, \dots\)。證明無記憶性 (memoryless property)：對正整數 \(m, n\)，\(P(X > m + n \mid X > m) = P(X > n)\)。</p>
 <details><summary>答案</summary><div class="body">
 <p>先算尾機率：\(P(X > k) = \sum_{j=k+1}^{\infty} p(1-p)^{j-1} = (1-p)^k\)（等比級數；也可以直接想成「前 \(k\) 次都失敗」）。因為 \(\{X > m+n\} \subseteq \{X > m\}\)，</p>
-$$P(X > m+n \mid X > m) = \frac{P(X > m+n)}{P(X > m)} = \frac{(1-p)^{m+n}}{(1-p)^m} = (1-p)^n = P(X > n). \quad \blacksquare$$
+$$\begin{aligned}P(X > m+n \mid X > m) &= \frac{P(X > m+n)}{P(X > m)} \\ &= \frac{(1-p)^{m+n}}{(1-p)^m} \\ &= (1-p)^n \\ &= P(X > n). \quad \blacksquare\end{aligned}$$
 <p>連續版本是指數分配，U0-B 會用到。</p>
 </div></details>
 </div>
@@ -162,7 +162,7 @@ $$F_Y(y) = P\big(X \ge h(y)\big) = 1 - F_X\big(h(y)\big)$$
 $$F_Y(y) = P(Z^2 \le y) = P(-\sqrt y \le Z \le \sqrt y) = \Phi(\sqrt y) - \Phi(-\sqrt y)$$
 <p class="why">\(z^2 \le y \iff -\sqrt y \le z \le \sqrt y\)，把事件改寫成 \(Z\) 的區間，才能用 \(Z\) 的 CDF \(\Phi\)。</p>
 <p>微分（連鎖律，\(\frac{d}{dy}\sqrt y = \frac{1}{2\sqrt y}\)，\(\Phi' = \varphi\)）：</p>
-$$f_Y(y) = \varphi(\sqrt y)\cdot\frac{1}{2\sqrt y} + \varphi(-\sqrt y)\cdot\frac{1}{2\sqrt y} = \frac{\varphi(\sqrt y)}{\sqrt y} = \frac{1}{\sqrt{2\pi}}\, y^{-1/2} e^{-y/2}, \quad y &gt; 0.$$
+$$\begin{aligned}f_Y(y) &= \varphi(\sqrt y)\cdot\frac{1}{2\sqrt y} + \varphi(-\sqrt y)\cdot\frac{1}{2\sqrt y} \\ &= \frac{\varphi(\sqrt y)}{\sqrt y} \\ &= \frac{1}{\sqrt{2\pi}}\, y^{-1/2} e^{-y/2}, \quad y &gt; 0.\end{aligned}$$
 <p class="why">\(\varphi\) 是偶函數，兩項相等。這兩項就是定理 3 的兩個分支 \(h_1(y) = \sqrt y\)、\(h_2(y) = -\sqrt y\)。</p>
 <p>和 \(\text{Gamma}(\tfrac12, 2)\) 的 pdf 比較：\(\dfrac{1}{\Gamma(1/2)\,2^{1/2}}\, y^{-1/2} e^{-y/2}\)。因為 \(\Gamma(\tfrac12) = \sqrt\pi\)，分母 \(= \sqrt{2\pi}\)，完全相同。所以 \(Z^2 \sim \text{Gamma}(\tfrac12, 2) = \chi^2_1\)。∎</p>
 <details class="fold th"><summary>先想一下：不用記 \(\Gamma(1/2) = \sqrt\pi\)，能不能確定常數一定對？</summary><div class="body"><p>可以。你已經知道 \(f_Y(y) \propto y^{-1/2} e^{-y/2}\)，這正是 \(\text{Gamma}(\tfrac12, 2)\) 的「核」(kernel)。兩個 pdf 的核相同，常數就一定相同，因為兩者的積分都是 1。反過來，這個推導順便證明了 \(\Gamma(\tfrac12) = \sqrt\pi\)。這個「認核」的技巧在 U0-B、U0-C、U3 會一直用（例如一眼認出 Gamma 或 Beta 的 pdf）。</p></div></details>
@@ -255,7 +255,7 @@ $$f_Y(y) = \begin{cases} \dfrac{1}{3\sqrt y}, &amp; 0 &lt; y &lt; 1 \\[8pt] \dfr
 <p>\(X\) 是幾何分配，\(P(X = k) = p(1-p)^{k-1}\)，\(k = 1, 2, \dots\)。令 \(Y = (-1)^X\)。求 \(Y\) 的機率分配和 \(E[Y]\)。</p>
 <details><summary>答案</summary><div class="body">
 <p><strong>方法</strong>：離散型的變換，直接把 \(X\) 的值分組加總。\(Y = -1 \iff X\) 是奇數。</p>
-$$P(Y = -1) = \sum_{j=0}^{\infty} p(1-p)^{2j} = \frac{p}{1 - (1-p)^2} = \frac{p}{p(2-p)} = \frac{1}{2-p}$$
+$$\begin{aligned}P(Y = -1) &= \sum_{j=0}^{\infty} p(1-p)^{2j} \\ &= \frac{p}{1 - (1-p)^2} \\ &= \frac{p}{p(2-p)} \\ &= \frac{1}{2-p}\end{aligned}$$
 <p>\(P(Y = 1) = 1 - \frac{1}{2-p} = \frac{1-p}{2-p}\)。\(E[Y] = \frac{1-p}{2-p} - \frac{1}{2-p} = -\frac{p}{2-p}\)。</p>
 <p>檢查：\(p \to 1\) 時 \(X = 1\) 幾乎必然，\(E[Y] \to -1\)。正確。</p>
 </div></details></div>
@@ -342,7 +342,7 @@ $$f_Y(y) = \Big[f_X(\sqrt y) + f_X(-\sqrt y)\Big]\frac{1}{2\sqrt y} = \frac{e^{-
 (c)（6%）求 \(X\) 的中位數。</p>
 <details><summary>答案與評分重點</summary><div class="body">
 <p>(a) \(g(x) = -\theta\ln x\) 在 \((0,1)\) 嚴格遞減，\(\mathcal Y = (0, \infty)\)。\(h(y) = e^{-y/\theta}\)，\(|h'(y)| = \frac1\theta e^{-y/\theta}\)。</p>
-$$f_Y(y) = \theta\big(e^{-y/\theta}\big)^{\theta-1} \cdot \frac1\theta e^{-y/\theta} = e^{-y(\theta-1)/\theta - y/\theta} = e^{-y}, \quad y &gt; 0.$$
+$$\begin{aligned}f_Y(y) &= \theta\big(e^{-y/\theta}\big)^{\theta-1} \cdot \frac1\theta e^{-y/\theta} \\ &= e^{-y(\theta-1)/\theta - y/\theta} \\ &= e^{-y}, \quad y &gt; 0.\end{aligned}$$
 <p>所以 \(Y \sim \text{Exp}(1)\)。評分重點：寫出單調性、新的支撐集合和 \(|h'|\)。</p>
 <p>(b) 沒有關係，\(Y\) 的分配完全不含 \(\theta\)。這樣的量稱為<strong>樞紐量</strong>（pivotal quantity）。例如取 \(a, b\) 使 \(P(a \le Y \le b) = 0.95\)，就有 \(P\!\left(\frac{a}{-\ln X} \le \theta \le \frac{b}{-\ln X}\right) = 0.95\)，得到 \(\theta\) 的 95% 信賴區間。U6 會正式學。（模擬驗證：取 \(a, b\) 為 \(\text{Exp}(1)\) 的 2.5%、97.5% 分位數，覆蓋率約 0.95。）</p>
 <p>(c) \(F(x) = x^\theta\)。\(m^\theta = \frac12\)，\(m = 2^{-1/\theta}\)。</p>
@@ -355,7 +355,7 @@ $$f_Y(y) = \theta\big(e^{-y/\theta}\big)^{\theta-1} \cdot \frac1\theta e^{-y/\th
 <details><summary>答案與評分重點</summary><div class="body">
 <p>(a) <strong>工具</strong>：機率積分轉換。\(F(X) \sim U(0,1)\)，再由練習 1 的同一種計算，\(-\ln U \sim \text{Exp}(1)\)。所以 \(Y \sim \text{Exp}(1)\)，和 \(F\) 是什麼無關。</p>
 <p>(b) <strong>工具</strong>：\(\min\) 不是可微的單調函數，用 CDF 法。\(W\) 的值在 \([0, \frac12]\)。對 \(0 \le w \le \frac12\)：</p>
-$$P(W \le w) = P(U \le w \ \text{或}\ 1 - U \le w) = P(U \le w) + P(U \ge 1 - w) = 2w.$$
+$$\begin{aligned}P(W \le w) &= P(U \le w \ \text{或}\ 1 - U \le w) \\ &= P(U \le w) + P(U \ge 1 - w) \\ &= 2w.\end{aligned}$$
 <p class="why">兩個事件不相交，因為 \(w \le \frac12\) 時 \(w \le 1 - w\)。</p>
 <p>所以 \(W \sim U(0, \frac12)\)。直覺：\(W\) 是 \(U\) 到最近端點的距離，對稱地把 \((0,1)\) 摺成一半。</p>
 </div></details></div>
@@ -448,7 +448,7 @@ python sims/u0a_transform.py</pre>
 <li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「連續隨機變數與其機率分配」（均勻、常態、Gamma、指數、Beta）；「隨機變數函數的分配」（分配函數法、變換法）。<span class="muted">只寫主題名稱，不寫章節編號，任何版本都能從目錄找到。</span></li>
 <li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：2.4 連續分配、2.5 CDF、2.6 單變數變數變換、2.10 模擬機率分配。</li>
 <li>Chan, <em>Introduction to Probability for Data Science</em>：4.1–4.3（pdf、期望值、CDF）、4.5–4.6（均勻、指數、常態）、4.7 隨機變數的函數、4.8 亂數生成。</li>
-<li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（2nd ed.）：Ch 5（5.3 均勻分配的普遍性，即逆轉換抽樣）、8.1 變數變換。</li>
+<li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（2nd ed.，只能線上閱讀，未逐節核對）：連續隨機變數一章中的「均勻分配的普遍性」（即逆轉換抽樣）；變數變換一章。</li>
 <li>StatProofBook：<a href="https://statproofbook.github.io/P/pdf-sifct.html">嚴格遞增函數的 pdf</a>、<a href="https://statproofbook.github.io/P/pdf-sdfct.html">嚴格遞減函數的 pdf</a>、<a href="https://statproofbook.github.io/P/cdf-pit.html">機率積分轉換</a>、<a href="https://statproofbook.github.io/P/cdf-itm.html">逆轉換法</a>。</li>
 <li>mavam/stat-cookbook：常見分配表（核對 3.2 的參數化）。</li>
 </ul>
@@ -456,7 +456,7 @@ python sims/u0a_transform.py</pre>
 </section>
 
 <div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
-<nav class="topnav"><span></span><a href="../index.html">目錄</a><span class="muted">下一單元 U0-B（製作中）</span></nav>
+<nav class="topnav"><span></span><a href="../index.html">目錄</a><a href="u0b.html">下一單元 U0-B →</a></nav>
 </main>
 </body>
 </html>

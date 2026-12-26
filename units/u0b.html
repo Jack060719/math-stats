@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U0-B 聯合、條件分配與多變數變換</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u0b">
+<nav class="topnav"><a href="u0a.html">← U0-A</a><a href="../index.html">目錄</a><span class="muted">下一單元 U0-C（製作中）</span></nav>
+<h1>U0-B　聯合、條件分配與多變數變換</h1>
+<p class="sub">先修複習第 2 部分．預估 6 小時（進度表 W02–W04）．先修：U0-A；Wackerly 的多變數機率分配。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U0-A 的變數變換和常見分配。不要翻筆記，先寫，再對答案。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　單調變換</p>
+<p>\(X \sim U(0,1)\)，\(Y = X^3\)。用單調公式，\(f_Y(y) = c\,y^{k}\)，\(0 &lt; y &lt; 1\)。</p>
+<p class="eq">\(c =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1/3" data-h="h(y) = y^{1/3}，|h'(y)| = (1/3) y^{−2/3}。" style="width:5ch" aria-label="c">
+\(k =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="-2/3" data-h="(y^{1/3})' 的指數是 1/3 − 1。" style="width:5ch" aria-label="k">
+\(P(Y \le 1/8) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.5|1/2" data-h="Y ≤ 1/8 等價於 X ≤ 1/2，直接用 X 算最快。" style="width:5ch" aria-label="P(Y<=1/8)"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(h(y) = y^{1/3}\)，\(f_Y(y) = 1 \cdot \tfrac13 y^{-2/3}\)。\(P(Y \le \tfrac18) = P(X \le \tfrac12) = \tfrac12\)。機率問題常常不必先求新的 pdf，把事件換回原變數就好。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　指數分配與無記憶性</p>
+<p>\(X \sim \text{Exp}(\beta = 3)\)（平均數 3）。取到小數第三位：</p>
+<p class="eq">\(P(X &gt; 5 \mid X &gt; 2) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.368" data-h="無記憶性：等於 P(X > 3) = e^{−3/3}。" style="width:6ch" aria-label="條件機率"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(P(X &gt; 5 \mid X &gt; 2) = \dfrac{e^{-5/3}}{e^{-2/3}} = e^{-1} \approx 0.368 = P(X &gt; 3)\)。已經等了 2，再等 3 的機率和從頭等 3 一樣。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　Gamma 的平均數與變異數</p>
+<p>\(X \sim \text{Gamma}(\alpha = 3, \beta = 2)\)（Wackerly 參數化）。</p>
+<p class="eq">\(E[X] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="6" data-h="E[X] = αβ。" style="width:4ch" aria-label="E[X]">
+\(\operatorname{Var}(X) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="12" data-h="Var(X) = αβ²。" style="width:4ch" aria-label="Var(X)">
+\(E[X^2] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="48" data-h="E[X²] = Var(X) + (E[X])²。" style="width:4ch" aria-label="E[X^2]"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(E[X] = 6\)，\(\operatorname{Var}(X) = 3 \cdot 4 = 12\)，\(E[X^2] = 12 + 36 = 48\)。這一單元會一直用「認出 Gamma 的核」的方法。</p></div>
+
+<div class="task" id="r4"><p class="tl">回想 4　認核</p>
+<p>某個 pdf 寫成 \(f(u) = c\,u^{4} e^{-u/2}\)，\(u &gt; 0\)。它是 \(\text{Gamma}(\alpha, \beta)\)：</p>
+<p class="eq">\(\alpha =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="5" data-h="u 的次方是 α − 1。" style="width:4ch" aria-label="alpha">
+\(\beta =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2" data-h="e^{−u/β}。" style="width:4ch" aria-label="beta">
+\(c = 1/\big(\Gamma(\alpha)\beta^\alpha\big) =\) 1 / <input class="in" inputmode="decimal" autocomplete="off" data-a="768" data-h="Γ(5) = 4! = 24，2^5 = 32。" style="width:6ch" aria-label="1/c"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\alpha - 1 = 4\)，所以 \(\alpha = 5\)；\(\beta = 2\)；\(\Gamma(5)\,2^5 = 24 \times 32 = 768\)。看到「\(u\) 的次方 × 指數」就要想到 Gamma，不必真的去積分。</p></div>
+
+<div class="q" id="r5"><p class="qh">回想 5　證明（紙筆）</p>
+<p>\(X \sim U(0,1)\)。證明 \(Y = -\beta \ln X\) 服從 \(\text{Exp}(\beta)\)（用 CDF 法，不要直接套公式）。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(Y &gt; 0\)。對 \(y &gt; 0\)：\(F_Y(y) = P(-\beta\ln X \le y) = P(\ln X \ge -y/\beta) = P(X \ge e^{-y/\beta}) = 1 - e^{-y/\beta}\)。</p>
+<p class="why">第二個等號除以 \(-\beta\) 時不等號反向；第三個等號用了 \(\ln\) 遞增；最後用了 \(U(0,1)\) 的 CDF。</p>
+<p>微分得 \(f_Y(y) = \frac1\beta e^{-y/\beta}\)，正是 \(\text{Exp}(\beta)\)。∎</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>真實的問題很少只有一個隨機變數：兩台機器的壽命、一個人的身高和體重、來客數和購買人數。這一單元處理「好幾個隨機變數放在一起」時的三件事：</p>
+<ul>
+<li><strong>邊際和條件分配</strong>：從聯合分配拿出其中一個變數，或在已知另一個變數的情況下看它。<strong>難點幾乎都在積分範圍</strong>，要先畫圖。</li>
+<li><strong>共變異數和線性組合</strong>：投資組合、總成本、綜合指標的變異數，都要用到 \(\operatorname{Var}(aX + bY)\)。台科 115 年就考了三個相關變數的線性組合。</li>
+<li><strong>多變數變換（Jacobian）</strong>：兩個變數變成另外兩個變數。中央工管 112–115 年每年都有一題：比值、極座標、三個變數的變換。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u0b-region.png" alt="左圖：三角形區域 0 小於 y 小於 x 小於 1 內的模擬點，x 等於 0.7 的鉛直線段標出條件分配的範圍；右圖：Y 的邊際直方圖和推導出的 pdf 吻合"><figcaption>聯合 pdf \(f(x,y) = 3x\)，\(0 &lt; y &lt; x &lt; 1\)（第 6 段的半完成例題）。左：固定 \(x = 0.7\)，\(y\) 只能在 \((0, 0.7)\) 之間，這條線段就是條件分配的範圍。右：把每個 \(y\) 的水平線段積分，得到 \(Y\) 的邊際 pdf \(\frac32(1 - y^2)\)。</figcaption></figure>
+<p><strong>核心技巧：先畫支撐集合，再決定積分範圍。</strong>求 \(f_X(x)\) 是「固定 \(x\)，沿鉛直線把 \(y\) 積掉」；求 \(f_Y(y)\) 是「固定 \(y\)，沿水平線把 \(x\) 積掉」。線段的兩端點就是積分上下限，而且通常和 \(x\) 或 \(y\) 有關。</p>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 聯合、邊際、條件分配</h3>
+<p class="key-p"><strong>定義 1（聯合分配）</strong>：離散型用<strong>聯合機率質量函數</strong>（joint probability mass function, joint pmf）\(p(x, y) = P(X = x, Y = y)\)；連續型用<strong>聯合機率密度函數</strong>（joint pdf）\(f(x, y) \ge 0\)，滿足 \(P\big((X, Y) \in A\big) = \iint_A f(x, y)\,dx\,dy\)，而且全部積分等於 1。</p>
+<p class="key-p"><strong>定義 2（邊際分配，marginal distribution）</strong>：</p>
+$$f_X(x) = \int_{-\infty}^{\infty} f(x, y)\,dy, \qquad p_X(x) = \sum_y p(x, y).$$
+<p class="key-p"><strong>定義 3（條件分配，conditional distribution）</strong>：在 \(f_X(x) &gt; 0\) 的地方，</p>
+$$f_{Y \mid X}(y \mid x) = \frac{f(x, y)}{f_X(x)}, \qquad E[Y \mid X = x] = \int y\, f_{Y \mid X}(y \mid x)\,dy.$$
+<p>固定 \(x\) 時，條件 pdf 就是聯合 pdf 沿著那條鉛直線的「切片」，再除以切片的面積讓它積分為 1。</p>
+<p class="key-p"><strong>定義 4（獨立，independence）</strong>：\(X, Y\) 獨立若且唯若對所有 \(x, y\)，\(f(x, y) = f_X(x)\,f_Y(y)\)。</p>
+<p class="key-p"><strong>定理 1（因式分解判斷獨立）</strong>：\(X, Y\) 獨立若且唯若 \(f(x, y) = g(x)\,h(y)\) 對所有 \(x, y\) 成立（包含 pdf 為 0 的地方）。實用的說法：<strong>支撐集合是「長方形」（\(x\) 的範圍不受 \(y\) 影響），而且式子可以拆成 \(x\) 的函數乘 \(y\) 的函數</strong>，兩個條件都要有。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>積分範圍寫成常數</strong>：\(f(x,y) = 3x\)，\(0 &lt; y &lt; x &lt; 1\)，求 \(f_Y\) 時寫 \(\int_0^1 3x\,dx\) 是錯的，應該是 \(\int_y^1 3x\,dx\)。</li>
+<li><strong>只看式子判斷獨立</strong>：\(f(x, y) = 8xy\)，\(0 &lt; x &lt; y &lt; 1\)，式子可以拆，但支撐集合不是長方形，所以<strong>不獨立</strong>（練習 3）。</li>
+<li><strong>條件 pdf 忘了寫範圍</strong>：\(f_{Y \mid X}(y \mid x) = 1/x\) 要寫「\(0 &lt; y &lt; x\)」，否則看不出它是 \(U(0, x)\)。</li>
+</ul></div>
+
+<h3>3.2 共變異數與線性組合</h3>
+<p class="key-p"><strong>定義 5</strong>：<strong>共變異數</strong>（covariance）\(\operatorname{Cov}(X, Y) = E\big[(X - \mu_X)(Y - \mu_Y)\big] = E[XY] - E[X]E[Y]\)；<strong>相關係數</strong>（correlation coefficient）\(\rho = \dfrac{\operatorname{Cov}(X, Y)}{\sigma_X \sigma_Y}\)，\(-1 \le \rho \le 1\)（練習 10）。</p>
+<p class="key-p"><strong>定理 2（線性組合）</strong>：對常數 \(a_i\)，</p>
+$$E\Big[\sum_i a_i X_i\Big] = \sum_i a_i E[X_i],$$
+$$\begin{aligned}\operatorname{Var}\Big(\sum_i a_i X_i\Big) &= \sum_i a_i^2 \operatorname{Var}(X_i) \\ &\quad + 2\sum_{i &lt; j} a_i a_j \operatorname{Cov}(X_i, X_j).\end{aligned}$$
+<p>兩個變數：\(\operatorname{Var}(aX + bY) = a^2\operatorname{Var}(X) + b^2\operatorname{Var}(Y) + 2ab\operatorname{Cov}(X, Y)\)。期望值的部分<strong>不需要</strong>獨立；變異數的部分，獨立（或只要不相關）時共變異數項才是 0。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>\(\operatorname{Var}(X - Y) = \operatorname{Var}(X) - \operatorname{Var}(Y)\)</strong>：錯。係數平方後是 \(+\)，應該是 \(\operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)\)。</li>
+<li><strong>共變異數為 0 就說獨立</strong>：反過來才對。\(X \sim U(-1,1)\)、\(Y = X^2\) 完全相依，但 \(\operatorname{Cov} = 0\)（練習 4）。</li>
+<li><strong>交叉項少乘 2</strong>：三個變數時有 3 個交叉項，每一項都是 \(2a_ia_j\operatorname{Cov}\)。</li>
+</ul></div>
+
+<h3>3.3 全期望與全變異數</h3>
+<p class="key-p"><strong>定理 3（全期望公式，law of total expectation）</strong>：\(E[Y] = E\big[E[Y \mid X]\big]\)。</p>
+<p class="key-p"><strong>定理 4（全變異數公式，law of total variance）</strong>：\(\operatorname{Var}(Y) = E\big[\operatorname{Var}(Y \mid X)\big] + \operatorname{Var}\big(E[Y \mid X]\big)\)。</p>
+<p>用途：<strong>階層模型</strong>（hierarchical model），例如「來客數是 Poisson，每位客人各自以機率 \(p\) 購買」。先在條件下算（很簡單），再對條件變數取平均。直覺：總變異 = 組內變異的平均 + 組平均之間的變異，和 U10-B 的 ANOVA 平方和分解是同一件事。</p>
+
+<h3>3.4 多變數變換</h3>
+<p class="key-p"><strong>定理 5（Jacobian 變換）</strong>：\((X_1, X_2)\) 的聯合 pdf 是 \(f_{X_1, X_2}\)，支撐集合 \(\mathcal A\)。若 \(U_1 = g_1(X_1, X_2)\)、\(U_2 = g_2(X_1, X_2)\) 是從 \(\mathcal A\) 到 \(\mathcal B\) 的<strong>一對一</strong>變換，反函數 \(x_1 = h_1(u_1, u_2)\)、\(x_2 = h_2(u_1, u_2)\) 有連續偏導數，而且 Jacobian</p>
+$$J = \det\begin{pmatrix} \partial x_1/\partial u_1 &amp; \partial x_1/\partial u_2 \\ \partial x_2/\partial u_1 &amp; \partial x_2/\partial u_2 \end{pmatrix} \ne 0,$$
+<p>則 \(f_{U_1, U_2}(u_1, u_2) = f_{X_1, X_2}\big(h_1(u_1,u_2),\, h_2(u_1,u_2)\big)\,|J|\)，\((u_1, u_2) \in \mathcal B\)。三個變數時把 2×2 換成 3×3 行列式。</p>
+<p><strong>只想要一個新變數</strong>（例如 \(X + Y\) 或 \(X/Y\)）時，自己補一個<strong>輔助變數</strong>（auxiliary variable），通常取 \(U_2 = X_1\) 或 \(U_2 = X_2\)，求出聯合 pdf 後再把它積掉。</p>
+<p class="key-p"><strong>定理 6（和的卷積公式，convolution）</strong>：\(X, Y\) 獨立時，\(Z = X + Y\) 的 pdf 是 \(f_Z(z) = \int f_X(x)\,f_Y(z - x)\,dx\)，積分範圍是讓兩個 pdf 都大於 0 的 \(x\)。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>Jacobian 算反方向</strong>：公式要的是「舊變數對新變數」的偏導數 \(\partial x/\partial u\)。如果算了 \(\partial u/\partial x\)，要取倒數。</li>
+<li><strong>忘了取絕對值</strong>，或忘了把舊的支撐集合換成新變數的範圍。</li>
+<li><strong>變換不是一對一</strong>：例如 \((X, Y) \mapsto (X^2, Y)\) 在 \(X\) 可正可負時，要像 U0-A 的分支公式一樣分段加總。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 全期望公式（連續型）</h3>
+$$\begin{aligned}E\big[E[Y \mid X]\big] &= \int \Big(\int y\, f_{Y \mid X}(y \mid x)\,dy\Big) f_X(x)\,dx \\ &= \iint y\, \frac{f(x, y)}{f_X(x)}\, f_X(x)\,dy\,dx \\ &= \iint y\, f(x, y)\,dx\,dy \\ &= E[Y].\end{aligned}$$
+<p class="why">第一個等號：\(E[Y \mid X]\) 是 \(X\) 的函數，對 \(X\) 取期望就是乘 \(f_X\) 再積分。第二個等號：條件 pdf 的定義。第三個等號：\(f_X(x)\) 約掉，再交換積分順序（被積函數可積時可以交換）。∎</p>
+
+<h3>4.2 全變異數公式</h3>
+<p>令 \(m(X) = E[Y \mid X]\)。由條件變異數的定義 \(\operatorname{Var}(Y \mid X) = E[Y^2 \mid X] - m(X)^2\)：</p>
+$$\begin{aligned}E\big[\operatorname{Var}(Y \mid X)\big] &= E\big[E[Y^2 \mid X]\big] - E[m(X)^2] \\ &= E[Y^2] - E[m(X)^2].\end{aligned}$$
+<p class="why">第二個等號對 \(Y^2\) 用了全期望公式。</p>
+$$\operatorname{Var}\big(m(X)\big) = E[m(X)^2] - \big(E[m(X)]\big)^2 = E[m(X)^2] - (E[Y])^2.$$
+<p class="why">\(E[m(X)] = E[Y]\) 還是全期望公式。</p>
+<p>兩式相加，\(E[m(X)^2]\) 消掉：\(E[Y^2] - (E[Y])^2 = \operatorname{Var}(Y)\)。∎</p>
+<details class="fold th"><summary>先想一下：如果 \(Y\) 和 \(X\) 獨立，兩項各是什麼？</summary><div class="body"><p>獨立時 \(E[Y \mid X] = E[Y]\) 是常數，所以 \(\operatorname{Var}(E[Y \mid X]) = 0\)；\(\operatorname{Var}(Y \mid X) = \operatorname{Var}(Y)\)，所以第一項就是 \(\operatorname{Var}(Y)\)。公式退化成恆等式，合理。</p></div></details>
+
+<h3>4.3 兩個變數線性組合的變異數</h3>
+<p>令 \(W = aX + bY\)，\(E[W] = a\mu_X + b\mu_Y\)，所以 \(W - E[W] = a(X - \mu_X) + b(Y - \mu_Y)\)。</p>
+$$\begin{aligned}\operatorname{Var}(W) &= E\Big[\big(a(X-\mu_X) + b(Y-\mu_Y)\big)^2\Big] \\ &= a^2 E[(X-\mu_X)^2] + b^2 E[(Y-\mu_Y)^2] \\ &\quad + 2ab\,E[(X-\mu_X)(Y-\mu_Y)].\end{aligned}$$
+<p class="why">展開平方，再用期望值的線性。三項依定義分別是 \(a^2\operatorname{Var}(X)\)、\(b^2\operatorname{Var}(Y)\)、\(2ab\operatorname{Cov}(X,Y)\)。\(n\) 個變數時展開 \(\big(\sum a_i(X_i - \mu_i)\big)^2\)，交叉項 \(i \ne j\) 成對出現，所以是 \(2\sum_{i&lt;j}\)。∎</p>
+
+<h3>4.4 用 Jacobian 推出卷積公式</h3>
+<p>\(X, Y\) 獨立，\(Z = X + Y\)。補輔助變數 \(W = X\)。反函數 \(x = w\)、\(y = z - w\)：</p>
+$$J = \det\begin{pmatrix} \partial x/\partial z &amp; \partial x/\partial w \\ \partial y/\partial z &amp; \partial y/\partial w \end{pmatrix} = \det\begin{pmatrix} 0 &amp; 1 \\ 1 &amp; -1 \end{pmatrix} = -1, \quad |J| = 1.$$
+<p>所以 \(f_{Z, W}(z, w) = f_X(w)\,f_Y(z - w)\)。把 \(w\) 積掉：\(f_Z(z) = \int f_X(w)\,f_Y(z - w)\,dw\)。∎</p>
+<details class="fold th"><summary>先想一下：為什麼要補一個輔助變數，而不是直接從 \((X, Y)\) 變到 \(Z\)？</summary><div class="body"><p>定理 5 要求變換是兩個變數到兩個變數的一對一對應，才能算行列式。從二維到一維不是一對一（很多 \((x, y)\) 給出同一個 \(z\)）。補上 \(W\) 讓它變成一對一，最後再把 \(W\) 積掉，等於把「同一個 \(z\) 的所有 \((x,y)\)」加總起來。</p></div></details>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：Gamma 與指數的和與比例</h2>
+<p>\(X \sim \text{Gamma}(2, \beta)\)、\(Y \sim \text{Exp}(\beta)\)，兩者獨立。令 \(U = X + Y\)、\(V = \dfrac{X}{X + Y}\)。求 \((U, V)\) 的聯合 pdf，判斷 \(U, V\) 是否獨立，並求兩者的邊際分配。</p>
+<p>情境：\(X\) 是兩道工序的總時間、\(Y\) 是第三道工序的時間，\(U\) 是總時間，\(V\) 是前兩道工序占的比例。</p>
+
+<div class="work"><h4>步驟 1　寫出 \((X, Y)\) 的聯合 pdf 和支撐集合</h4>
+<p>獨立，所以相乘：</p>
+$$\begin{aligned}f_{X,Y}(x, y) &= \frac{x\,e^{-x/\beta}}{\Gamma(2)\beta^2} \cdot \frac{e^{-y/\beta}}{\beta} \\ &= \frac{x\,e^{-(x + y)/\beta}}{\beta^3}, \quad x &gt; 0,\ y &gt; 0.\end{aligned}$$</div>
+
+<div class="work"><h4>步驟 2　解出反函數，確認一對一</h4>
+<p>由 \(V = X/U\) 得 \(x = uv\)，再由 \(U = X + Y\) 得 \(y = u - uv = u(1 - v)\)。每個 \((u, v)\) 只對應一組 \((x, y)\)，所以是一對一。</p></div>
+<details class="fold th"><summary>先想一下：新的支撐集合是什麼？</summary><div class="body"><p>\(x &gt; 0\)、\(y &gt; 0\) 時，\(u = x + y\) 可以是任意正數，\(v = x/(x+y)\) 一定在 \((0, 1)\) 之間；反過來，任何 \(u &gt; 0\)、\(0 &lt; v &lt; 1\) 都給出 \(x = uv &gt; 0\)、\(y = u(1-v) &gt; 0\)。所以 \(\mathcal B = \{u &gt; 0,\ 0 &lt; v &lt; 1\}\)。這是一個長方形，第 5 步會用到。</p></div></details>
+
+<div class="work"><h4>步驟 3　算 Jacobian（舊變數對新變數）</h4>
+$$\begin{aligned}J &= \det\begin{pmatrix} \partial x/\partial u &amp; \partial x/\partial v \\ \partial y/\partial u &amp; \partial y/\partial v \end{pmatrix} \\ &= \det\begin{pmatrix} v &amp; u \\ 1 - v &amp; -u \end{pmatrix} \\ &= -uv - u(1 - v) \\ &= -u.\end{aligned}$$
+<p>\(|J| = u\)。</p></div>
+<details class="fold th"><summary>先想一下：\(|J| = u\) 的直覺是什麼？</summary><div class="body"><p>固定總時間 \(u\) 時，比例 \(v\) 變動一小段 \(dv\)，對應到 \((x, y)\) 平面上長度約 \(u\,dv\) 的線段（沿著 \(x + y = u\) 這條線）。\(u\) 越大，這條線越長，面積的伸縮倍率就越大。這和 U0-A 的「區間被拉長多少倍」是同一個想法，只是從長度變成面積。</p></div></details>
+
+<div class="work"><h4>步驟 4　代入定理 5</h4>
+$$f_{U,V}(u, v) = \frac{(uv)\,e^{-u/\beta}}{\beta^3} \cdot u = \frac{u^2 v\, e^{-u/\beta}}{\beta^3}, \quad u &gt; 0,\ 0 &lt; v &lt; 1.$$
+<p class="why">指數裡的 \(x + y\) 剛好等於 \(u\)。這就是為什麼取 \(U = X + Y\) 會讓式子變簡單。</p></div>
+
+<div class="work"><h4>步驟 5　判斷獨立，並認出邊際分配</h4>
+<p>支撐集合是長方形，式子可以拆成 \(u\) 的函數乘 \(v\) 的函數，由定理 1，\(U, V\) <strong>獨立</strong>。調整常數讓兩部分各自是 pdf：</p>
+$$\begin{aligned}f_{U,V}(u, v) &= \underbrace{\frac{u^2 e^{-u/\beta}}{\Gamma(3)\beta^3}}_{\text{Gamma}(3,\,\beta)} \\ &\quad\cdot \underbrace{2v}_{\text{Beta}(2,\,1)}.\end{aligned}$$
+<p class="why">\(\Gamma(3) = 2\)，所以前面除以 2、後面乘以 2，乘積不變。\(2v\) 在 \((0,1)\) 上積分為 1，它是 \(\text{Beta}(2, 1)\)。</p>
+<p><strong>結論</strong>：\(U \sim \text{Gamma}(3, \beta)\)，\(V \sim \text{Beta}(2, 1)\)，兩者獨立。例如 \(E[V] = \frac23\)，\(P(V &gt; \frac12) = 1 - \frac14 = \frac34\)，都和 \(\beta\) 無關。</p></div>
+<details class="fold th"><summary>先想一下：\(E[V] = 2/3\) 合理嗎？</summary><div class="body"><p>合理。\(\text{Gamma}(2, \beta)\) 可以看成兩個獨立 \(\text{Exp}(\beta)\) 的和，所以 \(X\) 平均是 \(2\beta\)、\(Y\) 平均是 \(\beta\)。\(X\) 占三份裡的兩份。注意 \(E[X/(X+Y)] \ne E[X]/E[X+Y]\) 一般不成立，這裡剛好相等是因為 \(U, V\) 獨立：\(E[X] = E[UV] = E[U]E[V] = 3\beta \cdot \frac23 = 2\beta\)。</p></div></details>
+<details class="fold th"><summary>先想一下：如果 \(X\) 和 \(Y\) 的 \(\beta\) 不一樣，結論還成立嗎？</summary><div class="body"><p>不成立。指數變成 \(e^{-x/\beta_1 - y/\beta_2}\)，代入 \(x = uv\)、\(y = u(1-v)\) 後，指數裡有 \(uv\) 這種混合項，拆不開，\(U, V\) 就不獨立了，\(U\) 也不再是 Gamma。第 9 段的模擬可以自己改參數看看。</p></div></details>
+<figure class="wide"><img src="../assets/fig/u0b-gammabeta.png" alt="左：U 的模擬直方圖和 Gamma(3, β) 的 pdf 吻合；中：V 的直方圖和 2v 吻合；右：U 和 V 的散布圖沒有任何趨勢"><figcaption>二十萬次模擬（\(\beta = 1.5\)）。右圖：\(U\) 和 \(V\) 的散布圖看不出關係，樣本相關係數約為 0，和「獨立」一致。</figcaption></figure>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題練積分範圍，第二題練階層模型。第二題留空的步驟比較多。</p>
+
+<h3>6.1　\(f(x, y) = 3x\)，\(0 &lt; y &lt; x &lt; 1\)</h3>
+<div class="work"><p><strong>步驟 1（已完成）</strong>：畫圖：支撐集合是對角線下方的三角形（第 2 段的圖）。檢查：\(\int_0^1 \int_0^x 3x\,dy\,dx = \int_0^1 3x^2\,dx = 1\)。</p>
+<p><strong>步驟 2（已完成）</strong>：固定 \(x\)，\(y\) 從 0 走到 \(x\)：\(f_X(x) = \int_0^x 3x\,dy = 3x^2\)，\(0 &lt; x &lt; 1\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 3–5 換你做</p>
+<p>固定 \(y\)，\(x\) 從 \(y\) 走到 1：\(f_Y(y) = \int_y^1 3x\,dx\)。</p>
+<p class="eq">\(f_Y(\tfrac12) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="9/8|1.125" data-h="∫_y^1 3x dx = (3/2)(1 − y²)，代 y = 1/2。" style="width:6ch" aria-label="f_Y(1/2)"></p>
+<p class="eq">\(f_{Y \mid X}(y \mid x) = \dfrac{3x}{3x^2}\)，\(0 &lt; y &lt; x\)，所以 \(E[Y \mid X = x] = c\,x\)，\(c =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1/2|0.5" data-h="條件分配是 U(0, x)，平均數在中點。" style="width:5ch" aria-label="c"></p>
+<p class="eq">用全期望公式：\(E[Y] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3/8|0.375" data-h="E[Y] = E[X]/2，E[X] = ∫ x·3x² dx。" style="width:6ch" aria-label="E[Y]">
+\(\operatorname{Cov}(X, Y) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3/160|0.01875" data-h="E[XY] = E[X·E[Y|X]] = E[X²]/2 = 3/10；再減 E[X]E[Y]。" style="width:8ch" aria-label="Cov"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(f_Y(y) = \tfrac32(1 - y^2)\)，\(0 &lt; y &lt; 1\)，\(f_Y(\tfrac12) = \tfrac32 \cdot \tfrac34 = \tfrac98\)。</p>
+<p>\(f_{Y \mid X}(y \mid x) = 1/x\)，\(0 &lt; y &lt; x\)：給定 \(X = x\) 時 \(Y \sim U(0, x)\)，所以 \(E[Y \mid X] = X/2\)。</p>
+<p>\(E[X] = \int_0^1 3x^3\,dx = \tfrac34\)，\(E[Y] = \tfrac38\)（用 \(f_Y\) 直接算也是 \(\int_0^1 y\cdot\tfrac32(1-y^2)dy = \tfrac38\)）。</p>
+<p>\(E[XY] = E\big[X\,E[Y \mid X]\big] = \tfrac12 E[X^2] = \tfrac12 \cdot \tfrac35 = \tfrac{3}{10}\)，\(\operatorname{Cov} = \tfrac{3}{10} - \tfrac34\cdot\tfrac38 = \tfrac{3}{160} &gt; 0\)。\(X\) 大時 \(Y\) 的上限也大，正相關合理。</p>
+<p>技巧：\(E[XY]\) 用「先條件再平均」比直接做二重積分快。</p></div>
+
+<h3>6.2　階層模型：來客數與購買人數</h3>
+<div class="work"><p>某店每小時來客數 \(N \sim \text{Poisson}(10)\)。每位客人彼此獨立，以機率 0.3 購買。令 \(X\) 為購買人數，所以 \(X \mid N \sim \text{Bin}(N, 0.3)\)。</p>
+<p><strong>步驟 1（已完成）</strong>：條件下的平均數和變異數直接用二項分配：\(E[X \mid N] = 0.3N\)、\(\operatorname{Var}(X \mid N) = 0.21N\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">\(E[X] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="全期望：E[0.3N] = 0.3 E[N]。" style="width:4ch" aria-label="E[X]">
+\(E[\operatorname{Var}(X \mid N)] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2.1" data-h="E[0.21 N]。" style="width:5ch" aria-label="E[Var]">
+\(\operatorname{Var}(E[X \mid N]) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.9" data-h="Var(0.3N) = 0.09 Var(N)，Poisson 的變異數等於平均數。" style="width:5ch" aria-label="Var(E)">
+\(\operatorname{Var}(X) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="兩項相加。" style="width:4ch" aria-label="Var(X)"></p>
+<p>平均數和變異數相等，令人想到 \(X\) 的分配是
+<select class="in" data-a="Poisson(3)" data-h="平均數等於變異數；第 9 段的模擬可以驗證。" aria-label="X 的分配"><option value="">?</option><option>Bin(10, 0.3)</option><option>Poisson(3)</option><option>Poisson(10)</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(E[X] = 0.3 \times 10 = 3\)；\(E[\operatorname{Var}(X \mid N)] = 0.21 \times 10 = 2.1\)；\(\operatorname{Var}(E[X \mid N]) = 0.09 \times 10 = 0.9\)；\(\operatorname{Var}(X) = 3\)。</p>
+<p>事實上 \(X \sim \text{Poisson}(3)\)，這叫 Poisson 的<strong>稀疏化</strong>（thinning）：</p>
+$$\begin{aligned}P(X = k) &= \sum_{n \ge k} \frac{e^{-10}10^n}{n!}\binom{n}{k}0.3^k 0.7^{n-k} \\ &= \frac{e^{-10}3^k}{k!}\sum_{m \ge 0}\frac{7^m}{m!} = \frac{e^{-3}3^k}{k!}.\end{aligned}$$
+<p class="why">令 \(m = n - k\)，\(10^n 0.3^k 0.7^{n-k} = 3^k 7^{m}\)，剩下的級數是 \(e^7\)。</p>
+<p>注意：如果誤用 \(\operatorname{Var}(X) = E[\operatorname{Var}(X \mid N)] = 2.1\)，會漏掉「來客數本身在變動」造成的那一部分。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：要畫支撐集合求邊際或條件分配？用線性組合公式？全期望公式？還是要做變換（要不要補輔助變數）？</strong>標「回顧」的是 U0-A 或 Wackerly 的內容。</p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span><span class="tag">台科型</span></p>
+<p>\(X, Y\) 的聯合 pmf 如下表。</p>
+<div class="tw"><table><tr><th></th><th>\(X = 0\)</th><th>\(X = 1\)</th><th>\(X = 2\)</th></tr>
+<tr><th>\(Y = 0\)</th><td>0.10</td><td>0.20</td><td>0.10</td></tr>
+<tr><th>\(Y = 1\)</th><td>0.20</td><td>0.30</td><td>0.10</td></tr></table></div>
+<p>(a) 求兩個邊際分配，以及 \(P(X = 1 \mid Y = 1)\)。(b) \(X, Y\) 獨立嗎？(c) 求 \(\operatorname{Cov}(X, Y)\) 和 \(\operatorname{Var}(2X - 3Y)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(p_X = (0.3, 0.5, 0.2)\)、\(p_Y = (0.4, 0.6)\)。\(P(X = 1 \mid Y = 1) = 0.3/0.6 = 0.5\)。</p>
+<p>(b) 不獨立：\(p(0, 0) = 0.10 \ne p_X(0)p_Y(0) = 0.12\)。只要找到一格不相等就夠了。</p>
+<p>(c) \(E[X] = 0.9\)、\(E[X^2] = 1.3\)、\(\operatorname{Var}(X) = 0.49\)；\(E[Y] = 0.6\)、\(\operatorname{Var}(Y) = 0.24\)；\(E[XY] = 1\cdot1\cdot0.3 + 2\cdot1\cdot0.1 = 0.5\)，\(\operatorname{Cov} = 0.5 - 0.54 = -0.04\)。</p>
+<p>\(\operatorname{Var}(2X - 3Y) = 4(0.49) + 9(0.24) + 2(2)(-3)(-0.04) = 1.96 + 2.16 + 0.48 = 4.6\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">中</span></p>
+<p>\(X, Y\) 獨立，都是 \(U(0, 1)\)。求 \(Z = X + Y\) 的 pdf。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：卷積（定理 6）。\(f_Z(z) = \int f_X(x) f_Y(z - x)\,dx\)，被積函數只在 \(0 &lt; x &lt; 1\) 而且 \(0 &lt; z - x &lt; 1\)（即 \(z - 1 &lt; x &lt; z\)）時等於 1。</p>
+<ul><li>\(0 &lt; z \le 1\)：\(x\) 從 0 到 \(z\)，\(f_Z(z) = z\)。</li>
+<li>\(1 &lt; z &lt; 2\)：\(x\) 從 \(z - 1\) 到 1，\(f_Z(z) = 2 - z\)。</li></ul>
+<p>三角形分配。和 U0-A 的完整例題一樣，<strong>積分範圍隨 \(z\) 改變，要分段</strong>。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>\(f(x, y) = 8xy\)，\(0 &lt; x &lt; y &lt; 1\)。(a) 求 \(f_X\) 和 \(f_Y\)。(b) \(X, Y\) 獨立嗎？(c) 求 \(E[X \mid Y = y]\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(f_X(x) = \int_x^1 8xy\,dy = 4x(1 - x^2)\)，\(0 &lt; x &lt; 1\)；\(f_Y(y) = \int_0^y 8xy\,dx = 4y^3\)，\(0 &lt; y &lt; 1\)。</p>
+<p>(b) 不獨立。\(f_X(x)f_Y(y) = 16xy^3(1 - x^2) \ne 8xy\)。根本原因：支撐集合是三角形，知道 \(Y = 0.2\) 就知道 \(X &lt; 0.2\)。</p>
+<p>(c) \(f_{X \mid Y}(x \mid y) = 8xy/(4y^3) = 2x/y^2\)，\(0 &lt; x &lt; y\)。\(E[X \mid Y = y] = \int_0^y x \cdot \frac{2x}{y^2}dx = \frac23 y\)。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4　觀念<span class="tag">易</span></p>
+<p>\(X \sim U(-1, 1)\)，\(Y = X^2\)。(a) 求 \(\operatorname{Cov}(X, Y)\)。(b) \(X, Y\) 獨立嗎？(c) 這個例子說明了什麼？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(\operatorname{Cov} = E[X^3] - E[X]E[X^2] = 0 - 0 = 0\)（\(X\) 對稱，奇數次動差為 0）。</p>
+<p>(b) 不獨立。例如 \(P(X &gt; \frac12, Y &lt; \frac14) = 0\)，但 \(P(X &gt; \frac12)P(Y &lt; \frac14) = \frac14 \cdot \frac12 \ne 0\)。</p>
+<p>(c) 共變異數只量<strong>線性</strong>關係。不相關不等於獨立；獨立才一定不相關。（例外：\((X, Y)\) 是二元常態時，不相關就等於獨立。）</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">易</span><span class="tag">台科型</span></p>
+<p>三個指標 \(Y_1, Y_2, Y_3\)：\(E = (1, 2, -1)\)，\(\operatorname{Var} = (4, 9, 1)\)，\(\operatorname{Cov}(Y_1, Y_2) = 1\)、\(\operatorname{Cov}(Y_1, Y_3) = -0.5\)、\(\operatorname{Cov}(Y_2, Y_3) = 0\)。令 \(W = Y_1 - 2Y_2 + 3Y_3\)。求 \(E[W]\) 和 \(\operatorname{Var}(W)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(E[W] = 1 - 4 - 3 = -6\)。</p>
+<p>\(\operatorname{Var}(W) = 1^2(4) + (-2)^2(9) + 3^2(1) + 2(1)(-2)(1) + 2(1)(3)(-0.5) + 2(-2)(3)(0) = 4 + 36 + 9 - 4 - 3 + 0 = 42\)。</p>
+<p>檢查：三個交叉項都有寫到，而且每一項都乘了 2。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6<span class="tag">中</span></p>
+<p>\(X, Y\) 獨立，都是 \(\text{Exp}(1)\)。求 \(W = X/Y\) 的 pdf 和 \(P(X &lt; Y)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p><strong>方法</strong>：補輔助變數 \(V = Y\)。反函數 \(x = wv\)、\(y = v\)，\(J = \det\begin{pmatrix} v &amp; w \\ 0 &amp; 1\end{pmatrix} = v\)。</p>
+<p>\(f_{W,V}(w, v) = e^{-wv}e^{-v}\cdot v = v\,e^{-v(1 + w)}\)，\(w &gt; 0\)、\(v &gt; 0\)。</p>
+<p>積掉 \(v\)（認 Gamma 核：\(\int_0^\infty v\,e^{-v(1+w)}dv = \Gamma(2)/(1+w)^2\)）：\(f_W(w) = \dfrac{1}{(1 + w)^2}\)，\(w &gt; 0\)。</p>
+<p>\(P(X &lt; Y) = P(W &lt; 1) = \int_0^1 (1+w)^{-2}dw = \frac12\)，由對稱性也看得出來。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>\(X, Y\) 獨立，都是 \(N(0, 1)\)。令 \(X = R\cos\Theta\)、\(Y = R\sin\Theta\)，\(R &gt; 0\)、\(0 \le \Theta &lt; 2\pi\)。求 \((R, \Theta)\) 的聯合 pdf，並判斷 \(R, \Theta\) 是否獨立。</p>
+<details><summary>答案</summary><div class="body">
+<p>反函數就是題目給的式子。\(J = \det\begin{pmatrix} \cos\theta &amp; -r\sin\theta \\ \sin\theta &amp; r\cos\theta\end{pmatrix} = r\)。</p>
+$$\begin{aligned}f_{R,\Theta}(r, \theta) &= \frac{1}{2\pi}e^{-(r^2\cos^2\theta + r^2\sin^2\theta)/2}\cdot r \\ &= \underbrace{r\,e^{-r^2/2}}_{R}\cdot\underbrace{\frac{1}{2\pi}}_{\Theta}, \quad r &gt; 0,\ 0 \le \theta &lt; 2\pi.\end{aligned}$$
+<p>支撐集合是長方形，可以拆開，所以獨立：\(\Theta \sim U(0, 2\pi)\)，\(R\) 是雷利分配。順便得到 \(R^2 = X^2 + Y^2 \sim \text{Exp}(2) = \chi^2_2\)（U0-A 練習 1 的反方向）。</p>
+<p class="small muted">\(J = r\) 就是微積分極座標的 \(dx\,dy = r\,dr\,d\theta\)。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">中</span></p>
+<p>先取 \(X \sim U(0, 1)\)，再在 \((0, X)\) 上均勻地取 \(Y\)。求 \(E[Y]\) 和 \(\operatorname{Var}(Y)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(Y \mid X \sim U(0, X)\)：\(E[Y \mid X] = X/2\)、\(\operatorname{Var}(Y \mid X) = X^2/12\)。</p>
+<p>\(E[Y] = E[X]/2 = \frac14\)。</p>
+<p>\(\operatorname{Var}(Y) = E[X^2/12] + \operatorname{Var}(X/2) = \frac{1}{36} + \frac{1}{48} = \frac{7}{144} \approx 0.0486\)。</p>
+<p>檢查：也可以先求 \(f_Y(y) = \int_y^1 \frac1x dx = -\ln y\)，\(0 &lt; y &lt; 1\)，再積分，答案一樣，但比較慢。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9　是非題<span class="tag">易</span></p>
+<p>判斷對錯，錯的要改正。<br>
+(a) \(E[X + Y] = E[X] + E[Y]\) 只在 \(X, Y\) 獨立時成立。<br>
+(b) \(\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)\) 在 \(X, Y\) 獨立時成立。<br>
+(c) 若 \(f(x, y) = g(x)h(y)\) 在支撐集合上成立，則 \(X, Y\) 獨立。<br>
+(d) \(\operatorname{Cov}(X, X) = \operatorname{Var}(X)\)。<br>
+(e) \(\operatorname{Cov}(aX + b, cY + d) = ac\operatorname{Cov}(X, Y)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。期望值的線性永遠成立，不需要獨立。</p>
+<p>(b) <strong>對</strong>。\((-1)^2 = 1\)，共變異數項為 0。</p>
+<p>(c) <strong>錯</strong>。還要支撐集合是長方形（練習 3）。</p>
+<p>(d) <strong>對</strong>。</p>
+<p>(e) <strong>對</strong>。常數平移不影響共變異數，係數各乘一次。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">考研難度</span></p>
+<p>證明相關係數滿足 \(-1 \le \rho \le 1\)。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>令 \(Z_X = (X - \mu_X)/\sigma_X\)、\(Z_Y = (Y - \mu_Y)/\sigma_Y\)，兩者變異數都是 1，\(\operatorname{Cov}(Z_X, Z_Y) = \rho\)。</p>
+<p>變異數一定 \(\ge 0\)：\(0 \le \operatorname{Var}(Z_X + Z_Y) = 1 + 1 + 2\rho\)，所以 \(\rho \ge -1\)；\(0 \le \operatorname{Var}(Z_X - Z_Y) = 2 - 2\rho\)，所以 \(\rho \le 1\)。∎</p>
+<p>評分重點：(1) 標準化；(2) 用「變異數非負」；(3) 兩個方向都要做。加分：\(\rho = \pm1\) 時 \(\operatorname{Var}(Z_X \mp Z_Y) = 0\)，所以 \(Y\) 是 \(X\) 的線性函數（機率 1）。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，模仿各校的出題風格，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：給一個區域上的均勻分配，一路問邊際、條件、條件期望，最後串起來。</p>
+<p>\((X, Y)\) 在三角形 \(\{(x, y): x &gt; 0,\ y &gt; 0,\ x/2 + y &lt; 1\}\) 上均勻分配。<br>
+(a)（5 分）寫出聯合 pdf。<br>
+(b)（5 分）求 \(Y\) 的邊際 CDF。<br>
+(c)（5 分）求 \(X\) 在 \(Y = y\) 下的條件 pdf。<br>
+(d)（5 分）求 \(E[X \mid Y = y]\)，並用它算出 \(E[X]\)。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) 三角形的頂點 \((0,0), (2,0), (0,1)\)，面積 1，所以 \(f(x, y) = 1\) 在三角形內，其他為 0。</p>
+<p>(b) 固定 \(y \in (0, 1)\)，\(x\) 從 0 到 \(2(1 - y)\)：\(f_Y(y) = 2(1 - y)\)。CDF：\(F_Y(y) = 0\)（\(y &lt; 0\)）；\(2y - y^2\)（\(0 \le y &lt; 1\)）；1（\(y \ge 1\)）。<strong>三段都要寫</strong>。</p>
+<p>(c) \(f_{X \mid Y}(x \mid y) = \dfrac{1}{2(1 - y)}\)，\(0 &lt; x &lt; 2(1 - y)\)，即 \(U(0, 2(1-y))\)。</p>
+<p>(d) \(E[X \mid Y = y] = 1 - y\)。\(E[X] = E[1 - Y] = 1 - E[Y] = 1 - \int_0^1 y\cdot 2(1-y)\,dy = 1 - \frac13 = \frac23\)。</p>
+<p>檢查：直接算 \(f_X(x) = 1 - x/2\)，\(0 &lt; x &lt; 2\)，\(E[X] = \int_0^2 x(1 - x/2)dx = 2 - \frac43 = \frac23\)。一樣。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：給帶常數的聯合 pmf，四小題各 5%，計算為主。</p>
+<p>\(p(x, y) = k(2x + y)\)，\(x = 1, 2\)；\(y = 0, 1, 2\)。<br>
+(1)（5%）求 \(k\)。(2)（5%）求 \(P(X = 2 \mid Y \ge 1)\)。(3)（5%）求 \(P(X + Y \le 2)\)。(4)（5%）求 \(\operatorname{Cov}(X, Y)\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) 六格的 \(2x + y\)：\(x = 1\)：2, 3, 4；\(x = 2\)：4, 5, 6；合計 24，\(k = \frac1{24}\)。</p>
+<p>(2) \(P(X = 2, Y \ge 1) = \frac{5 + 6}{24}\)，\(P(Y \ge 1) = \frac{3 + 4 + 5 + 6}{24}\)，比值 \(\frac{11}{18} \approx 0.611\)。</p>
+<p>(3) 符合的格子：\((1,0), (1,1), (2,0)\)，機率 \(\frac{2 + 3 + 4}{24} = \frac{9}{24} = 0.375\)。</p>
+<p>(4) \(E[X] = \frac{1\cdot9 + 2\cdot15}{24} = \frac{39}{24}\)；\(E[Y] = \frac{1\cdot(3+5) + 2\cdot(4+6)}{24} = \frac{28}{24}\)；\(E[XY] = \frac{1\cdot3 + 2\cdot4 + 2\cdot5 + 4\cdot6}{24} = \frac{45}{24}\)。</p>
+<p>\(\operatorname{Cov} = \frac{45}{24} - \frac{39 \cdot 28}{576} = \frac{1080 - 1092}{576} = -\frac{1}{48} \approx -0.0208\)。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">風格特徵：英文單選題，五個選項，考觀念。每題 5 分。</p>
+<p><strong>(1)</strong> Let \(X\) and \(Y\) be random variables with \(\operatorname{Var}(X) = 4\), \(\operatorname{Var}(Y) = 9\), and \(\operatorname{Corr}(X, Y) = -0.5\). What is \(\operatorname{Var}(X - Y)\)?<br>
+(A) 5　(B) 7　(C) 13　(D) 19　(E) 25</p>
+<p><strong>(2)</strong> Which of the following statements is correct?<br>
+(A) If \(\operatorname{Cov}(X, Y) = 0\), then \(X\) and \(Y\) are independent.<br>
+(B) If \(X\) and \(Y\) are independent, then \(E[XY] = E[X]E[Y]\).<br>
+(C) \(\operatorname{Var}(X + Y) = \operatorname{Var}(X) + \operatorname{Var}(Y)\) for any \(X\) and \(Y\).<br>
+(D) If the joint pdf can be written as \(g(x)h(y)\) on its support, \(X\) and \(Y\) must be independent.<br>
+(E) None of the above.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(D)</strong>。\(\operatorname{Cov} = \rho\sigma_X\sigma_Y = -0.5 \times 2 \times 3 = -3\)，\(\operatorname{Var}(X - Y) = 4 + 9 - 2(-3) = 19\)。常見錯誤：忘了減號乘負號變正（選 7），或把相關係數直接當共變異數。</p>
+<p>(2) <strong>(B)</strong>。(A) 反方向不成立（練習 4）；(C) 要不相關才成立；(D) 還要支撐集合是長方形（練習 3）。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u0b_joint.py" download><code>sims/u0b_joint.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u0b_joint.py</pre>
+<p>程式會印出每個實驗的 KS 檢定 p 值和數值比較。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：f(x,y) = 3x，0 &lt; y &lt; x &lt; 1（半完成例題 6.1）
+  Y 的邊際 CDF = (3y − y³)/2            KS 檢定 p 值 = 0.895  ✓ 符合
+  E[Y]：模擬 0.3750，理論 0.3750；Cov：模擬 0.01878，理論 0.01875
+實驗 2：U = X+Y、V = X/(X+Y)（完整例題，β = 1.5）
+  U ~ Gamma(3, 1.5)                  KS 檢定 p 值 = 0.931  ✓ 符合
+  V ~ Beta(2, 1)                     KS 檢定 p 值 = 0.512  ✓ 符合
+  Corr(U, V)：模擬 -0.0015，理論 0（獨立）
+實驗 3：N ~ Poisson(10)，X | N ~ Bin(N, 0.3)（半完成例題 6.2）
+  E[X]：模擬 3.0028，理論 3；Var(X)：模擬 3.0184，理論 3
+  P(X = k) 和 Poisson(3) 最大差距：0.0019
+實驗 4：W = X/Y，X、Y 獨立 Exp(1)（練習 6）
+  W 的 CDF = w/(1+w)                  KS 檢定 p 值 = 0.981  ✓ 符合
+實驗 5：極座標（練習 7）
+  R² ~ χ²₂                           KS 檢定 p 值 = 0.231  ✓ 符合
+  Θ ~ U(0, 2π)                       KS 檢定 p 值 = 0.393  ✓ 符合
+  Corr(R, Θ)：模擬 0.0011</pre>
+<p class="small muted">KS p 值每次執行會因亂數略有不同；只要不是非常小（例如小於 0.001）就代表符合。</p>
+<figure class="wide"><img src="../assets/fig/u0b-hier.png" alt="購買人數的模擬分配長條圖和 Poisson(3) 的機率幾乎重疊"><figcaption>實驗 3：階層模型模擬出來的 \(X\) 分配（長條）和 \(\text{Poisson}(3)\)（紅點）幾乎一樣。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 2 把 \(Y\) 的尺度參數改成 3（\(X\) 維持 1.5）。<strong>先預測</strong>：\(U, V\) 的相關係數還會接近 0 嗎？\(V\) 的平均數變大還是變小？<br>
+(b) 在實驗 3 把購買機率改成 0.6，驗證 \(X \sim \text{Poisson}(6)\)。<br>
+(c) 在實驗 1 用模擬估計 \(P(Y &gt; X/2)\)，和「條件分配是 \(U(0,x)\)」推出的答案比較。</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 不再接近 0（約 \(-0.2\) 左右），因為 \(U, V\) 不獨立了。\(Y\) 變大，所以 \(X\) 占的比例變小，\(E[V]\) 下降。</p>
+<p>(b) 平均數和變異數都接近 6，長條和 \(\text{Poisson}(6)\) 重疊。</p>
+<p>(c) 給定 \(X = x\)，\(Y \sim U(0, x)\)，\(P(Y &gt; x/2 \mid X = x) = \frac12\)，與 \(x\) 無關，所以答案是 \(\frac12\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>求邊際或條件 pdf 的固定流程？</summary><div class="body"><p>(1) 畫支撐集合；(2) 求 \(f_X\)：固定 \(x\) 畫鉛直線，積分上下限是線段兩端（可能含 \(x\)）；求 \(f_Y\)：固定 \(y\) 畫水平線；(3) 條件 pdf = 聯合 ÷ 邊際，<strong>寫出範圍</strong>；(4) 檢查積分為 1。</p></div></details>
+<details><summary>什麼時候可以說獨立？</summary><div class="body"><p>聯合 pdf 能寫成 \(g(x)h(y)\)，<strong>而且</strong>支撐集合是長方形。共變異數為 0 不夠。</p></div></details>
+<details><summary>線性組合的變異數？</summary><div class="body"><p>\(\operatorname{Var}(\sum a_iX_i) = \sum a_i^2\operatorname{Var}(X_i) + 2\sum_{i&lt;j}a_ia_j\operatorname{Cov}(X_i, X_j)\)。\(\operatorname{Var}(X - Y) = \operatorname{Var}X + \operatorname{Var}Y - 2\operatorname{Cov}\)。\(\operatorname{Cov} = \rho\sigma_X\sigma_Y\)。</p></div></details>
+<details><summary>全期望、全變異數？</summary><div class="body"><p>\(E[Y] = E[E[Y \mid X]]\)；\(\operatorname{Var}(Y) = E[\operatorname{Var}(Y \mid X)] + \operatorname{Var}(E[Y \mid X])\)。階層模型：先在條件下用已知分配的公式，再對條件變數取平均。</p></div></details>
+<details><summary>Jacobian 變換的四步？</summary><div class="body"><p>(1) 解出反函數 \(x = h(u, v)\)，確認一對一；(2) 新的支撐集合；(3) \(J = \det(\partial x/\partial u)\)，取絕對值；(4) \(f_{U,V} = f_{X,Y}(h)\,|J|\)。只要一個新變數就補輔助變數，最後積掉。</p></div></details>
+<details><summary>要背的結果？</summary><div class="body">
+<ul>
+<li>獨立 \(\text{Gamma}(\alpha_1, \beta)\) 和 \(\text{Gamma}(\alpha_2, \beta)\)：和是 \(\text{Gamma}(\alpha_1 + \alpha_2, \beta)\)，比例 \(X/(X+Y) \sim \text{Beta}(\alpha_1, \alpha_2)\)，兩者獨立（\(\beta\) 要相同）。</li>
+<li>兩個獨立 \(U(0,1)\) 的和：三角形分配。</li>
+<li>兩個獨立 \(N(0,1)\)：極座標 \(R\) 和 \(\Theta\) 獨立，\(R^2 \sim \chi^2_2\)。</li>
+<li>Poisson 稀疏化：\(N \sim \text{Poisson}(\lambda)\)，\(X \mid N \sim \text{Bin}(N, p)\)，則 \(X \sim \text{Poisson}(\lambda p)\)。</li>
+</ul></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>給一個三角形或曲線圍成的支撐集合，能正確寫出 \(f_X\)、\(f_Y\) 的積分上下限（半完成例題 6.1、風格題 1）。</li>
+<li>能用因式分解判斷獨立，並說明為什麼練習 3 不獨立。</li>
+<li>能不看筆記寫出 \(\operatorname{Var}(aX + bY)\) 和三個變數的版本（練習 5）。</li>
+<li>能推出全變異數公式，並用在階層模型（半完成例題 6.2、練習 8）。</li>
+<li>能完整做完 Jacobian 變換，包含補輔助變數和新的支撐集合（完整例題、練習 6、練習 7）。</li>
+<li>第 8 段三題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「多變數機率分配」（聯合、邊際、條件分配，獨立，共變異數，線性函數的期望值與變異數，條件期望）；「隨機變數函數的分配」（多變數變換法）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：2.7 聯合分配、2.8 條件與獨立、2.9 多變數變換、3.3 變異數與共變異數、3.5 條件期望。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：5.1 聯合 PMF 與 PDF、5.2 聯合期望值（共變異數、相關）、5.3 條件 PMF 與 PDF、5.4 條件期望、5.5 兩個隨機變數的和。</li>
+<li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>（2nd ed.，只能線上閱讀，章名依記憶，未逐節核對）：聯合分配、變數變換（含卷積）、條件期望（Adam 與 Eve 定律）各章。</li>
+<li>StatProofBook：<a href="https://statproofbook.github.io/P/mean-tot.html">全期望公式</a>、<a href="https://statproofbook.github.io/P/var-tot.html">全變異數公式</a>、<a href="https://statproofbook.github.io/P/cov-ind.html">獨立則共變異數為 0</a>。</li>
+<li>mavam/stat-cookbook：Gamma、Beta 分配表與 Gamma-Beta 關係。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（67 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u0a.html">← U0-A</a><a href="../index.html">目錄</a><span class="muted">下一單元 U0-C（製作中）</span></nav>
+</main>
+</body>
+</html>

@@ -4,11 +4,11 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const PAGE = document.body.dataset.page;
 
 if (window.renderMathInElement) renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false });
-// 公式太寬時先縮小（最小 78%），仍太寬才左右捲
+// 公式太寬時先縮小（最小 78%，手機 64%），仍太寬才左右捲
 function fit() {
   $$('.katex-display').forEach(d => {
     d.style.fontSize = ''; if (!d.clientWidth) return;
-    const r = d.clientWidth / d.scrollWidth; if (r < 1) d.style.fontSize = Math.max(.78, r * .98) + 'em';
+    const r = d.clientWidth / d.scrollWidth; if (r < 1) d.style.fontSize = Math.max(innerWidth < 600 ? .64 : .78, r * .98) + 'em';
     d.classList.toggle('over', d.scrollWidth > d.clientWidth + 1);
   });
 }
