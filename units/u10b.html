@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U10-B 變異數分析</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u10b">
+<nav class="topnav"><a href="u10a.html">← U10-A</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-C（製作中）</span></nav>
+<h1>U10-B　變異數分析 (ANOVA)</h1>
+<p class="sub">預估 8 小時（進度表 W18–W21）．先修：U10-A；Wackerly 的「實驗設計與變異數分析」一章。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U10-A（合併變異數）、U1（\(F\) 分配）、U7（多次檢定的錯誤率）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　合併變異數</p>
+<p class="eq">三組各 5 個，樣本變異數都是 2.5。合併變異數 \(s_p^2 = \frac{4(2.5) + 4(2.5) + 4(2.5)}{12} =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2.5" data-h="權重是自由度。" style="width:5ch" aria-label="sp2"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>2.5。ANOVA 的 MSE 就是把 U10-A 的合併變異數推廣到 \(k\) 組。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　多次檢定</p>
+<p class="eq">做 10 次獨立的檢定，每次 \(\alpha = 0.05\)，\(H_0\) 全部成立。至少錯一次的機率 \(= 1 - 0.95^{10} \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.401|0.40|0.4" data-h="0.95^10 ≈ 0.599。" style="width:6ch" aria-label="fwer"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>約 0.40。5 組兩兩比較就有 10 對，所以不能直接做 10 次 \(t\) 檢定：這就是需要 ANOVA 和多重比較的原因。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　\(F\) 分配</p>
+<p>\(V_1 \sim \chi^2_2\)、\(V_2 \sim \chi^2_{12}\) 獨立，\(\frac{V_1/2}{V_2/12} \sim F_{a,b}\)，\(a =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2" data-h="分子的自由度。" style="width:3ch" aria-label="a">，\(b =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="12" data-h="分母的自由度。" style="width:3ch" aria-label="b"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(F_{2, 12}\)。完整例題（3 組各 5 個）的 \(F\) 統計量就是這個分配。</p></div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>要比較三種以上的處理（觸媒、配方、供應商）時，兩兩做 \(t\) 檢定會讓型一錯誤率膨脹。<strong>變異數分析</strong>（analysis of variance, ANOVA）用一個 \(F\) 檢定回答「所有平均數都相等嗎？」，拒絕之後再用<strong>多重比較</strong>找出哪幾組不同。</p>
+<ul>
+<li><strong>台科、北科幾乎每年都有一題 ANOVA</strong>：填 ANOVA 表、做 \(F\) 檢定、接 Tukey 或 LSD，或是集區設計。</li>
+<li>中央、台大會考二因子 ANOVA 和<strong>交互作用</strong>的解讀，台大用英文選擇題。</li>
+<li>U10-C 的迴歸 ANOVA 表用同一套平方和分解。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u10b-anova.png" alt="三組觸媒的產率點圖：組間平均數差距明顯，組內散布小"><figcaption>完整例題的資料。ANOVA 比較兩種變異：<strong>組間</strong>（各組平均數和總平均的差距，虛線）和<strong>組內</strong>（每組內部的散布）。組間變異相對組內變異越大，越有證據說平均數不同。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 單因子 ANOVA</h3>
+<p><strong>模型</strong>：第 \(i\) 組（\(i = 1, \dots, k\)）有 \(n_i\) 個觀察值，\(Y_{ij} = \mu_i + \varepsilon_{ij}\)，\(\varepsilon_{ij}\) iid \(N(0, \sigma^2)\)。總樣本數 \(N = \sum n_i\)。\(H_0: \mu_1 = \dots = \mu_k\)，\(H_1\)：至少有兩個不相等。</p>
+<p class="key-p"><strong>定理 1（平方和分解）</strong>：</p>
+$$\underbrace{\sum_{i}\sum_{j}(y_{ij} - \bar y)^2}_{\text{SST}} = \underbrace{\sum_i n_i(\bar y_i - \bar y)^2}_{\text{SSTr（處理）}} + \underbrace{\sum_i\sum_j(y_{ij} - \bar y_i)^2}_{\text{SSE（誤差）}}.$$
+<div class="tw"><table>
+<tr><th>來源</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr>
+<tr><td>處理（組間）</td><td>SSTr</td><td>\(k - 1\)</td><td>MSTr = SSTr/(\(k-1\))</td><td>MSTr/MSE</td></tr>
+<tr><td>誤差（組內）</td><td>SSE</td><td>\(N - k\)</td><td>MSE = SSE/(\(N-k\))</td><td></td></tr>
+<tr><td>總和</td><td>SST</td><td>\(N - 1\)</td><td></td><td></td></tr>
+</table></div>
+<p class="key-p"><strong>定理 2</strong>：\(E[\text{MSE}] = \sigma^2\)；\(E[\text{MSTr}] = \sigma^2 + \dfrac{\sum n_i(\mu_i - \bar\mu)^2}{k - 1}\)，\(\bar\mu = \sum n_i\mu_i/N\)。\(H_0\) 下 \(F = \text{MSTr}/\text{MSE} \sim F_{k-1, N-k}\)，\(F &gt; F_{\alpha, k-1, N-k}\) 時拒絕。</p>
+<p class="why">\(H_0\) 成立時兩個 MS 都估計 \(\sigma^2\)，\(F\) 在 1 附近；\(H_0\) 不成立時 MSTr 比較大。所以 ANOVA 的 \(F\) 檢定永遠是<strong>右尾</strong>。</p>
+
+<h3>3.2 多重比較</h3>
+<p>拒絕 \(H_0\) 後，比較每一對 \(|\bar y_i - \bar y_j|\) 和臨界差距：</p>
+<div class="tw"><table>
+<tr><th>方法</th><th>臨界差距（各組 \(n\) 個）</th><th>特點</th></tr>
+<tr><td>Fisher LSD</td><td>\(t_{\alpha/2, N-k}\sqrt{2\,\text{MSE}/n}\)</td><td>最寬鬆；只控制每一次比較的 \(\alpha\)，通常要先通過 \(F\) 檢定</td></tr>
+<tr><td>Bonferroni</td><td>\(t_{\alpha/(2m), N-k}\sqrt{2\,\text{MSE}/n}\)，\(m\) 為比較次數</td><td>控制整體錯誤率；比較次數多時很保守</td></tr>
+<tr><td>Tukey HSD</td><td>\(q_{\alpha, k, N-k}\sqrt{\text{MSE}/n}\)</td><td>專為「所有兩兩比較」設計，控制整體錯誤率</td></tr>
+</table></div>
+<p>\(q\) 是學生化全距分配（studentized range）的臨界值，查表時要兩個自由度：組數 \(k\) 和誤差自由度 \(N - k\)。樣本數不相等時把 \(\sqrt{2/n}\) 換成 \(\sqrt{1/n_i + 1/n_j}\)（Tukey 的版本是 \(\frac{q}{\sqrt2}\sqrt{\text{MSE}(1/n_i + 1/n_j)}\)）。</p>
+
+<h3>3.3 隨機集區設計（RCBD）</h3>
+<p>\(a\) 個處理、\(b\) 個<strong>集區</strong>（block，例如作業員、批次、日期），每個集區內每個處理各做一次。集區吸收掉已知的干擾來源。</p>
+<div class="tw"><table>
+<tr><th>來源</th><th>SS</th><th>df</th></tr>
+<tr><td>處理</td><td>\(b\sum_i(\bar y_{i\cdot} - \bar y)^2\)</td><td>\(a - 1\)</td></tr>
+<tr><td>集區</td><td>\(a\sum_j(\bar y_{\cdot j} - \bar y)^2\)</td><td>\(b - 1\)</td></tr>
+<tr><td>誤差</td><td>SST − SSTr − SSB</td><td>\((a-1)(b-1)\)</td></tr>
+<tr><td>總和</td><td>SST</td><td>\(ab - 1\)</td></tr>
+</table></div>
+<p>處理的 \(F = \text{MSTr}/\text{MSE}\)。兩個處理時，RCBD 就是 U10-A 的配對 \(t\)（\(F = t^2\)）。</p>
+
+<h3>3.4 二因子 ANOVA（有重複）</h3>
+<p>因子 A 有 \(a\) 個水準、B 有 \(b\) 個水準，每個組合重複 \(n\) 次。</p>
+<div class="tw"><table>
+<tr><th>來源</th><th>SS</th><th>df</th></tr>
+<tr><td>A</td><td>\(bn\sum_i(\bar y_{i\cdot\cdot} - \bar y)^2\)</td><td>\(a - 1\)</td></tr>
+<tr><td>B</td><td>\(an\sum_j(\bar y_{\cdot j\cdot} - \bar y)^2\)</td><td>\(b - 1\)</td></tr>
+<tr><td>交互作用 AB</td><td>\(n\sum_i\sum_j(\bar y_{ij\cdot} - \bar y_{i\cdot\cdot} - \bar y_{\cdot j\cdot} + \bar y)^2\)</td><td>\((a-1)(b-1)\)</td></tr>
+<tr><td>誤差</td><td>\(\sum\sum\sum(y_{ijk} - \bar y_{ij\cdot})^2\)</td><td>\(ab(n-1)\)</td></tr>
+<tr><td>總和</td><td>SST</td><td>\(abn - 1\)</td></tr>
+</table></div>
+<p class="key-p"><strong>交互作用</strong>（interaction）：A 的效果依 B 的水準而不同。在<strong>交互作用圖</strong>上，線不平行就是有交互作用。<strong>先看交互作用</strong>：交互作用顯著時，主效果的檢定可能誤導，要分開看每個 B 水準下 A 的效果。</p>
+<figure class="wide"><img src="../assets/fig/u10b-interaction.png" alt="兩張交互作用圖：左圖兩條線平行，表示沒有交互作用；右圖兩條線交叉，表示有交互作用"><figcaption>左：沒有交互作用，A 從 1 換到 2 在兩個 B 水準下都提高約 5。右：有交互作用，B1 時 A2 比較好、B2 時 A1 比較好。右圖如果只看 A 的主效果（把兩條線平均，A2 比 A1 低 5），會完全看不出 B1 時 A2 反而比較高。右圖就是練習 8 的格平均。</figcaption></figure>
+
+<h3>3.5 ANOVA 的假設</h3>
+<p>(1) 各組獨立隨機樣本；(2) 常態；(3) <strong>變異數相等</strong>。各組樣本數相等時，\(F\) 檢定對 (2)(3) 有一定的穩健性；樣本數不等且變異數不等時會失準（和 U10-A 的合併 \(t\) 一樣）。用殘差 \(y_{ij} - \bar y_i\) 的常態機率圖和殘差對組別的散布圖檢查。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>兩兩做 \(t\) 檢定代替 ANOVA</strong>：整體型一錯誤率膨脹（回想 2）。</li>
+<li><strong>自由度填錯</strong>：處理 \(k-1\)、誤差 \(N-k\)；RCBD 的誤差 \((a-1)(b-1)\)；二因子的誤差 \(ab(n-1)\)。</li>
+<li><strong>Tukey 的 \(q\) 查錯參數</strong>：第一個是組數 \(k\)，不是 \(k - 1\)。</li>
+<li><strong>拒絕 \(H_0\) 就說「所有平均數都不同」</strong>：只能說「至少有兩個不同」，要靠多重比較找出哪幾對。</li>
+<li><strong>有集區的資料當成單因子分析</strong>：集區的變異被算進誤差，檢定力大降（半完成例題 6.2）。</li>
+<li><strong>交互作用顯著還只解讀主效果</strong>。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 平方和分解（定理 1）</h3>
+<p>\(y_{ij} - \bar y = (y_{ij} - \bar y_i) + (\bar y_i - \bar y)\)，平方後加總：</p>
+$$\text{SST} = \text{SSE} + \text{SSTr} + 2\sum_i(\bar y_i - \bar y)\underbrace{\sum_j(y_{ij} - \bar y_i)}_{=0}.$$
+<p class="why">每一組內的偏差加總為 0，交叉項消失。這和 U9 回想 2 的平方和分解是同一招。</p>
+
+<h3>4.2 \(E[\text{MSTr}]\)（定理 2）</h3>
+<p>由 \(E[\bar Y_i^2] = \mu_i^2 + \sigma^2/n_i\)、\(E[\bar Y^2] = \bar\mu^2 + \sigma^2/N\)，以及 \(\text{SSTr} = \sum n_i\bar Y_i^2 - N\bar Y^2\)：</p>
+$$\begin{aligned}E[\text{SSTr}] &= \sum n_i\Big(\mu_i^2 + \frac{\sigma^2}{n_i}\Big) - N\Big(\bar\mu^2 + \frac{\sigma^2}{N}\Big) \\ &= (k - 1)\sigma^2 + \sum n_i(\mu_i - \bar\mu)^2.\end{aligned}$$
+<p>除以 \(k - 1\) 即得。\(E[\text{SSE}] = \sum(n_i - 1)\sigma^2 = (N - k)\sigma^2\)（每組的 \(S_i^2\) 不偏）。</p>
+<details class="fold th"><summary>先想一下：為什麼 \(H_0\) 下 MSTr 和 MSE 獨立？</summary><div class="body"><p>MSTr 只用到各組的平均數 \(\bar Y_i\)，MSE 只用到各組的 \(S_i^2\)。常態樣本的 \(\bar Y_i\) 和 \(S_i^2\) 獨立（U1 定理 2），不同組之間也獨立，所以兩者獨立。加上 \(H_0\) 下 \(\text{SSTr}/\sigma^2 \sim \chi^2_{k-1}\)、\(\text{SSE}/\sigma^2 \sim \chi^2_{N-k}\)，相除就是 \(F\)。</p></div></details>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：三種觸媒的產率</h2>
+<p>三種觸媒各做 5 次實驗，產率（%）如下。(a) 做 ANOVA 表，在 \(\alpha = 0.05\) 下檢定平均產率是否相同。(b) 用 Tukey HSD 找出哪幾對不同。(c) 和 LSD、Bonferroni 的結果比較。</p>
+<div class="tw"><table>
+<tr><th>觸媒 A</th><td>23</td><td>25</td><td>21</td><td>24</td><td>22</td></tr>
+<tr><th>觸媒 B</th><td>27</td><td>29</td><td>26</td><td>28</td><td>30</td></tr>
+<tr><th>觸媒 C</th><td>24</td><td>26</td><td>25</td><td>27</td><td>23</td></tr>
+</table></div>
+
+<div class="work"><h4>步驟 1　各組平均和總平均</h4>
+<p>\(\bar y_A = 23\)，\(\bar y_B = 28\)，\(\bar y_C = 25\)，\(\bar y = 76/3 \approx 25.33\)。</p></div>
+
+<div class="work"><h4>步驟 2　平方和</h4>
+<p>\(\text{SSTr} = 5[(23 - 25.33)^2 + (28 - 25.33)^2 + (25 - 25.33)^2] = 5(5.444 + 7.111 + 0.111) = 63.33\)。</p>
+<p>每組的偏差平方和都是 \(4 + 0 + 4 + 1 + 1 = 10\)（例如 A：\(0, 4, 4, 1, 1\)），\(\text{SSE} = 30\)。\(\text{SST} = 93.33\)。</p></div>
+
+<div class="work"><h4>步驟 3　(a) ANOVA 表</h4>
+<div class="tw"><table>
+<tr><th>來源</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr>
+<tr><td>觸媒</td><td>63.33</td><td>2</td><td>31.67</td><td>12.67</td></tr>
+<tr><td>誤差</td><td>30.00</td><td>12</td><td>2.50</td><td></td></tr>
+<tr><td>總和</td><td>93.33</td><td>14</td><td></td><td></td></tr>
+</table></div>
+<p>\(F_{0.05, 2, 12} = 3.885\)，\(12.67 &gt; 3.885\)，拒絕 \(H_0\)（p 值 0.001）：至少有兩種觸媒的平均產率不同。</p></div>
+
+<div class="work"><h4>步驟 4　(b) Tukey HSD</h4>
+<p>\(q_{0.05, 3, 12} = 3.773\)，\(\text{HSD} = 3.773\sqrt{2.5/5} = 2.668\)。</p>
+<div class="tw"><table>
+<tr><th>比較</th><th>差距</th><th>和 2.668 比</th></tr>
+<tr><td>B − A</td><td>5</td><td>顯著</td></tr>
+<tr><td>B − C</td><td>3</td><td>顯著</td></tr>
+<tr><td>C − A</td><td>2</td><td>不顯著</td></tr>
+</table></div>
+<p><strong>結論</strong>：B 的平均產率比 A 和 C 都高；A 和 C 沒有顯著差異。常寫成 \(\underline{A\ \ C}\ \ B\)（底線連起來的表示沒有差異）。</p></div>
+
+<div class="work"><h4>步驟 5　(c) 三種方法比較</h4>
+<p>LSD：\(t_{0.025, 12}\sqrt{2(2.5)/5} = 2.179\)。Bonferroni（\(m = 3\)）：\(t_{0.05/6, 12} \times 1 = 2.779\)。</p>
+<p>三種方法的臨界差距：LSD 2.179 &lt; Tukey 2.668 &lt; Bonferroni 2.779。這組資料三種方法的結論相同（C − A = 2 都不顯著）。差距如果是 2.5，LSD 會說顯著，Tukey 和 Bonferroni 不會。</p>
+<p class="why">LSD 最寬鬆（容易說有差異，但整體錯誤率高）；只比較少數幾對時 Bonferroni 可能比 Tukey 好，要比較所有對時 Tukey 通常比較好。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題是填 ANOVA 表（北科常考），第二題是集區設計（台科常考）。第二題留空的步驟比較多。</p>
+
+<h3>6.1　填 ANOVA 表</h3>
+<div class="work"><p>4 種包裝方式各測 6 箱的破損數，ANOVA 表有幾格看不清楚：</p>
+<div class="tw"><table>
+<tr><th>來源</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr>
+<tr><td>包裝</td><td>①</td><td>②</td><td>18</td><td>③</td></tr>
+<tr><td>誤差</td><td>④</td><td>⑤</td><td>④/⑤</td><td></td></tr>
+<tr><td>總和</td><td>174</td><td>⑥</td><td></td><td></td></tr>
+</table></div>
+<p><strong>步驟 1（已完成）</strong>：\(k = 4\)，\(N = 24\)。自由度：② \(= 3\)，⑤ \(= 20\)，⑥ \(= 23\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">① SSTr \(=\) <input class="in" inputmode="decimal" autocomplete="off" data-a="54" data-h="MS × df = 18 × 3。" style="width:5ch" aria-label="SSTr">
+④ SSE \(=\) <input class="in" inputmode="decimal" autocomplete="off" data-a="120" data-h="174 − 54。" style="width:5ch" aria-label="SSE">
+MSE \(=\) <input class="in" inputmode="decimal" autocomplete="off" data-a="6" data-h="120/20。" style="width:4ch" aria-label="MSE">
+③ \(F =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3" data-h="18/6。" style="width:4ch" aria-label="F"></p>
+<p>\(F_{0.05, 3, 20} = 3.098\)，結論：<select class="in" data-a="不拒絕 H₀" data-h="3 < 3.098。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>SSTr = 54，SSE = 120，MSE = 6，\(F = 3.00 &lt; 3.098\)，在 5% 水準不拒絕（p 值約 0.055，很接近）。不拒絕時通常不做多重比較。</p></div>
+
+<h3>6.2　集區設計：三種方法、四位作業員</h3>
+<div class="work"><p>比較三種組裝方法的時間（分鐘）。作業員的熟練度不同，所以每位作業員三種方法都做一次（作業員是集區）：</p>
+<div class="tw"><table>
+<tr><th></th><th>作業員 1</th><th>作業員 2</th><th>作業員 3</th><th>作業員 4</th><th>方法平均</th></tr>
+<tr><th>方法 1</th><td>10</td><td>12</td><td>15</td><td>11</td><td>12</td></tr>
+<tr><th>方法 2</th><td>13</td><td>15</td><td>17</td><td>15</td><td>15</td></tr>
+<tr><th>方法 3</th><td>12</td><td>12</td><td>16</td><td>13</td><td>13.25</td></tr>
+<tr><th>作業員平均</th><td>11.67</td><td>13</td><td>16</td><td>13</td><td>13.417</td></tr>
+</table></div>
+<p><strong>步驟 1（已完成）</strong>：\(\text{SST} = 50.917\)，\(\text{SSTr} = 4[(12 - 13.417)^2 + (15 - 13.417)^2 + (13.25 - 13.417)^2] = 18.167\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">SSB（作業員）\(= 3\sum(\bar y_{\cdot j} - 13.417)^2 \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="30.25|30.2|30.3" data-h="3 × (3.063 + 0.174 + 6.674 + 0.174)。" style="width:6ch" aria-label="SSB">
+SSE \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2.5|2.50" data-h="50.917 − 18.167 − 30.25。" style="width:5ch" aria-label="SSE"></p>
+<p class="eq">誤差自由度 <input class="in" inputmode="decimal" autocomplete="off" data-a="6" data-h="(3 − 1)(4 − 1)。" style="width:3ch" aria-label="df">
+處理的 \(F \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="21.8|21.80" data-h="(18.167/2)/(2.5/6)。" style="width:5ch" aria-label="F"></p>
+<p>\(F_{0.05, 2, 6} = 5.143\)，結論：<select class="in" data-a="拒絕 H₀" data-h="21.8 > 5.143。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select>。如果忽略作業員、當成單因子 ANOVA，\(F = \frac{18.167/2}{(30.25 + 2.5)/9} \approx 2.50\)，\(F_{0.05, 2, 9} = 4.256\)，結論會是 <select class="in" data-a="不拒絕 H₀" data-h="2.50 < 4.256。" aria-label="CRD 結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>SSB = 30.25，SSE = 2.5，\(F = 9.083/0.4167 = 21.8\)，強烈拒絕（p 值 0.002）。忽略集區時，作業員的差異（30.25）跑進誤差，MSE 從 0.42 變成 3.64，\(F\) 只剩 2.50，不拒絕。和 U10-A 的配對一樣：把已知的干擾來源拿出來，誤差變小，檢定力變大。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：單因子、集區還是二因子？自由度怎麼分？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>5 組各 8 個的單因子 ANOVA，SSTr = 40、SSE = 105。完成 ANOVA 表並在 \(\alpha = 0.05\) 下檢定。（\(F_{0.05, 4, 35} = 2.641\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>df：4、35、39。MSTr = 10，MSE = 3，\(F = 3.33 &gt; 2.641\)，拒絕。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2　觀念<span class="tag">易</span></p>
+<p>(a) \(H_0\) 成立時，\(F\) 統計量大約在多少附近？為什麼？(b) 為什麼 ANOVA 的 \(F\) 檢定只看右尾？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 在 1 附近（精確地說期望值是 \(\frac{N-k}{N-k-2}\)），因為 MSTr 和 MSE 都估計 \(\sigma^2\)。(b) 由定理 2，平均數不同只會讓 \(E[\text{MSTr}]\) 變大，所以只有 \(F\) 偏大才是反對 \(H_0\) 的證據。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>三組樣本數不同：\(n = 4, 6, 5\)，平均 10、12、15，標準差 2、2.5、1.8。做 ANOVA。（\(F_{0.05, 2, 12} = 3.885\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>總平均 \(\bar y = (40 + 72 + 75)/15 = 12.467\)。SSTr \(= 4(2.467)^2 + 6(0.467)^2 + 5(2.533)^2 = 57.73\)。SSE \(= 3(4) + 5(6.25) + 4(3.24) = 56.21\)。\(F = (57.73/2)/(56.21/12) = 6.16 &gt; 3.885\)，拒絕。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>4 組各 5 個，MSE = 8，平均 20、24、27、21。用 Tukey HSD（\(q_{0.05, 4, 16} = 4.046\)）找出哪幾對不同。</p>
+<details><summary>答案</summary><div class="body">
+<p>HSD \(= 4.046\sqrt{8/5} = 5.118\)。差距：27 − 20 = 7 ✓、27 − 21 = 6 ✓、24 − 20 = 4、27 − 24 = 3、24 − 21 = 3、21 − 20 = 1。只有第 3 組和第 1、4 組顯著不同。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">易</span></p>
+<p>5 組做所有兩兩比較，用 Bonferroni 控制整體 \(\alpha = 0.05\)。每次比較用的顯著水準是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(m = \binom52 = 10\)，每次 \(0.05/10 = 0.005\)（雙尾時 \(t\) 臨界值用 \(t_{0.0025}\)）。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6<span class="tag">中</span></p>
+<p>RCBD：4 個處理、5 個集區。SST = 100、SSTr = 30、SSB = 45。完成 ANOVA 表並檢定處理效果。（\(F_{0.05, 3, 12} = 3.490\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>SSE = 25。df：處理 3、集區 4、誤差 12、總和 19。MSTr = 10，MSE = 2.083，\(F = 4.80 &gt; 3.490\)，拒絕。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>二因子 ANOVA：A 有 3 個水準、B 有 2 個水準，每格重複 4 次。寫出每個來源的自由度。</p>
+<details><summary>答案</summary><div class="body">
+<p>A：2，B：1，AB：2，誤差：\(3 \times 2 \times 3 = 18\)，總和：23。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8　交互作用<span class="tag">中</span><span class="tag">台大型</span></p>
+<p>2 × 2 的格平均：A1B1 = 20、A1B2 = 30、A2B1 = 25、A2B2 = 15。(a) 有沒有交互作用？(b) A 的主效果（把 B 平均掉）是多少？這個數字有意義嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 有：B1 時 A2 − A1 = +5，B2 時 = −15，方向相反。(b) A1 平均 25，A2 平均 20，主效果 −5。但它是 +5 和 −15 的平均，不能代表任何一個 B 水準下的情況，要分開解讀。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9　證明<span class="tag">中</span></p>
+<p>證明 \(\text{SSTr} = \sum n_i\bar y_i^2 - N\bar y^2\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\sum n_i(\bar y_i - \bar y)^2 = \sum n_i\bar y_i^2 - 2\bar y\sum n_i\bar y_i + \bar y^2\sum n_i = \sum n_i\bar y_i^2 - 2N\bar y^2 + N\bar y^2\)，因為 \(\sum n_i\bar y_i = N\bar y\)。∎</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">考研難度</span></p>
+<p>兩組（\(k = 2\)）各 \(n\) 個時，證明 ANOVA 的 \(F\) 等於 U10-A 合併 \(t\) 統計量的平方。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>\(\bar y = (\bar y_1 + \bar y_2)/2\)，SSTr \(= n\big[(\bar y_1 - \bar y)^2 + (\bar y_2 - \bar y)^2\big] = \frac n2(\bar y_1 - \bar y_2)^2\)，df = 1。MSE \(= s_p^2\)。\(F = \frac{n(\bar y_1 - \bar y_2)^2/2}{s_p^2} = \Big(\frac{\bar y_1 - \bar y_2}{s_p\sqrt{2/n}}\Big)^2 = t^2\)。∎ 評分重點：算出 SSTr 的簡化形式；說明 MSE 就是 \(s_p^2\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 15–20 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：給各組摘要統計量，做 ANOVA 再接 Tukey。</p>
+<p>4 家供應商各抽 6 個零件測強度：平均 50、54、47、52，標準差 3、4、3.5、2.5。<br>
+(1)（10%）完成 ANOVA 表，在 \(\alpha = 0.05\) 下檢定。（\(F_{0.05, 3, 20} = 3.098\)）<br>
+(2)（8%）用 Tukey HSD 找出哪幾家不同。（\(q_{0.05, 4, 20} = 3.958\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) 總平均 50.75。SSTr \(= 6(0.5625 + 10.5625 + 14.0625 + 1.5625) = 160.5\)，df 3，MSTr = 53.5。各組樣本數相等，MSE = 平均的 \(s^2 = (9 + 16 + 12.25 + 6.25)/4 = 10.875\)，df 20，SSE = 217.5。\(F = 4.92 &gt; 3.098\)，拒絕。</p>
+<p>(2) HSD \(= 3.958\sqrt{10.875/6} = 5.33\)。只有 54 − 47 = 7 顯著（第 2 家和第 3 家）；52 − 47 = 5 不顯著。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">北科風格</span></p>
+<p class="small muted">風格特徵：填空的 ANOVA 表。</p>
+<p>某實驗比較 \(k\) 種肥料，每種重複相同次數，部分 ANOVA 表如下。求 \(k\)、每種的重複次數、空格，並下結論。（\(F_{0.05, 4, 20} = 2.866\)）（10 分）</p>
+<div class="tw"><table>
+<tr><th>來源</th><th>SS</th><th>df</th><th>MS</th><th>F</th></tr>
+<tr><td>肥料</td><td>?</td><td>4</td><td>?</td><td>?</td></tr>
+<tr><td>誤差</td><td>80</td><td>?</td><td>?</td><td></td></tr>
+<tr><td>總和</td><td>140</td><td>24</td><td></td><td></td></tr>
+</table></div>
+<details><summary>答案</summary><div class="body">
+<p>\(k = 5\)，\(N = 25\)，每種 5 次。誤差 df = 20。SSTr = 60，MSTr = 15，MSE = 4，\(F = 3.75 &gt; 2.866\)，拒絕。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：二因子 ANOVA 表的判讀和交互作用。</p>
+<p>研究溫度（A，3 個水準）和壓力（B，2 個水準）對強度的影響，每個組合重複 4 次。SSA = 48、SSB = 30、SSAB = 36、SSE = 72。<br>
+(a)（8 分）完成 ANOVA 表，在 \(\alpha = 0.05\) 下檢定三個效果。（\(F_{0.05, 2, 18} = 3.555\)，\(F_{0.05, 1, 18} = 4.414\)）<br>
+(b)（6 分）根據 (a)，工程師說「溫度的主效果顯著，所以選平均強度最高的溫度就好」。評論這個說法。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) df：A 2、B 1、AB 2、E 18。MS：24、30、18、4。\(F\)：6.0、7.5、4.5。三個都顯著（AB 的 p 值約 0.026）。</p>
+<p>(b) 交互作用顯著，表示最好的溫度依壓力而定。應該分別在兩個壓力下比較溫度（或直接找 6 個組合中最好的一個），不能只看溫度的主效果。評分重點：先指出交互作用顯著，再說明它對主效果解讀的影響。</p>
+</div></details></div>
+
+<div class="q" id="e4"><p class="qh">風格題 4<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> A one-way ANOVA comparing four group means yields \(F = 5.2\) with p-value 0.004. Which conclusion is correct?<br>
+(A) All four means are different.<br>
+(B) At least two of the means differ.<br>
+(C) The variances of the four groups differ.<br>
+(D) Exactly one mean differs from the others.<br>
+(E) The probability that all means are equal is 0.004.</p>
+<p><strong>(2)</strong> In a two-factor experiment the interaction plot shows clearly non-parallel, crossing lines and the interaction term is significant. The best interpretation is:<br>
+(A) Neither factor affects the response.<br>
+(B) The main effects can be interpreted without reference to the other factor.<br>
+(C) The effect of one factor depends on the level of the other factor.<br>
+(D) The experiment should have used a randomized block design.<br>
+(E) The error variance is not constant.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>。(A)(D) 要靠多重比較；(C) ANOVA 檢定平均數；(E) p 值不是 \(H_0\) 的機率。</p>
+<p>(2) <strong>(C)</strong>。交互作用的定義。(B) 正好相反。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u10b_anova.py" download><code>sims/u10b_anova.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u10b_anova.py</pre>
+<p>程式檢查 \(F\) 檢定的水準、\(E[\text{MSTr}]\) 的公式、三種多重比較的整體錯誤率，以及集區設計的檢定力。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：完整例題
+  MSTr = 31.667，MSE = 2.500，F = 12.667，p = 0.0011（scipy f_oneway：12.667）
+  臨界差距：LSD 2.179、Tukey 2.668、Bonferroni 2.779
+  B − A = +5，scipy Tukey p = 0.0008
+  C − A = +2，scipy Tukey p = 0.1546
+  C − B = -3，scipy Tukey p = 0.0277
+實驗 2：k = 4、n = 6、σ = 2
+  H₀ 成立：拒絕率 0.0497，E[MSE] ≈ 4.005（σ² = 4）
+  μ = (10, 11, 12, 13)：E[MSTr] 模擬 14.039，公式 14.000；檢定力 0.5339
+實驗 3：5 組各 6 個，H₀ 全部成立，做全部 10 對比較的整體錯誤率
+  LSD（不保護）0.2710、LSD（先過 F 檢定）0.0498、Bonferroni 0.0369、Tukey 0.0499
+實驗 4：3 個處理（效果 0, 1.5, 0.5）、4 個集區（集區效果 SD = 2）、誤差 SD = 0.7
+  檢定力：RCBD 0.5574，忽略集區的單因子 0.0421
+實驗 5：半完成例題 6.2
+  SST = 50.917，SSTr = 18.167，SSB = 30.250，SSE = 2.500
+  RCBD F = 21.80（p = 0.0018）；忽略集區 F = 2.50（p = 0.1373）</pre>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 3 把組數從 5 改成 8。<strong>先預測</strong>：不做保護的 LSD，整體錯誤率會變成多少？<br>
+(b) 在實驗 4 把作業員之間的差異（集區效果的標準差）改成 0，RCBD 和單因子分析哪個檢定力高？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 8 組有 28 對，整體錯誤率會升到約 0.47（比較不是獨立的，所以低於 \(1 - 0.95^{28} \approx 0.76\)）。Tukey 仍是 0.05。</p>
+<p>(b) 單因子分析略高：集區沒有作用時，RCBD 白白損失了 \(b - 1\) 個誤差自由度。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>單因子 ANOVA 表？</summary><div class="body"><p>SST = SSTr + SSE；df：\(k-1\)、\(N-k\)、\(N-1\)；\(F = \text{MSTr}/\text{MSE} \sim F_{k-1, N-k}\)，右尾。</p></div></details>
+<details><summary>\(E[\text{MSTr}]\)？</summary><div class="body"><p>\(\sigma^2 + \sum n_i(\mu_i - \bar\mu)^2/(k-1)\)；\(E[\text{MSE}] = \sigma^2\)。</p></div></details>
+<details><summary>三種多重比較的臨界差距？</summary><div class="body"><p>LSD \(t_{\alpha/2}\sqrt{2\text{MSE}/n}\)；Bonferroni \(t_{\alpha/(2m)}\sqrt{2\text{MSE}/n}\)；Tukey \(q_{\alpha, k, N-k}\sqrt{\text{MSE}/n}\)。寬鬆到嚴格：LSD &lt; Tukey ≈ Bonferroni。</p></div></details>
+<details><summary>RCBD 和二因子的自由度？</summary><div class="body"><p>RCBD：處理 \(a-1\)、集區 \(b-1\)、誤差 \((a-1)(b-1)\)。二因子：\(a-1\)、\(b-1\)、\((a-1)(b-1)\)、誤差 \(ab(n-1)\)。</p></div></details>
+<details><summary>交互作用顯著時怎麼辦？</summary><div class="body"><p>不要只解讀主效果；分開比較每個水準下另一個因子的效果。交互作用圖線不平行。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能從原始資料或摘要統計量做單因子 ANOVA（完整例題、練習 3、風格題 1）。</li>
+<li>能填補殘缺的 ANOVA 表（半完成例題 6.1、風格題 2）。</li>
+<li>能做 Tukey、LSD、Bonferroni 並說出差別（完整例題、練習 4、5）。</li>
+<li>能分析 RCBD，並說明集區的好處（半完成例題 6.2、練習 6）。</li>
+<li>能讀二因子 ANOVA 表和交互作用圖（練習 7、8，風格題 3、4）。</li>
+<li>第 8 段四題，每題能在 20 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「實驗設計與變異數分析」一章（單因子 ANOVA、ANOVA 表、隨機集區設計、多個平均數的估計與 Bonferroni 區間）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 7 講迴歸（ANOVA 與平方和分解的關係）。</li>
+<li>StatProofBook：單因子 ANOVA 的平方和分解（<code>P/anova1-pss</code>）與 \(F\) 檢定（<code>P/anova1-f</code>），用來核對推導。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（61 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u10a.html">← U10-A</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-C（製作中）</span></nav>
+</main>
+</body>
+</html>
