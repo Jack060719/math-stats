@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U3 點估計：動差法、最大概似估計與 MSE</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u3">
+<nav class="topnav"><a href="u2.html">← U2</a><a href="../index.html">目錄</a><span class="muted">下一單元 U4（製作中）</span></nav>
+<h1>U3　點估計：動差法、最大概似估計與 MSE</h1>
+<p class="sub">預估 6 小時（進度表 W08–W10）．先修：U1、U2；Wackerly 的「估計」與「點估計的性質與方法」。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U1（不偏性）、U0-C（順序統計量）和微積分（取對數後微分）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　樣本變異數</p>
+<p>\(E[S^2] =\) <select class="in" data-a="σ²" data-h="U1 定理 1：除以 n − 1 才是不偏的。" aria-label="E[S^2]"><option value="">?</option><option>σ²</option><option>(n − 1)σ²/n</option><option>σ²/n</option></select>；
+\(\frac1n\sum(X_i - \bar X)^2\) 的期望值是 <select class="in" data-a="(n − 1)σ²/n" data-h="總平方和的期望值是 (n − 1)σ²。" aria-label="除以 n"><option value="">?</option><option>σ²</option><option>(n − 1)σ²/n</option><option>σ²/n</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(E\big[\sum(X_i - \bar X)^2\big] = (n-1)\sigma^2\)。除以 \(n\) 的版本是常態母體 \(\sigma^2\) 的 MLE（推導 4.2），它有偏誤。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　最大值的期望值</p>
+<p>\(X_1, \dots, X_4\) iid \(U(0, 10)\)。</p>
+<p class="eq">\(E[X_{(4)}] =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="8" data-h="nθ/(n + 1)。" style="width:4ch" aria-label="E[max]"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>U0-C 練習 7：\(E[X_{(n)}] = \frac{n}{n+1}\theta = \frac45 \times 10 = 8\)。這一單元會說 \(X_{(n)}\) 是 \(\theta\) 的 MLE，而且它低估 \(\theta\)。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　取對數後微分</p>
+<p>\(\ell(\theta) = n\ln\theta - \theta\sum x_i\)，\(n = 5\)、\(\sum x_i = 10\)。</p>
+<p class="eq">\(\ell'(\theta) = 0\) 的解 \(\theta =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.5|1/2" data-h="n/θ − Σx = 0。" style="width:5ch" aria-label="theta">
+\(\ell''(\theta)\) 的正負號 <select class="in" data-a="負" data-h="ℓ''(θ) = −n/θ²。" aria-label="二階導數"><option value="">?</option><option>正</option><option>負</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\theta = n/\sum x_i = 0.5\)；\(\ell'' = -n/\theta^2 &lt; 0\)，所以是最大值。這正是以「速率」\(\theta\) 寫的指數分配的 MLE。</p></div>
+
+<div class="task" id="r4"><p class="tl">回想 4　標準誤</p>
+<p>Bernoulli(\(p = 0.5\))，\(n = 25\)。</p>
+<p class="eq">\(\operatorname{Var}(\bar X) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.01" data-h="p(1 − p)/n。" style="width:5ch" aria-label="Var"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(0.25/25 = 0.01\)。不偏估計量的 MSE 就是它的變異數。</p></div>
+
+<div class="q" id="r5"><p class="qh">回想 5　證明（紙筆）</p>
+<p>\(-\ln U\)，\(U \sim U(0,1)\)，服從什麼分配？（U0-A）由此說明：若 \(X\) 的 pdf 是 \(\theta x^{\theta - 1}\)（\(0 &lt; x &lt; 1\)），\(-\ln X\) 服從什麼分配？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(-\ln U \sim \text{Exp}(1)\)。對 \(X\)：\(P(-\ln X &gt; y) = P(X &lt; e^{-y}) = (e^{-y})^\theta = e^{-\theta y}\)，所以 \(-\ln X \sim \text{Exp}(\text{平均 } 1/\theta)\)。</p>
+<p class="why">完整例題會用這個結果算 MLE 的偏誤：\(-\sum\ln X_i \sim \text{Gamma}(n, 1/\theta)\)（U0-C）。</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>前面的單元都是「參數已知，算機率」。統計的工作反過來：<strong>看到資料，猜參數</strong>。這一單元給出兩個一般方法：</p>
+<ul>
+<li><strong>動差法</strong>（method of moments）：讓樣本動差等於母體動差。簡單，但不一定好。</li>
+<li><strong>最大概似估計</strong>（maximum likelihood estimation, MLE）：找「讓這組資料最可能出現」的參數。中央工管每年都考 MLE 的推導，常常再問偏誤或分配；台科、北科會給數字算。</li>
+</ul>
+<p>以及評比估計量的標準：<strong>偏誤</strong>（bias）和<strong>均方誤差</strong>（mean squared error, MSE）。U5 會再加上 Cramér-Rao 下界。</p>
+<figure class="wide"><img src="../assets/fig/u3-lik.png" alt="五筆資料的概似函數和對數概似函數，兩條曲線都在 θ 約等於 2.5 的地方達到最大"><figcaption>完整例題的五筆資料：概似函數 \(L(\theta)\)（左）和對數概似 \(\ell(\theta) = \ln L(\theta)\)（右）。兩者在同一點 \(\hat\theta \approx 2.50\) 達到最大；取對數讓乘積變成加總，比較好微分。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+
+<h3>3.1 估計量的好壞</h3>
+<p class="key-p"><strong>定義 1</strong>：<strong>估計量</strong>（estimator）\(\hat\theta = \hat\theta(X_1, \dots, X_n)\) 是樣本的函數，是隨機變數；代入觀察值得到的數字叫<strong>估計值</strong>（estimate）。</p>
+<p class="key-p"><strong>定義 2</strong>：<strong>偏誤</strong> \(B(\hat\theta) = E[\hat\theta] - \theta\)；\(B = 0\) 稱為<strong>不偏</strong>（unbiased）。<strong>均方誤差</strong> \(\text{MSE}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big]\)。</p>
+<p class="key-p"><strong>定理 1（MSE 分解）</strong>：\(\text{MSE}(\hat\theta) = \operatorname{Var}(\hat\theta) + B(\hat\theta)^2\)。</p>
+<p class="key-p"><strong>定義 3</strong>：若 \(\hat\theta_n\) 機率收斂到 \(\theta\)，稱為<strong>一致</strong>（consistent）估計量。<strong>充分條件</strong>：\(\text{MSE}(\hat\theta_n) \to 0\)（由 Markov 不等式）。</p>
+
+<h3>3.2 動差法</h3>
+<p class="key-p"><strong>做法</strong>：有 \(k\) 個未知參數，就列 \(k\) 條方程式 \(E[X^j] = \frac1n\sum X_i^j\)（\(j = 1, \dots, k\)），解出參數。兩個參數時，第二條常改用「變異數 \(= \frac1n\sum(X_i - \bar X)^2\)」，代數比較簡單，結果一樣。</p>
+
+<h3>3.3 最大概似估計</h3>
+<p class="key-p"><strong>定義 4</strong>：<strong>概似函數</strong>（likelihood）\(L(\theta) = \prod_{i=1}^n f(x_i; \theta)\)（離散時用 pmf），把資料看成固定、\(\theta\) 看成變數。讓 \(L\) 最大的 \(\hat\theta\) 就是 <strong>MLE</strong>。</p>
+<p class="key-p"><strong>標準步驟</strong>：(1) 寫出 \(L(\theta)\)；(2) 取對數 \(\ell(\theta) = \ln L(\theta)\)；(3) 解 \(\ell'(\theta) = 0\)；(4) 確認是最大值（\(\ell'' &lt; 0\)，或看 \(\ell'\) 的正負變化）。</p>
+<p class="key-p"><strong>例外：支撐集合跟 \(\theta\) 有關</strong>（例如 \(U(0, \theta)\)、\(x \ge \theta\)）時，\(L(\theta)\) 在某處不連續，<strong>不能用微分</strong>。要直接看 \(L(\theta)\) 在哪裡最大（推導 4.3）。</p>
+<p class="key-p"><strong>定理 2（不變性，invariance）</strong>：\(\hat\theta\) 是 \(\theta\) 的 MLE，則 \(g(\hat\theta)\) 是 \(g(\theta)\) 的 MLE。</p>
+
+<div class="tw"><table>
+<tr><th>母體</th><th>MLE</th><th>不偏嗎？</th></tr>
+<tr><td>Bernoulli(\(p\))</td><td>\(\hat p = \bar X\)</td><td>是</td></tr>
+<tr><td>Poisson(\(\lambda\))</td><td>\(\hat\lambda = \bar X\)</td><td>是</td></tr>
+<tr><td>\(\text{Exp}(\beta)\)（平均 \(\beta\)）</td><td>\(\hat\beta = \bar X\)</td><td>是</td></tr>
+<tr><td>幾何(\(p\))，\(k \ge 1\)</td><td>\(\hat p = 1/\bar X\)</td><td>否</td></tr>
+<tr><td>\(N(\mu, \sigma^2)\)</td><td>\(\hat\mu = \bar X\)，\(\hat\sigma^2 = \frac1n\sum(X_i - \bar X)^2\)</td><td>\(\hat\mu\) 是，\(\hat\sigma^2\) 否</td></tr>
+<tr><td>\(U(0, \theta)\)</td><td>\(\hat\theta = X_{(n)}\)</td><td>否（\(\frac{n+1}{n}X_{(n)}\) 才是）</td></tr>
+</table></div>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>支撐集合跟 \(\theta\) 有關還去微分</strong>：\(U(0,\theta)\) 的 \(\ell'(\theta) = -n/\theta\) 永遠不等於 0，硬解會解不出來或解錯。</li>
+<li><strong>以為 MLE 一定不偏</strong>：MLE 常常有偏誤（\(\hat\sigma^2\)、\(X_{(n)}\)），只是偏誤隨 \(n\) 變大而消失。</li>
+<li><strong>以為不變性也保留不偏性</strong>：\(\bar X\) 對 \(\beta\) 不偏，但 \(e^{-2/\bar X}\) 對 \(e^{-2/\beta}\) 不是不偏的。</li>
+<li><strong>動差法的估計值不合理也照寫</strong>：動差估計可能落在參數空間外，或和資料矛盾（半完成例題 6.2）。考試時要檢查並說明。</li>
+<li><strong>指數分配的參數搞混</strong>：本講義用 Wackerly 的平均數 \(\beta\)（\(\hat\beta = \bar X\)）；若題目用速率 \(\lambda = 1/\beta\)，MLE 是 \(1/\bar X\)。先看清楚 pdf。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 MSE 分解（定理 1）</h3>
+<p>在 \(\hat\theta - \theta\) 裡加減 \(E[\hat\theta]\)：</p>
+$$\begin{aligned}E[(\hat\theta - \theta)^2] &= E\Big[\big((\hat\theta - E\hat\theta) + (E\hat\theta - \theta)\big)^2\Big] \\ &= \operatorname{Var}(\hat\theta) + 2(E\hat\theta - \theta)\,E[\hat\theta - E\hat\theta] + B^2.\end{aligned}$$
+<p class="why">中間項的 \(E[\hat\theta - E\hat\theta] = 0\)；\(E\hat\theta - \theta = B\) 是常數，可以拿出期望值外面。所以 \(\text{MSE} = \operatorname{Var} + B^2\)。∎</p>
+
+<h3>4.2 常態母體的 MLE（兩個參數）</h3>
+$$\ell(\mu, \sigma^2) = -\frac n2\ln(2\pi) - \frac n2\ln\sigma^2 - \frac{1}{2\sigma^2}\sum(x_i - \mu)^2.$$
+<p>對 \(\mu\) 偏微分：\(\frac{1}{\sigma^2}\sum(x_i - \mu) = 0 \Rightarrow \hat\mu = \bar x\)。</p>
+<p>對 \(\sigma^2\)（把 \(\sigma^2\) 當成一個變數 \(v\)）偏微分，代入 \(\hat\mu\)：</p>
+$$-\frac{n}{2v} + \frac{1}{2v^2}\sum(x_i - \bar x)^2 = 0 \ \Longrightarrow\ \hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2.$$
+<p class="why">對 \(v = \sigma^2\) 微分比對 \(\sigma\) 微分簡單；由不變性，\(\sigma\) 的 MLE 就是 \(\sqrt{\hat\sigma^2}\)，兩種做法結果一致。</p>
+<p>偏誤：\(E[\hat\sigma^2] = \frac{n-1}{n}\sigma^2\)，\(B = -\sigma^2/n \to 0\)。</p>
+
+<h3>4.3 \(U(0, \theta)\)：支撐集合跟參數有關</h3>
+<p>\(f(x; \theta) = 1/\theta\)，\(0 \le x \le \theta\)。概似函數：</p>
+$$L(\theta) = \prod_{i=1}^n \frac1\theta\,\mathbf 1\{x_i \le \theta\} = \begin{cases}\theta^{-n}, &amp; \theta \ge x_{(n)} \\ 0, &amp; \theta &lt; x_{(n)}\end{cases}$$
+<p class="why">每個 \(x_i \le \theta\) 等價於「最大的 \(x_{(n)} \le \theta\)」。\(\theta\) 小於最大值時，資料不可能出現，概似為 0。</p>
+<p>\(\theta \ge x_{(n)}\) 時 \(\theta^{-n}\) 遞減，所以最大值在左端點：<strong>\(\hat\theta = X_{(n)}\)</strong>。</p>
+<p><strong>比較三個估計量</strong>（用 U0-C 的 \(X_{(n)}\) 分配可以算出）：</p>
+<div class="tw"><table>
+<tr><th>估計量</th><th>偏誤</th><th>MSE</th></tr>
+<tr><td>動差法 \(2\bar X\)</td><td>0</td><td>\(\dfrac{\theta^2}{3n}\)</td></tr>
+<tr><td>MLE \(X_{(n)}\)</td><td>\(-\dfrac{\theta}{n+1}\)</td><td>\(\dfrac{2\theta^2}{(n+1)(n+2)}\)</td></tr>
+<tr><td>修正 \(\frac{n+1}{n}X_{(n)}\)</td><td>0</td><td>\(\dfrac{\theta^2}{n(n+2)}\)</td></tr>
+</table></div>
+<p>\(n \ge 3\) 時兩個用最大值的估計量都比 \(2\bar X\) 好：MSE 是 \(1/n^2\) 的量級，\(2\bar X\) 只有 \(1/n\)。有偏誤的 MLE 也可以比不偏的動差估計好，所以<strong>不偏不是唯一的標準</strong>。</p>
+<details class="fold th"><summary>先想一下：動差法 \(2\bar X\) 有什麼明顯的缺點？</summary><div class="body"><p>它可能比最大的觀察值還小。例如資料 1, 2, 9：\(2\bar X = 8 &lt; 9\)，但 \(\theta\) 不可能小於 9。動差法沒有用到「所有資料都 \(\le \theta\)」這個資訊，MLE 用到了。</p></div></details>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：\(f(x; \theta) = \theta x^{\theta - 1}\) 的動差估計與 MLE</h2>
+<p>某良率指標 \(X\) 的 pdf 為 \(f(x; \theta) = \theta x^{\theta - 1}\)，\(0 &lt; x &lt; 1\)，\(\theta &gt; 0\)。觀察到 \(n = 5\) 筆：0.35, 0.62, 0.78, 0.85, 0.94。<br>
+(a) 求 \(\theta\) 的動差估計量和估計值。(b) 求 MLE 和估計值。(c) 求 \(P(X &gt; \tfrac12)\) 的 MLE。(d) MLE 是否不偏？若否，修正成不偏。</p>
+
+<div class="work"><h4>步驟 1　(a) 動差法</h4>
+<p>\(E[X] = \int_0^1 x\cdot\theta x^{\theta-1}dx = \frac{\theta}{\theta + 1}\)。令它等於 \(\bar X\)：</p>
+$$\frac{\theta}{\theta + 1} = \bar X \ \Longrightarrow\ \tilde\theta = \frac{\bar X}{1 - \bar X}.$$
+<p>\(\bar x = 0.708\)，\(\tilde\theta = 0.708/0.292 \approx 2.42\)。</p></div>
+
+<div class="work"><h4>步驟 2　(b) MLE</h4>
+<p>支撐集合 \((0, 1)\) 和 \(\theta\) 無關，可以微分。</p>
+$$\ell(\theta) = n\ln\theta + (\theta - 1)\sum\ln x_i, \qquad \ell'(\theta) = \frac n\theta + \sum\ln x_i = 0.$$
+<p>\(\hat\theta = \dfrac{-n}{\sum\ln X_i}\)；\(\ell''(\theta) = -n/\theta^2 &lt; 0\)，確定是最大值。</p>
+<p>\(\sum\ln x_i \approx -2.0007\)，\(\hat\theta \approx 5/2.0007 \approx 2.50\)。</p></div>
+<details class="fold th"><summary>先想一下：兩個估計值不一樣，哪一個比較好？</summary><div class="body"><p>光看一組資料無法判斷，要比較兩個估計量的<strong>抽樣分配</strong>（偏誤、MSE）。第 9 段的模擬會顯示：\(\theta = 2\)、\(n = 5\) 時 MLE 的偏誤比較大，但兩者的 MSE 差不多；\(n\) 變大後 MLE 的 MSE 比較小。U5 會說明 MLE 在大樣本下是「最好」的。</p></div></details>
+
+<div class="work"><h4>步驟 3　(c) 不變性</h4>
+<p>\(P(X &gt; \tfrac12) = 1 - (\tfrac12)^\theta\)。由定理 2，它的 MLE 是 \(1 - 0.5^{2.50} \approx 0.823\)。</p></div>
+
+<div class="work"><h4>步驟 4　(d) 偏誤</h4>
+<p>由回想 5，\(-\ln X_i \sim \text{Exp}(\text{平均 } 1/\theta)\)，所以 \(Y = -\sum\ln X_i \sim \text{Gamma}(n, 1/\theta)\)（U0-C）。</p>
+$$E\Big[\frac1Y\Big] = \int_0^\infty \frac1y\cdot\frac{y^{n-1}e^{-y\theta}\theta^n}{\Gamma(n)}dy = \frac{\theta^n\,\Gamma(n-1)}{\Gamma(n)\,\theta^{n-1}} = \frac{\theta}{n-1}.$$
+<p class="why">被積函數是 \(\text{Gamma}(n-1, 1/\theta)\) 的核，用認核的技巧。需要 \(n &gt; 1\)。</p>
+<p>所以 \(E[\hat\theta] = nE[1/Y] = \frac{n}{n-1}\theta\)，<strong>高估</strong>。不偏的版本：\(\dfrac{n-1}{n}\hat\theta = \dfrac{-(n-1)}{\sum\ln X_i}\)，估計值 \(4/2.0007 \approx 2.00\)。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題是離散資料的 MLE 加不變性，第二題是支撐集合跟參數有關的情況。第二題留空的步驟比較多。</p>
+
+<h3>6.1　電路板瑕疵數（Poisson）</h3>
+<div class="work"><p>檢查 40 片電路板的瑕疵數：0 個的 12 片、1 個的 15 片、2 個的 8 片、3 個的 4 片、4 個的 1 片。假設瑕疵數 \(\sim \text{Poisson}(\lambda)\)。</p>
+<p><strong>步驟 1（已完成）</strong>：\(\ell(\lambda) = -n\lambda + \big(\sum x_i\big)\ln\lambda - \sum\ln(x_i!)\)，\(\ell'(\lambda) = -n + \frac{\sum x_i}{\lambda} = 0\)，所以 \(\hat\lambda = \bar X\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–4 換你做</p>
+<p class="eq">\(\sum x_i =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="47" data-h="0·12 + 1·15 + 2·8 + 3·4 + 4·1。" style="width:4ch" aria-label="總和">
+\(\hat\lambda =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.175" data-h="47/40。" style="width:6ch" aria-label="lambda">
+「一片沒有瑕疵」的機率的 MLE <input class="in" inputmode="decimal" autocomplete="off" data-a="0.309|0.3088" data-h="不變性：e^(−λ̂)。" style="width:6ch" aria-label="P0"></p>
+<p>\(e^{-\hat\lambda}\) 是 \(e^{-\lambda}\) 的不偏估計量嗎？<select class="in" data-a="不是" data-h="不變性不保留不偏性；e^(−x) 是凸函數，用 Jensen 不等式。" aria-label="不偏?"><option value="">?</option><option>是</option><option>不是</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\hat\lambda = 47/40 = 1.175\)，\(e^{-1.175} \approx 0.309\)。實際觀察到的比例 \(12/40 = 0.30\)，很接近，這是 Poisson 模型合理的一個跡象（U10-D 會正式檢定）。</p>
+<p>\(e^{-x}\) 是凸函數，由 Jensen 不等式 \(E[e^{-\hat\lambda}] &gt; e^{-E\hat\lambda} = e^{-\lambda}\)，所以會稍微高估。</p></div>
+
+<h3>6.2　平移指數分配</h3>
+<div class="work"><p>某設備開機後要經過一段最短時間 \(\theta\) 才會故障，故障時間的 pdf 為 \(f(x; \theta) = e^{-(x - \theta)}\)，\(x \ge \theta\)。觀察到 3.2, 2.5, 4.1, 2.9, 3.6。</p>
+<p><strong>步驟 1（已完成）</strong>：\(L(\theta) = e^{-\sum x_i + n\theta}\)，條件是所有 \(x_i \ge \theta\)，也就是 \(\theta \le x_{(1)}\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p>\(\theta \le x_{(1)}\) 時 \(L(\theta)\) 對 \(\theta\) <select class="in" data-a="遞增" data-h="e^(nθ) 隨 θ 變大而變大。" aria-label="單調性"><option value="">?</option><option>遞增</option><option>遞減</option></select>，所以 MLE 是 <select class="in" data-a="X₍₁₎" data-h="在允許範圍的右端點。" aria-label="MLE"><option value="">?</option><option>X̄</option><option>X₍₁₎</option><option>X₍ₙ₎</option><option>X̄ − 1</option></select>。</p>
+<p class="eq">MLE 估計值 <input class="in" inputmode="decimal" autocomplete="off" data-a="2.5" data-h="最小的觀察值。" style="width:5ch" aria-label="MLE 估計值">
+動差法：\(E[X] = \theta + 1\)，估計值 <input class="in" inputmode="decimal" autocomplete="off" data-a="2.26" data-h="x̄ − 1 = 3.26 − 1。" style="width:5ch" aria-label="動差估計值"></p>
+<p class="eq">\(X_{(1)} - \theta \sim \text{Exp}(\text{平均 } 1/n)\)，所以 \(E[X_{(1)}] = \theta +\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.2|1/5" data-h="n = 5，速率相加（U0-C 定理 8）。" style="width:5ch" aria-label="偏誤"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>MLE \(= x_{(1)} = 2.5\)；動差估計 \(= 2.26\)。這組資料的動差估計還合理（\(\le 2.5\)），但動差法<strong>不保證</strong>估計值 \(\le x_{(1)}\)。換一組資料 2.0, 2.1, 6.0：\(\bar x - 1 \approx 2.37\)，比最小的觀察值 2.0 還大；可是 \(\theta = 2.37\) 時不可能觀察到 2.0。MLE 用到了「所有 \(x_i \ge \theta\)」，不會有這個問題。</p>
+<p>每個 \(X_i - \theta \sim \text{Exp}(1)\)，最小值 \(\sim \text{Exp}(\text{平均 } 1/n)\)，所以 \(E[X_{(1)}] = \theta + 1/n\)，偏誤 \(1/n = 0.2\)。不偏修正：\(X_{(1)} - 1/n\)。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>題目沒有照方法排序。<strong>每題先判斷：支撐集合跟參數有沒有關？能不能微分？要不要用不變性？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>抽 200 個產品，有 30 個不良。求不良率 \(p\) 的 MLE，以及「勝算」\(p/(1-p)\) 的 MLE。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat p = 30/200 = 0.15\)。由不變性，勝算的 MLE 是 \(0.15/0.85 \approx 0.176\)。（U10-C 羅吉斯迴歸的係數就是在講勝算。）</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">易</span></p>
+<p>幾何分配 \(P(X = k) = (1-p)^{k-1}p\)，\(k \ge 1\)。觀察到 \(n\) 筆 \(x_1, \dots, x_n\)，求 \(p\) 的 MLE。若資料是 3, 1, 5, 2, 4，估計值是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\ell(p) = \big(\sum x_i - n\big)\ln(1-p) + n\ln p\)，\(\ell'(p) = -\frac{\sum x_i - n}{1-p} + \frac np = 0 \Rightarrow \hat p = \frac{n}{\sum x_i} = \frac1{\bar x}\)。資料：\(\bar x = 3\)，\(\hat p = 1/3\)。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">易</span><span class="tag">台科型</span></p>
+<p>六台機器的故障時間（小時）：12, 30, 7, 45, 21, 9，假設 \(\text{Exp}(\beta)\)（平均 \(\beta\)）。求 \(\beta\) 的 MLE，以及可靠度 \(R(10) = P(X &gt; 10)\) 的 MLE。\(\hat\beta\) 是否不偏？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat\beta = \bar x \approx 20.67\) 小時。\(R(10) = e^{-10/\beta}\)，MLE \(= e^{-10/20.67} \approx 0.616\)。\(E[\bar X] = \beta\)，所以 \(\hat\beta\) 不偏（但 \(\hat R(10)\) 不是）。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">易</span></p>
+<p>\(N(\mu_0, \sigma^2)\)，\(\mu_0\) <strong>已知</strong>。求 \(\sigma^2\) 的 MLE，並說明它是否不偏。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat\sigma^2 = \frac1n\sum(X_i - \mu_0)^2\)。\(E[(X_i - \mu_0)^2] = \sigma^2\)，所以不偏。和推導 4.2 的差別：這裡沒有用 \(\bar X\) 代替 \(\mu\)，沒有「用掉」自由度。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">中</span></p>
+<p>估計母體平均數 \(\mu\)，比較 \(\hat\mu_1 = \bar X\) 和 \(\hat\mu_2 = \frac{\sum X_i}{n+1}\)。求兩者的 MSE；什麼情況下 \(\hat\mu_2\) 比較好？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\text{MSE}_1 = \sigma^2/n\)。\(\hat\mu_2 = \frac{n}{n+1}\bar X\)：偏誤 \(-\frac{\mu}{n+1}\)，變異數 \(\frac{n\sigma^2}{(n+1)^2}\)，\(\text{MSE}_2 = \frac{n\sigma^2 + \mu^2}{(n+1)^2}\)。</p>
+<p>\(\text{MSE}_2 &lt; \text{MSE}_1 \iff \mu^2 &lt; \frac{(2n+1)\sigma^2}{n}\)，大約是 \(|\mu| &lt; \sqrt2\,\sigma\)。\(\mu\) 接近 0 時「往 0 縮」的估計量比較好。哪一個好要看未知的 \(\mu\)，所以 MSE 通常不能一致地比較。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6<span class="tag">中</span></p>
+<p>\(X_1, \dots, X_n\) iid \(U(\theta, \theta + 1)\)。求 \(\theta\) 的 MLE。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(L(\theta) = 1\)，條件是 \(\theta \le x_{(1)}\) 且 \(x_{(n)} \le \theta + 1\)，也就是 \(x_{(n)} - 1 \le \theta \le x_{(1)}\)。在這個區間內 \(L\) 都等於 1，所以 MLE <strong>不唯一</strong>：區間內任何值都是。常見的選法是區間中點 \(\frac{x_{(1)} + x_{(n)} - 1}{2}\)。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">練習 7<span class="tag">中</span></p>
+<p>\(\text{Gamma}(\alpha, \beta)\) 兩個參數都未知。求動差估計量。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(E[X] = \alpha\beta\)、\(\operatorname{Var}(X) = \alpha\beta^2\)。令 \(\alpha\beta = \bar X\)、\(\alpha\beta^2 = \hat\sigma^2 = \frac1n\sum(X_i - \bar X)^2\)：\(\tilde\beta = \hat\sigma^2/\bar X\)，\(\tilde\alpha = \bar X^2/\hat\sigma^2\)。（Gamma 的 MLE 沒有公式解，要數值計算，所以考試常考動差法。）</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">練習 8<span class="tag">中</span></p>
+<p>\(f(x; \theta) = 2x/\theta^2\)，\(0 &lt; x &lt; \theta\)。求 \(\theta\) 的動差估計量和 MLE。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(E[X] = \int_0^\theta \frac{2x^2}{\theta^2}dx = \frac{2\theta}{3}\)，動差估計 \(\tilde\theta = \frac32\bar X\)。</p>
+<p>\(L(\theta) = \frac{2^n\prod x_i}{\theta^{2n}}\)，\(\theta \ge x_{(n)}\)，遞減，所以 MLE \(= X_{(n)}\)。</p>
+</div></details></div>
+
+<div class="q" id="p9"><p class="qh">練習 9　是非題<span class="tag">易</span></p>
+<p>(a) MLE 一定是不偏估計量。<br>(b) MSE 小的估計量一定是不偏的。<br>(c) \(\hat\theta\) 是 \(\theta\) 的 MLE，則 \(\hat\theta^2\) 是 \(\theta^2\) 的 MLE。<br>(d) \(\hat\theta\) 是 \(\theta\) 的不偏估計量，則 \(\hat\theta^2\) 是 \(\theta^2\) 的不偏估計量。<br>(e) MSE 趨近 0 的估計量是一致的。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>。(b) <strong>錯</strong>（推導 4.3）。(c) <strong>對</strong>（不變性）。(d) <strong>錯</strong>：\(E[\hat\theta^2] = \operatorname{Var}(\hat\theta) + \theta^2 &gt; \theta^2\)。(e) <strong>對</strong>。</p>
+</div></details></div>
+
+<div class="q" id="p10"><p class="qh">練習 10　證明<span class="tag exam">考研難度</span></p>
+<p>Rayleigh 分配 \(f(x; \theta) = \frac{x}{\theta}e^{-x^2/(2\theta)}\)，\(x &gt; 0\)。<br>(a) 求 \(\theta\) 的 MLE。(b) 證明它不偏，並求它的變異數。（提示：先求 \(X^2\) 的分配。）</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(\ell(\theta) = \sum\ln x_i - n\ln\theta - \frac{\sum x_i^2}{2\theta}\)，\(\ell' = -\frac n\theta + \frac{\sum x_i^2}{2\theta^2} = 0 \Rightarrow \hat\theta = \frac{\sum X_i^2}{2n}\)。</p>
+<p>(b) 令 \(W = X^2\)：\(P(W &gt; w) = P(X &gt; \sqrt w) = e^{-w/(2\theta)}\)，所以 \(X^2 \sim \text{Exp}(2\theta)\)。\(E[\hat\theta] = \frac{n \cdot 2\theta}{2n} = \theta\)，不偏；\(\operatorname{Var}(\hat\theta) = \frac{n(2\theta)^2}{4n^2} = \frac{\theta^2}{n}\)。評分重點：\(X^2\) 的分配要推導（CDF 法），不能直接寫。U5 會證明 \(\theta^2/n\) 正好是 Cramér-Rao 下界。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，模仿各校的出題風格，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：MLE 推導，接著用變數變換求估計量的分配。</p>
+<p>\(X_1, \dots, X_n\) iid，pdf \(f(x; \theta) = \theta(1 + x)^{-(\theta + 1)}\)，\(x &gt; 0\)，\(\theta &gt; 0\)。<br>
+(a)（6 分）求 \(\theta\) 的 MLE \(\hat\theta\)。<br>
+(b)（6 分）求 \(Y = \ln(1 + X)\) 的分配。<br>
+(c)（8 分）求 \(E[\hat\theta]\)；\(\hat\theta\) 是否不偏？若否，寫出 \(\theta\) 的一個不偏估計量。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(\ell = n\ln\theta - (\theta + 1)\sum\ln(1 + x_i)\)，\(\ell' = \frac n\theta - \sum\ln(1 + x_i) = 0\)：\(\hat\theta = \dfrac{n}{\sum\ln(1 + X_i)}\)。\(\ell'' = -n/\theta^2 &lt; 0\)。</p>
+<p>(b) \(P(Y &gt; y) = P(X &gt; e^y - 1) = \int_{e^y - 1}^\infty \theta(1+x)^{-\theta-1}dx = (e^y)^{-\theta} = e^{-\theta y}\)，所以 \(Y \sim \text{Exp}(\text{平均 } 1/\theta)\)。</p>
+<p>(c) \(T = \sum Y_i \sim \text{Gamma}(n, 1/\theta)\)，和完整例題步驟 4 相同的計算：\(E[1/T] = \frac{\theta}{n-1}\)，\(E[\hat\theta] = \frac{n\theta}{n-1}\)，有偏誤。不偏估計量：\(\frac{n-1}{\sum\ln(1 + X_i)}\)（\(n \ge 2\)）。評分重點：(b) 要寫出 CDF 法的過程；(c) 的認核。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：離散的 pmf 表帶一個參數，給次數資料，動差法和 MLE 都要算。</p>
+<p>\(X\) 的 pmf：\(P(X = 0) = \theta\)，\(P(X = 1) = 2\theta\)，\(P(X = 2) = 1 - 3\theta\)，\(0 &lt; \theta &lt; \frac13\)。抽 20 個，0 出現 3 次、1 出現 5 次、2 出現 12 次。<br>
+(1)（7%）求 \(\theta\) 的動差估計值。<br>
+(2)（8%）求 \(\theta\) 的最大概似估計值。</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) \(E[X] = 2\theta + 2(1 - 3\theta) = 2 - 4\theta\)。\(\bar x = (5 + 24)/20 = 1.45\)，\(\tilde\theta = (2 - 1.45)/4 = 0.1375\)。</p>
+<p>(2) \(L(\theta) = \theta^3(2\theta)^5(1 - 3\theta)^{12} \propto \theta^8(1 - 3\theta)^{12}\)。\(\ell' = \frac8\theta - \frac{36}{1 - 3\theta} = 0 \Rightarrow 8 - 24\theta = 36\theta \Rightarrow \hat\theta = \frac{2}{15} \approx 0.1333\)。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">風格特徵：英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> Two estimators of \(\theta\) have the following properties: \(\hat\theta_1\) is unbiased with variance 4; \(\hat\theta_2\) has bias 1 and variance 2. Which statement is correct?<br>
+(A) \(\hat\theta_1\) is better because it is unbiased.<br>
+(B) \(\hat\theta_2\) has the smaller mean squared error.<br>
+(C) Both have the same mean squared error.<br>
+(D) \(\hat\theta_2\) cannot be consistent because it is biased.<br>
+(E) The MSE cannot be compared without knowing \(\theta\).</p>
+<p><strong>(2)</strong> For a random sample from \(U(0, \theta)\), the maximum likelihood estimator of \(\theta\) is:<br>
+(A) \(2\bar X\)　(B) \(\bar X\)　(C) the sample maximum　(D) the sample median　(E) \(\frac{n+1}{n}\) times the sample minimum</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>。\(\text{MSE}_1 = 4\)，\(\text{MSE}_2 = 2 + 1^2 = 3\)。(D) 錯：偏誤可以隨 \(n\) 消失，題目只描述一個固定的 \(n\)。</p>
+<p>(2) <strong>(C)</strong>。(A) 是動差估計量。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u3_estimation.py" download><code>sims/u3_estimation.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u3_estimation.py</pre>
+<p>程式會印出每個實驗的偏誤、MSE 和理論值的比較。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：U(0, 10)，n = 10
+  2X̄                    偏誤 +0.0041（理論 +0.0000）  MSE 3.3418（理論 3.3333）
+  X(n)（MLE）              偏誤 -0.9085（理論 -0.9091）  MSE 1.5137（理論 1.5152）
+  (n+1)/n X(n)           偏誤 +0.0006（理論 +0.0000）  MSE 0.8329（理論 0.8333）
+實驗 2：f(x) = θx^(θ−1)，θ = 2
+  n = 5
+  動差法 X̄/(1−X̄)          偏誤 +0.3955  MSE 2.2953
+  MLE −n/Σln X           偏誤 +0.5058（理論 +0.5000）  MSE 2.3809
+  不偏版 −(n−1)/Σln X       偏誤 +0.0046（理論 +0.0000）  MSE 1.3601
+    MSE 比值 動差/MLE = 0.964
+  n = 50
+  動差法 X̄/(1−X̄)          偏誤 +0.0301  MSE 0.0970
+  MLE −n/Σln X           偏誤 +0.0403（理論 +0.0408）  MSE 0.0882
+  不偏版 −(n−1)/Σln X       偏誤 -0.0005（理論 +0.0000）  MSE 0.0832
+    MSE 比值 動差/MLE = 1.100
+  完整例題資料：x̄ = 0.708，動差估計 2.425，Σln x = -2.0007，MLE 2.499，不偏版 1.999，P(X &gt; 1/2) 的 MLE 0.823
+實驗 3：Poisson(λ = 3)，e^(−λ̂) 的偏誤
+  n =   5：E[λ̂] = 3.0000（理論 3）；E[e^(−λ̂)] = 0.0660（精確 0.0659），e^(−3) = 0.0498，偏誤 +0.0162
+  n = 100：E[λ̂] = 2.9996（理論 3）；E[e^(−λ̂)] = 0.0506（精確 0.0505），e^(−3) = 0.0498，偏誤 +0.0008
+  半完成例題資料：λ̂ = 1.175，e^(−λ̂) = 0.3088，觀察比例 0.300
+實驗 4：平移指數 θ = 2.4，n = 5
+  X(1)（MLE）              偏誤 +0.2005（理論 +0.2000）  MSE 0.0804（理論 0.0800）
+  X̄ − 1（動差法）            偏誤 +0.0001（理論 +0.0000）  MSE 0.1999（理論 0.2000）
+  動差估計大於最小觀察值（不可能的 θ）的比例：0.2648
+實驗 5：N(0, 4)，n = 5 的 σ² 估計
+  MLE（除以 n）              偏誤 -0.8043（理論 -0.8000）  MSE 5.7597
+  S²（除以 n−1）             偏誤 -0.0054（理論 +0.0000）  MSE 7.9888（理論 8.0000）</pre>
+<figure class="wide"><img src="../assets/fig/u3-unif.png" alt="U(0,10) n=10 時三個估計量的抽樣分配：2X̄ 很分散，X(n) 集中但偏低，修正後的版本集中在 10"><figcaption>\(U(0, 10)\)、\(n = 10\)，重複二十萬次。\(2\bar X\)（不偏但很分散）、\(X_{(n)}\)（偏低但集中）、\(\frac{n+1}{n}X_{(n)}\)（不偏又集中）。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 2 把 \(n\) 改成 50。<strong>先預測</strong>：MLE 和動差估計的 MSE 比值會變大還是變小？<br>
+(b) 在實驗 1 把 \(n\) 從 10 改成 2。三個估計量的 MSE 誰最小？和推導 4.3 的表一致嗎？<br>
+(c) 在實驗 3 用 \(\lambda = 3\) 檢查 \(e^{-\hat\lambda}\) 的偏誤，\(n = 5\) 和 \(n = 100\) 各是多少？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 動差估計的 MSE 會比 MLE 大（比值大於 1），MLE 在大樣本下比較有效率（U5）。</p>
+<p>(b) \(n = 2\)：\(2\bar X\) 和 \(X_{(n)}\) 的 MSE 都是 \(\theta^2/6\)，修正版是 \(\theta^2/8\)，最小。\(n = 3\) 起 \(X_{(n)}\) 也比 \(2\bar X\) 好。（\(n = 1\) 時三者的 MSE 都是 \(\theta^2/3\)。）和推導 4.3 的表一致。</p>
+<p>(c) \(n = 5\) 時偏誤約 \(+0.016\)（\(e^{-3} \approx 0.050\)）；\(n = 100\) 時幾乎為 0。精確值 \(E[e^{-\hat\lambda}] = e^{-n\lambda(1 - e^{-1/n})}\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>偏誤、MSE、一致性？</summary><div class="body"><p>\(B = E\hat\theta - \theta\)；\(\text{MSE} = \operatorname{Var} + B^2\)；MSE \(\to 0\) ⇒ 一致。</p></div></details>
+<details><summary>動差法的步驟？</summary><div class="body"><p>\(k\) 個參數列 \(k\) 條 \(E[X^j] = \frac1n\sum X_i^j\)。兩個參數時第二條用變異數 \(= \frac1n\sum(X_i - \bar X)^2\)。檢查估計值合不合理。</p></div></details>
+<details><summary>MLE 的步驟和例外？</summary><div class="body"><p>\(L\) → \(\ell = \ln L\) → \(\ell' = 0\) → 檢查最大。支撐集合跟 \(\theta\) 有關：不能微分，直接看 \(L\) 的形狀，答案通常是 \(X_{(1)}\) 或 \(X_{(n)}\)。</p></div></details>
+<details><summary>常見 MLE？</summary><div class="body"><p>Bernoulli、Poisson、指數(平均 \(\beta\))：\(\bar X\)。幾何：\(1/\bar X\)。常態：\(\bar X\)、\(\frac1n\sum(X_i - \bar X)^2\)。\(U(0,\theta)\)：\(X_{(n)}\)。\(\theta x^{\theta-1}\)：\(-n/\sum\ln X_i\)。</p></div></details>
+<details><summary>不變性的注意事項？</summary><div class="body"><p>\(g(\hat\theta)\) 是 \(g(\theta)\) 的 MLE，但不保留不偏性。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能寫出 MLE 的四個步驟，並在連續、離散、兩個參數的情況下做出來（完整例題、推導 4.2、風格題 2）。</li>
+<li>遇到支撐集合跟參數有關，能不微分而找出 MLE（推導 4.3、半完成例題 6.2）。</li>
+<li>能用動差法估計一個或兩個參數，並檢查結果合不合理（練習 7）。</li>
+<li>能證明 \(\text{MSE} = \operatorname{Var} + B^2\)，並用它比較估計量（練習 5）。</li>
+<li>能用變數變換和認核求 MLE 的期望值，並修正成不偏（完整例題步驟 4、風格題 1）。</li>
+<li>第 8 段三題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「估計」一章（偏誤、均方誤差、常見的不偏估計量）；「點估計的性質與方法」一章（一致性、動差法、最大概似法）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：第 6 章概似推論（6.1 概似函數、6.2 最大概似估計、6.3 基於 MLE 的推論）。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：8.1 最大概似估計、8.2 MLE 的性質。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：最大概似估計、動差法的講義。</li>
+<li>StatProofBook：<a href="https://statproofbook.github.io/P/ug-mle.html">常態分配的 MLE</a>、<a href="https://statproofbook.github.io/P/poiss-mle.html">Poisson 分配的 MLE</a>。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（62 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u2.html">← U2</a><a href="../index.html">目錄</a><span class="muted">下一單元 U4（製作中）</span></nav>
+</main>
+</body>
+</html>
