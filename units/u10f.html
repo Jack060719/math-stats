@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U10-F 研究設計、報表判讀與管制圖</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u10f">
+<nav class="topnav"><a href="u10e.html">← U10-E</a><a href="../index.html">目錄</a><span class="muted">最後一個單元</span></nav>
+<h1>U10-F　研究設計、報表判讀與管制圖</h1>
+<p class="sub">預估 4 小時（進度表 W25）．先修：U10-B、U10-C。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。<br>
+<strong>題目格式</strong>：這一單元的練習題和風格題全部是<strong>台大工工所格式的英文單選題</strong>（五個選項），每題附中文重點解析（見 DECISIONS.md 決定 2）。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U6（標準誤和信賴區間）、U7（型一錯誤）、U10-C（迴歸輸出）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　標準差 vs 標準誤</p>
+<p class="eq">\(n = 25\)，\(s = 10\)。平均數的標準誤 \(= s/\sqrt n =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2" data-h="10/5。" style="width:4ch" aria-label="SE">，95% 信賴區間的半寬 \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3.92|4.0|4|3.96" data-h="約 1.96 × SE（嚴格用 t₀.₀₂₅,₂₄ = 2.064 得 4.13）。" style="width:5ch" aria-label="CI"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>SE = 2，95% 區間半寬約 4。同一組資料的誤差線可以畫成 SD（10）、SE（2）或 95% CI（約 4），長度差很多。讀圖第一件事：看圖說明寫的是哪一種。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　\(3\sigma\) 外的機率</p>
+<p class="eq">\(Z \sim N(0, 1)\)，\(P(|Z| &gt; 3) \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.0027|0.003|0.00270" data-h="2 × 0.00135。" style="width:7ch" aria-label="p"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>0.0027。管制圖的 \(3\sigma\) 界限就是「型一錯誤 0.0027 的雙尾檢定」：製程沒變時，平均每 \(1/0.0027 \approx 370\) 個樣本才會誤報一次。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　迴歸係數</p>
+<p>複迴歸裡 \(x_1\) 的係數 0.65，解讀時一定要加上 <select class="in" data-a="其他變數固定" data-h="U10-C 3.4。" aria-label="條件"><option value="">?</option><option>其他變數固定</option><option>x₁ 造成 y 改變</option><option>R² 夠高</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>係數只是「其他變數固定時」的關聯。要說「造成」，需要隨機分派的實驗（第 3 段）。</p></div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<ul>
+<li><strong>台大工工所</strong>的統計是英文選擇題，大量考「讀研究摘要、迴歸表、ANOVA 表、誤差線圖，判斷敘述對錯」，以及「該用哪種方法」。這一單元把前面各單元的判讀能力集中練習。</li>
+<li><strong>中央 113 年考過 \(\bar x\) 管制圖</strong>的管制界限和判讀。</li>
+<li>研究設計（相關與因果、隨機分派）是所有應用統計的底層邏輯。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u10f-xbar.png" alt="x-bar 管制圖：前 15 組在管制界限內，第 16 組起製程平均上移，之後連續在中心線以上，第 25 組超出上管制界限"><figcaption>\(\bar x\) 管制圖（第 9 段模擬）。前 15 組製程穩定；第 16 組起平均上移 \(1\sigma\)。之後連續 10 組都在中心線以上，到第 23 組就觸發「連續 8 點同側」的規則；要等到第 25 組才有一點超出上管制界限（紅點）。型態規則比單看界限更早發現偏移。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>重點觀念</h2>
+
+<h3>3.1 實驗 vs 觀察研究</h3>
+<div class="tw"><table>
+<tr><th></th><th>實驗（experiment）</th><th>觀察研究（observational study）</th></tr>
+<tr><td>處理怎麼來</td><td>研究者<strong>隨機分派</strong>（random assignment）</td><td>受試者自己決定或本來就是那樣</td></tr>
+<tr><td>能推論因果嗎</td><td>可以（隨機分派平衡了干擾因子）</td><td>不行，只能說有關聯</td></tr>
+</table></div>
+<ul>
+<li><strong>干擾變數</strong>（confounding variable）：同時影響處理和結果的變數。例：喝咖啡和心臟病有關，但吸菸者比較常喝咖啡。</li>
+<li><strong>隨機抽樣</strong>（random sampling）決定結果能不能推廣到母體；<strong>隨機分派</strong>決定能不能推論因果。兩者是不同的事。</li>
+<li><strong>Simpson 悖論</strong>：每一層的比較方向和合併後的方向相反，原因是分層變數同時和處理、結果有關（半完成例題 6.1）。</li>
+<li>實驗設計三原則：<strong>隨機化</strong>、<strong>重複</strong>（replication）、<strong>集區</strong>（blocking，U10-B）。另外常用<strong>對照組</strong>和<strong>盲化</strong>。</li>
+</ul>
+
+<h3>3.2 讀圖表</h3>
+<ul>
+<li><strong>誤差線</strong>：先確認是 SD、SE 還是 95% CI。SD 描述資料的散布；SE 和 CI 描述平均數的不確定性。</li>
+<li>兩組的 <strong>95% CI 不重疊</strong> → 差異在 5% 水準顯著。<strong>重疊</strong> → <strong>不一定</strong>不顯著（重疊不多時仍可能顯著，第 9 段）。<strong>SE 線</strong>不重疊 → 不一定顯著。</li>
+<li><strong>迴歸表</strong>：係數、標準誤、\(t\)、p 值、\(R^2\)、調整後 \(R^2\)、整體 \(F\)（U10-C）。</li>
+<li><strong>ANOVA 表</strong>：自由度對得上組數和樣本數嗎？\(F\) 是 MS 的比嗎？（U10-B）</li>
+<li><strong>統計顯著 ≠ 實務重要</strong>：樣本很大時，微小的差異也會顯著；要看效果大小和信賴區間。</li>
+</ul>
+
+<h3>3.3 選擇分析方法</h3>
+<div class="tw"><table>
+<tr><th>反應變數</th><th>解釋變數</th><th>方法</th></tr>
+<tr><td>數值</td><td>兩組（獨立 / 配對）</td><td>兩樣本 \(t\) / 配對 \(t\)（U10-A）</td></tr>
+<tr><td>數值</td><td>三組以上；兩個因子</td><td>單因子 / 二因子 ANOVA（U10-B）</td></tr>
+<tr><td>數值</td><td>數值（可加類別）</td><td>迴歸（U10-C）</td></tr>
+<tr><td>0/1</td><td>數值</td><td>羅吉斯迴歸（U10-C）</td></tr>
+<tr><td>類別</td><td>類別</td><td>卡方獨立性 / 齊一性（U10-D）</td></tr>
+<tr><td>數值但偏斜、小樣本、序位</td><td>同上</td><td>無母數方法（U10-E）</td></tr>
+</table></div>
+
+<h3>3.4 \(\bar x\) 管制圖</h3>
+<p>每隔一段時間抽一組 \(n\) 個，畫各組平均 \(\bar x\)。</p>
+<p class="key-p"><strong>管制界限</strong>：\(\mu, \sigma\) 已知時 \(\mu \pm 3\sigma/\sqrt n\)；用資料估計時（\(k\) 組，每組全距 \(R\)）</p>
+$$\text{UCL} = \bar{\bar x} + A_2\bar R, \qquad \text{CL} = \bar{\bar x}, \qquad \text{LCL} = \bar{\bar x} - A_2\bar R,$$
+<p>\(A_2 = \frac{3}{d_2\sqrt n}\)（\(\hat\sigma = \bar R/d_2\)）。\(n = 4\)：\(A_2 = 0.729\)、\(d_2 = 2.059\)；\(n = 5\)：\(A_2 = 0.577\)、\(d_2 = 2.326\)。</p>
+<p class="key-p"><strong>判讀</strong>：有點超出管制界限，或出現非隨機的型態（例如連續 8 點在中心線同一側），就判定<strong>失控</strong>，要找特殊原因。</p>
+<p class="key-p"><strong>平均連串長度</strong>（ARL）：每一點超出界限的機率是 \(p\) 時，\(\text{ARL} = 1/p\)。製程穩定時 \(p = 0.0027\)，\(\text{ARL}_0 \approx 370\)。</p>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>觀察研究的結論寫成因果</strong>。</li>
+<li><strong>把隨機抽樣當成隨機分派</strong>。</li>
+<li><strong>95% CI 重疊就說「沒有顯著差異」</strong>。</li>
+<li><strong>管制界限和規格界限搞混</strong>：管制界限來自製程本身的變異，規格界限是顧客的要求。</li>
+<li><strong>管制界限用個別值的 \(\sigma\)</strong>：\(\bar x\) 圖要用 \(\sigma/\sqrt n\)。</li>
+<li><strong>只看 p 值不看效果大小</strong>。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+<h3>4.1 管制圖的偵測機率</h3>
+<p>管制界限 \(\mu_0 \pm 3\sigma/\sqrt n\)。製程平均移到 \(\mu_0 + \delta\sigma\) 時，一組平均超出界限的機率</p>
+$$p = P\Big(Z &gt; 3 - \delta\sqrt n\Big) + P\Big(Z &lt; -3 - \delta\sqrt n\Big).$$
+<p>\(\delta = 1\)、\(n = 5\)：\(p = P(Z &gt; 0.764) + P(Z &lt; -5.24) \approx 0.222\)，\(\text{ARL}_1 = 4.5\)：平均要 4 到 5 組才發現。這就是 U7 的檢定力公式（雙尾版）。</p>
+<details class="fold th"><summary>先想一下：為什麼不用 \(2\sigma\) 界限，比較快抓到偏移？</summary><div class="body"><p>\(2\sigma\) 界限的誤報率是 0.0455，\(\text{ARL}_0 \approx 22\)：製程沒問題時，平均每 22 組就誤報一次，現場人員很快就不理警報了。\(3\sigma\) 是在誤報（型一錯誤）和漏報（型二錯誤）之間的取捨。</p></div></details>
+
+<h3>4.2 \(\bar R/d_2\) 估計 \(\sigma\)</h3>
+<p>常態樣本的全距 \(R\) 滿足 \(E[R] = d_2\sigma\)，\(d_2\) 只依賴 \(n\)。所以 \(\hat\sigma = \bar R/d_2\) 是 \(\sigma\) 的不偏估計（第 9 段模擬核對 \(d_2\)）。代入 \(\bar{\bar x} \pm 3\hat\sigma/\sqrt n\) 就是 \(\bar{\bar x} \pm A_2\bar R\)。</p>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：充填重量的 \(\bar x\) 管制圖</h2>
+<p>某產線每小時抽 5 個測重量，20 組資料得 \(\bar{\bar x} = 50.2\) 公克、\(\bar R = 4.1\) 公克。(a) 求 \(\bar x\) 圖的管制界限。(b) 估計製程標準差。(c) 接下來 5 組的平均是 51.0, 52.1, 49.5, 52.8, 51.9，製程是否在管制內？(d) 製程平均若上移 \(1\sigma\)，平均要幾組才會發現？</p>
+
+<div class="work"><h4>步驟 1　(a) 管制界限</h4>
+<p>\(n = 5\)，\(A_2 = 0.577\)。\(A_2\bar R = 2.366\)。UCL = 52.57，CL = 50.2，LCL = 47.83。</p></div>
+<div class="work"><h4>步驟 2　(b) \(\hat\sigma\)</h4>
+<p>\(\hat\sigma = \bar R/d_2 = 4.1/2.326 = 1.763\)。驗算：\(3\hat\sigma/\sqrt5 = 2.365\)，和 \(A_2\bar R\) 一致。</p></div>
+<div class="work"><h4>步驟 3　(c) 判讀</h4>
+<p>第 4 組 52.8 &gt; 52.57，<strong>失控</strong>，要停機找原因。而且 5 組裡有 4 組在中心線以上，值得注意（但還沒到連續 8 點的規則）。</p></div>
+<div class="work"><h4>步驟 4　(d) ARL</h4>
+<p>推導 4.1：\(p = 0.222\)，\(\text{ARL}_1 = 4.5\) 組。</p>
+<p class="why">想更快偵測小偏移：加大 \(n\)（\(\delta\sqrt n\) 變大），或使用 CUSUM、EWMA 管制圖（不在考試範圍）。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+
+<h3>6.1　Simpson 悖論</h3>
+<div class="work"><p>Two machines process easy and hard jobs. Success counts:</p>
+<div class="tw"><table>
+<tr><th></th><th>Easy jobs</th><th>Hard jobs</th><th>Total</th></tr>
+<tr><th>Machine A</th><td>90 / 100</td><td>120 / 200</td><td>210 / 300</td></tr>
+<tr><th>Machine B</th><td>170 / 200</td><td>50 / 100</td><td>220 / 300</td></tr>
+</table></div>
+<p><strong>步驟 1（已完成）</strong>：A 的成功率：簡單 90%、困難 60%；B：簡單 85%、困難 50%。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p class="eq">合併後 A 的成功率 \(=\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.70|0.7|70" data-h="210/300。" style="width:5ch" aria-label="A">，B \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.733|0.73|73.3" data-h="220/300。" style="width:5ch" aria-label="B"></p>
+<p>哪台機器比較好？<select class="in" data-a="A：兩種工作都比較好" data-h="分層比較才公平。" aria-label="結論"><option value="">?</option><option>A：兩種工作都比較好</option><option>B：合併成功率比較高</option><option>無法判斷</option></select>。造成悖論的原因是 <select class="in" data-a="A 處理比較多困難工作" data-h="A 有 2/3 是困難工作，B 只有 1/3。" aria-label="原因"><option value="">?</option><option>A 處理比較多困難工作</option><option>樣本數不夠</option><option>B 的機器比較新</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>合併 A 70%、B 73.3%，B 看起來比較好；但每一種工作 A 都比較好。工作難度是干擾變數：它同時影響「分到哪台機器」和「成功率」。結論：A 比較好；比較時要控制干擾變數。</p></div>
+
+<h3>6.2　讀一段研究摘要</h3>
+<div class="work"><p><em>"A survey of 2,000 employees found that those who attended the voluntary training program had 12% higher productivity (p &lt; 0.001)."</em></p></div>
+<div class="task" id="s2"><p class="tl">判斷</p>
+<p>這是 <select class="in" data-a="觀察研究" data-h="員工自己決定要不要參加。" aria-label="類型"><option value="">?</option><option>實驗</option><option>觀察研究</option></select>。能不能說「訓練使生產力提高 12%」？<select class="in" data-a="不能，可能有自我選擇的干擾" data-h="積極的人比較會報名，也比較有生產力。" aria-label="因果"><option value="">?</option><option>可以，p 值很小</option><option>不能，可能有自我選擇的干擾</option><option>可以，樣本很大</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>自願參加 = 自我選擇（self-selection），動機強的員工本來就比較有生產力。p 值小只表示「差異不太可能是隨機誤差」，不代表差異來自訓練。要推因果，應隨機分派員工到訓練組和對照組。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題（英文單選，附中文解析）</h2>
+
+<div class="q" id="p1"><p class="qh">Practice 1<span class="tag">易</span></p>
+<p>Researchers randomly assign 60 machines to a new lubricant or the standard one and find that the new lubricant reduces wear (p = 0.01). Which conclusion is best supported?<br>
+(A) The new lubricant is associated with less wear, but causation cannot be inferred.<br>
+(B) The new lubricant causes less wear for machines like those in the study.<br>
+(C) The result applies to all machines in the world.<br>
+(D) There is a 1% chance that the lubricant has no effect.<br>
+(E) The study is observational.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(B)</strong>。隨機分派 → 可以推因果。(C) 能不能推廣看抽樣方式；(D) p 值的錯誤解讀；(E) 是實驗。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">Practice 2<span class="tag">易</span></p>
+<p>A bar chart shows two group means with error bars, and the caption says "error bars are ±1 SD". Which statement is correct?<br>
+(A) Non-overlapping bars prove a significant difference.<br>
+(B) The bars show the spread of individual observations, not the precision of the means.<br>
+(C) The bars are 95% confidence intervals.<br>
+(D) Longer bars mean larger sample sizes.<br>
+(E) The bars would shrink as the sample size increases.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(B)</strong>。SD 描述資料的散布，不會隨 \(n\) 變小（(E) 說的是 SE）。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">Practice 3<span class="tag">中</span></p>
+<p>Two groups' 95% confidence intervals for the mean overlap slightly. Which is true?<br>
+(A) The difference is definitely not significant at the 5% level.<br>
+(B) The difference may still be significant at the 5% level.<br>
+(C) The two population means are equal.<br>
+(D) The sample sizes must be small.<br>
+(E) A paired t-test is required.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(B)</strong>。差的標準誤是 \(\sqrt{SE_1^2 + SE_2^2}\)，小於 \(SE_1 + SE_2\)，所以 CI 稍微重疊時差異仍可能顯著（第 9 段模擬）。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">Practice 4<span class="tag">易</span></p>
+<p>An engineer wants to compare mean tensile strength among four alloys, with 10 specimens each. The most appropriate method is:<br>
+(A) four separate one-sample t-tests　(B) six pairwise t-tests at α = 0.05 each　(C) one-way ANOVA followed by a multiple comparison procedure　(D) a chi-square test of independence　(E) simple linear regression of strength on alloy number</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(C)</strong>。(B) 整體型一錯誤率膨脹；(E) 合金編號是類別，不能當數值。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">Practice 5<span class="tag">中</span></p>
+<p>An \(\bar x\) chart uses subgroups of size 4 with \(\bar{\bar x} = 100\) and \(\bar R = 8\) (\(A_2 = 0.729\)). The upper control limit is closest to:<br>
+(A) 102.9　(B) 105.8　(C) 108.0　(D) 112.0　(E) 124.0</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(B)</strong>。\(100 + 0.729 \times 8 = 105.83\)。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">Practice 6<span class="tag">中</span></p>
+<p>For a process in control with 3-sigma limits on an \(\bar x\) chart, the average number of subgroups until a false alarm is about:<br>
+(A) 3　(B) 22　(C) 100　(D) 370　(E) 1000</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(D)</strong>。\(1/0.0027 \approx 370\)。(B) 是 \(2\sigma\) 界限的 ARL₀。</p>
+</div></details></div>
+
+<div class="q" id="p7"><p class="qh">Practice 7<span class="tag">易</span></p>
+<p>With n = 50,000, a study finds a statistically significant difference (p &lt; 0.0001) in mean assembly time of 0.2 seconds on a 60-second task. The best interpretation is:<br>
+(A) The difference is large and important.<br>
+(B) The difference is real but may be too small to matter in practice.<br>
+(C) The p-value proves causation.<br>
+(D) The study must have a Type I error.<br>
+(E) The sample size is too small.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(B)</strong>。統計顯著 ≠ 實務重要：樣本很大時微小差異也會顯著。</p>
+</div></details></div>
+
+<div class="q" id="p8"><p class="qh">Practice 8<span class="tag">中</span></p>
+<p>A study records whether each of 500 customers (random sample) prefers Product A, B or C, along with the customer's region (North, Central, South). To test whether preference depends on region, use:<br>
+(A) one-way ANOVA　(B) a chi-square test of independence　(C) a two-sample t-test　(D) simple linear regression　(E) the Wilcoxon signed-rank test</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(B)</strong>。兩個類別變數、一組樣本 → 獨立性檢定，自由度 \((3-1)(3-1) = 4\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。台大工工風格：一段情境接多題選擇題。建議計時：6 題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">台大工工風格</span></p>
+<p><em>A hospital logistics team studies delivery time \(Y\) (minutes) of supplies. They randomly sampled 80 deliveries and fit \(Y = \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \beta_3 X_1X_2 + \varepsilon\), where \(X_1\) = distance (km) and \(X_2\) = 1 if delivered during rush hour, 0 otherwise.</em></p>
+<div class="tw"><table>
+<tr><th>Term</th><th>Coef</th><th>SE</th><th>p-value</th></tr>
+<tr><td>Intercept</td><td>6.0</td><td>1.5</td><td>&lt;0.001</td></tr>
+<tr><td>\(X_1\)</td><td>2.5</td><td>0.4</td><td>&lt;0.001</td></tr>
+<tr><td>\(X_2\)</td><td>1.0</td><td>2.0</td><td>0.62</td></tr>
+<tr><td>\(X_1X_2\)</td><td>1.2</td><td>0.5</td><td>0.019</td></tr>
+</table></div>
+<p><em>\(R^2 = 0.58\), adjusted \(R^2 = 0.563\), residual standard error 4.1.</em></p>
+<p><strong>(1)</strong> The estimated effect of one extra km during rush hour is:<br>(A) 1.2　(B) 2.5　(C) 3.5　(D) 3.7　(E) 4.7</p>
+<p><strong>(2)</strong> Which statement about \(X_2\) is correct?<br>
+(A) Rush hour has no effect on delivery time because p = 0.62.<br>
+(B) The coefficient 1.0 is the rush-hour difference at distance 0, and the rush-hour effect grows with distance.<br>
+(C) Rush hour reduces delivery time.<br>
+(D) \(X_2\) should be removed while keeping \(X_1X_2\), because it is not significant.<br>
+(E) The coefficient means rush-hour deliveries take 1 minute longer at every distance.</p>
+<p><strong>(3)</strong> At distance 5 km, the predicted rush-hour minus non-rush-hour difference is:<br>(A) 1.0　(B) 5.0　(C) 6.0　(D) 7.0　(E) 12.5</p>
+<p><strong>(4)</strong> Can the team conclude that rush hour <em>causes</em> longer deliveries?<br>
+(A) Yes, because the sample was random.<br>
+(B) Yes, because the interaction is significant.<br>
+(C) No, because rush hour was not randomly assigned; other factors (e.g., route choice) may confound.<br>
+(D) No, because \(R^2 &lt; 0.6\).<br>
+(E) No, because the intercept is significant.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(D)</strong>：尖峰時段斜率 \(2.5 + 1.2 = 3.7\)。</p>
+<p>(2) <strong>(B)</strong>：有交互作用時，\(X_2\) 的係數只是距離 0 時的差；(D) 有交互作用項時通常保留主效果（階層原則）。</p>
+<p>(3) <strong>(D)</strong>：\(1.0 + 1.2 \times 5 = 7.0\)。</p>
+<p>(4) <strong>(C)</strong>：隨機抽樣 ≠ 隨機分派。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">中央工管風格（英文選擇版）</span></p>
+<p><em>A filling process is monitored with an \(\bar x\) chart using subgroups of n = 4. The process standard deviation is known to be σ = 4 g and the target mean is 100 g.</em></p>
+<p><strong>(1)</strong> The 3-sigma control limits are:<br>(A) 88 and 112　(B) 94 and 106　(C) 96 and 104　(D) 97 and 103　(E) 98 and 102</p>
+<p><strong>(2)</strong> If the process mean shifts to 104 g, the probability that the next subgroup mean falls outside the limits is about:<br>(A) 0.0027　(B) 0.023　(C) 0.16　(D) 0.50　(E) 0.84</p>
+<p><strong>(3)</strong> Eight consecutive subgroup means fall above the center line, all within the control limits. The best action is:<br>
+(A) Do nothing, since no point is outside the limits.<br>
+(B) Investigate, since such a run is unlikely (about 0.004 one-sided) if the process is in control.<br>
+(C) Recompute the limits using these eight points only.<br>
+(D) Widen the limits to 4σ.<br>
+(E) Conclude that σ has decreased.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>：\(100 \pm 3 \times 4/2\)。</p>
+<p>(2) <strong>(C)</strong>：\(P(\bar X &gt; 106) = P(Z &gt; 1) \approx 0.159\)，下界那一側幾乎是 0。</p>
+<p>(3) <strong>(B)</strong>：\(0.5^8 = 0.0039\)（只算在上方；上下兩側都算是 0.0078）。非隨機的型態也是失控訊號。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u10f_design.py" download><code>sims/u10f_design.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u10f_design.py</pre>
+<p>程式模擬管制圖的 ARL、\(d_2\) 常數、「CI 重疊但顯著」的頻率，並核對 Simpson 悖論的數字。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：x̄ 管制圖（3σ 界限）
+  製程穩定：ARL₀ 模擬 370.5，理論 370.4
+  n =  5、偏移 1σ：ARL₁ 模擬 4.47，理論 4.50
+  n = 10、偏移 1σ：ARL₁ 模擬 1.77，理論 1.77
+  n = 4：E[R]/σ ≈ 2.060（d₂ 表值 2.059），A₂ = 3/(d₂√n) = 0.728
+  n = 5：E[R]/σ ≈ 2.325（d₂ 表值 2.326），A₂ = 3/(d₂√n) = 0.577
+  示意圖：超出界限的組別 [25]；第 16–25 組在中心線以上的有 10 組
+實驗 2：兩組各 25 個、σ = 10、真正差距 6
+  t 檢定顯著的比例 0.5465；其中 95% CI 仍然重疊的比例 0.5727
+  「CI 重疊就不顯著」這條錯誤規則的實際水準（H₀ 成立時）：0.0055（遠小於 0.05，太保守）
+  圖用的樣本：平均 49.74、57.42；SD 9.33、9.52；t 檢定 p = 0.0059
+實驗 3：Simpson 悖論
+  機器 A：簡單 90%、困難 60%、合併 70.0%
+  機器 B：簡單 85%、困難 50%、合併 73.3%
+實驗 4：例題
+  完整例題：UCL = 52.566，LCL = 47.834，σ̂ = 1.763
+  風格題 2：界限 94、106；μ = 104 時超出機率 0.1587；連續 8 點在上方 0.0039</pre>
+<figure class="wide"><img src="../assets/fig/u10f-errorbars.png" alt="同一組兩群資料分別以 SD、SE、95% CI 畫誤差線，長度差很多；CI 稍微重疊但 t 檢定顯著"><figcaption>同一份資料（兩組各 25 個）用三種誤差線畫。SD 線最長、SE 線最短。兩組的 95% CI 稍微重疊，但兩樣本 \(t\) 檢定的 p 值小於 0.05。</figcaption></figure>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>在實驗 1 把子群大小從 5 改成 10。<strong>先預測</strong>：偏移 \(1\sigma\) 時的 ARL₁ 會從 4.5 變成多少？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>\(p = P(Z &gt; 3 - \sqrt{10}) = P(Z &gt; -0.162) \approx 0.564\)，ARL₁ \(\approx 1.8\)。子群越大，偵測越快（但每次抽樣成本較高）。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>什麼時候能推因果？推廣到母體？</summary><div class="body"><p>隨機分派 → 因果；隨機抽樣 → 推廣。觀察研究只能說關聯（小心干擾變數、自我選擇）。</p></div></details>
+<details><summary>誤差線怎麼讀？</summary><div class="body"><p>先看是 SD、SE 還是 CI。95% CI 不重疊 → 顯著；重疊 → 不一定不顯著。</p></div></details>
+<details><summary>Simpson 悖論？</summary><div class="body"><p>分層後的方向和合併後相反；原因是分層變數同時影響處理分配和結果。</p></div></details>
+<details><summary>\(\bar x\) 管制圖？</summary><div class="body"><p>\(\bar{\bar x} \pm A_2\bar R\)，或 \(\mu \pm 3\sigma/\sqrt n\)；\(\hat\sigma = \bar R/d_2\)。超出界限或連續 8 點同側 → 失控。ARL₀ ≈ 370；偏移時 \(p = P(Z &gt; 3 - \delta\sqrt n) + \dots\)。</p></div></details>
+<details><summary>選方法？</summary><div class="body"><p>數值 vs 兩組 → \(t\)；多組 → ANOVA；數值 vs 數值 → 迴歸；類別 vs 類別 → 卡方；偏斜小樣本 → 無母數。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能判斷研究是實驗還是觀察研究，以及能不能推因果、推廣（練習 1、半完成例題 6.2、風格題 1(4)）。</li>
+<li>能解釋 Simpson 悖論（半完成例題 6.1）。</li>
+<li>能讀誤差線、迴歸表，分辨統計顯著和實務重要（練習 2、3、7，風格題 1）。</li>
+<li>能依資料型態選分析方法（練習 4、8）。</li>
+<li>能算 \(\bar x\) 圖的管制界限、判讀失控、算 ARL（完整例題、練習 5、6、風格題 2）。</li>
+<li>第 8 段兩組題目共 7 題，能在 20 分鐘內做完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「實驗設計與變異數分析」一章（實驗設計的基本概念、隨機化、集區）。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Blitzstein &amp; Hwang, <em>Introduction to Probability</em>：條件機率一章中的 Simpson 悖論。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 7 講迴歸（係數解讀）。</li>
+<li>管制圖常數 \(A_2\)、\(d_2\) 為品質管制的標準表值；本單元用模擬核對 \(d_2\)（第 9 段）。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（48 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u10e.html">← U10-E</a><a href="../index.html">目錄</a><span class="muted">最後一個單元</span></nav>
+</main>
+</body>
+</html>
