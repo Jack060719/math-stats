@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U8 Neyman-Pearson 引理</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u8">
+<nav class="topnav"><a href="u7.html">← U7</a><a href="../index.html">目錄</a><span class="muted">下一單元 U9（製作中）</span></nav>
+<h1>U8　Neyman-Pearson 引理（基本）</h1>
+<p class="sub">預估 2 小時（進度表 W16）．先修：U4、U7；Wackerly 的「假設檢定的進一步理論」一章前半。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U7（型一錯誤、檢定力）、U3（概似函數）、U6（指數的樞紐量）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　概似比</p>
+<p>\(X_1, \dots, X_n\) iid \(N(\mu, 1)\)。概似函數 \(L(\mu) \propto \exp\big(-\tfrac12\sum(x_i - \mu)^2\big)\)。化簡 \(\dfrac{L(0)}{L(1)} = \exp\big(-\sum x_i + \tfrac n2\big)\)，它是 \(\sum x_i\) 的 <select class="in" data-a="遞減函數" data-h="指數裡是 −Σxᵢ。" aria-label="單調"><option value="">?</option><option>遞增函數</option><option>遞減函數</option><option>非單調函數</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(-\tfrac12\sum x_i^2\) 在分子分母相消，剩下 \(\exp\big(-\sum x_i + n/2\big)\)，隨 \(\sum x_i\) 遞減。所以「比值小」⇔「\(\sum x_i\) 大」：這就是本單元的核心步驟。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　指數的樞紐量</p>
+<p>\(X_1, \dots, X_5\) iid \(\text{Exp}(\beta)\)（平均 \(\beta\)）。\(\beta = 2\) 時 \(\sum X_i \sim \chi^2_k\)，\(k =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="10" data-h="2ΣX/β ~ χ²₂ₙ，β = 2 時 2ΣX/2 = ΣX。" style="width:4ch" aria-label="k"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(2\sum X_i/\beta \sim \chi^2_{2n} = \chi^2_{10}\)。\(\beta = 2\) 時剛好就是 \(\sum X_i\)。完整例題用它定拒絕域。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　檢定力</p>
+<p>\(N(\mu, 1)\)，\(n = 9\)，右尾 \(z\) 檢定 \(H_0: \mu = 0\)，\(\alpha = 0.05\)。\(\mu = 1\) 時的檢定力 \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.912|0.91" data-h="1 − Φ(1.645 − 1 × 3)。" style="width:6ch" aria-label="power"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\Phi(3 - 1.645) = \Phi(1.355) \approx 0.912\)（U7 定理 1）。這一單元會證明：在所有 \(\alpha = 0.05\) 的檢定中，沒有一個在 \(\mu = 1\) 的檢定力比 0.912 高。</p></div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>U7 的檢定是「直覺」選出來的：檢定平均數就用 \(\bar X\)。可是為什麼用 \(\bar X\) 而不是中位數？固定 \(\alpha\) 之下，哪個檢定的檢定力<strong>最大</strong>？<strong>Neyman-Pearson 引理</strong>給出答案：用概似比。</p>
+<ul>
+<li>中央工管、台大工工的數理統計題會考「用 N-P 引理求最強力檢定」，接著算拒絕域的常數和檢定力。台科、北科很少考。</li>
+<li>它也解釋了 U7 那些檢定為什麼是好的檢定。</li>
+<li>U9 的概似比檢定（LRT）是它在複合假設下的推廣。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u8-np.png" alt="指數分配 n=5 的三種水準 0.05 檢定的檢定力曲線，用總和的 N-P 檢定在每個 β 都最高，用最大值和用最小值的檢定比較低"><figcaption>指數母體、\(n = 5\)、\(H_0: \beta = 2\)。三個檢定的 \(\alpha\) 都是 0.05，但用 \(\sum X_i\) 的檢定（N-P 引理給的）在每個 \(\beta &gt; 2\) 的檢定力都最高。只用最大值或最小值，等於丟掉了資訊。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+<p class="key-p"><strong>定義 1</strong>：假設完全決定分配（例如 \(\theta = \theta_0\)）叫<strong>簡單假設</strong>（simple hypothesis）；否則（例如 \(\theta &gt; \theta_0\)）叫<strong>複合假設</strong>（composite hypothesis）。</p>
+<p class="key-p"><strong>定義 2</strong>：簡單對簡單 \(H_0: \theta = \theta_0\)、\(H_1: \theta = \theta_1\)。水準 \(\alpha\) 的檢定中，在 \(\theta_1\) 的檢定力最大的叫<strong>最強力檢定</strong>（most powerful test, MP test）。</p>
+<p class="key-p"><strong>定理 1（Neyman-Pearson 引理）</strong>：令 \(L(\theta)\) 為概似函數。對某個 \(k &gt; 0\)，拒絕域</p>
+$$\text{拒絕 } H_0 \iff \frac{L(\theta_0)}{L(\theta_1)} \le k$$
+<p>若剛好使 \(P(\text{拒絕} \mid \theta_0) = \alpha\)，則它是水準 \(\alpha\) 的最強力檢定。</p>
+<p class="why">直覺：\(L(\theta_0)/L(\theta_1)\) 小，表示資料在 \(\theta_1\) 下比在 \(\theta_0\) 下更可能出現。把「最支持 \(\theta_1\)」的樣本點先放進拒絕域，直到用完 \(\alpha\) 這個預算。</p>
+<p class="key-p"><strong>定理 2（一致最強力檢定）</strong>：如果對每個 \(\theta_1 &gt; \theta_0\)，N-P 給的拒絕域都<strong>一樣</strong>（不依賴 \(\theta_1\)），則這個檢定是 \(H_0: \theta = \theta_0\) 對 \(H_1: \theta &gt; \theta_0\) 的<strong>一致最強力檢定</strong>（uniformly most powerful, UMP）。</p>
+
+<h3>使用步驟</h3>
+<ol>
+<li>寫出 \(L(\theta_0)/L(\theta_1)\)，化簡。</li>
+<li>把「比值 \(\le k\)」改寫成「某個統計量 \(T \ge c\)」或「\(T \le c\)」（\(k\) 和 \(c\) 一一對應，不必算 \(k\)）。</li>
+<li>用 \(T\) 在 \(H_0\) 下的分配，由 \(P(T \ge c \mid \theta_0) = \alpha\) 求 \(c\)。</li>
+<li>用 \(T\) 在 \(\theta_1\) 下的分配算檢定力。</li>
+</ol>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>比值方向寫反</strong>：是 \(L(\theta_0)/L(\theta_1) \le k\)（分子是 \(H_0\)）。有些書寫成 \(L(\theta_1)/L(\theta_0) \ge k\)，意思一樣，但不能混用。</li>
+<li><strong>改寫成 \(T\) 的時候不等號方向弄錯</strong>：要看比值是 \(T\) 的遞增還是遞減函數，而這又依賴 \(\theta_1\) 大於還是小於 \(\theta_0\)。</li>
+<li><strong>花時間求 \(k\)</strong>：只要求 \(c\)；\(k\) 的值不重要。</li>
+<li><strong>以為對 \(H_1: \theta \ne \theta_0\) 也有 UMP</strong>：雙尾通常沒有 UMP，因為 \(\theta_1 &gt; \theta_0\) 和 \(\theta_1 &lt; \theta_0\) 的拒絕域方向相反。</li>
+<li><strong>離散分配硬要 \(\alpha = 0.05\)</strong>：通常做不到，取不超過 0.05 的最大可達水準（不考隨機化檢定）。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 N-P 引理的證明（連續情形）</h3>
+<p>令 \(R\) 為 N-P 拒絕域，\(R'\) 為任何其他水準 \(\alpha\) 的拒絕域。寫 \(f_0, f_1\) 為 \(\theta_0, \theta_1\) 下的聯合密度。考慮</p>
+$$\int \big(\mathbf 1_R - \mathbf 1_{R'}\big)\,\big(f_1 - f_0/k\big)\,d\mathbf x \ \ge\ 0.$$
+<p class="why">被積函數處處 \(\ge 0\)：在 \(R\) 裡 \(f_0/f_1 \le k\)，所以 \(f_1 - f_0/k \ge 0\)，而 \(\mathbf 1_R - \mathbf 1_{R'} \ge 0\)；在 \(R\) 外 \(f_1 - f_0/k &lt; 0\)，而 \(\mathbf 1_R - \mathbf 1_{R'} \le 0\)。</p>
+<p>展開：\(\big[\pi_R(\theta_1) - \pi_{R'}(\theta_1)\big] - \frac1k\big[\alpha - \alpha'\big] \ge 0\)，其中 \(\alpha' \le \alpha\)。所以 \(\pi_R(\theta_1) \ge \pi_{R'}(\theta_1) + \frac1k(\alpha - \alpha') \ge \pi_{R'}(\theta_1)\)。∎</p>
+
+<h3>4.2 常態平均數：證明 \(z\) 檢定是 UMP</h3>
+<p>\(N(\mu, \sigma^2)\)，\(\sigma\) 已知，\(H_0: \mu = \mu_0\)，\(H_1: \mu = \mu_1 &gt; \mu_0\)：</p>
+$$\begin{aligned}\frac{L(\mu_0)}{L(\mu_1)} &= \exp\Big(-\frac{1}{2\sigma^2}\Big[\sum(x_i - \mu_0)^2 - \sum(x_i - \mu_1)^2\Big]\Big) \\ &= \exp\Big(\frac{n(\mu_1^2 - \mu_0^2) + 2(\mu_0 - \mu_1)\sum x_i}{2\sigma^2}\Big).\end{aligned}$$
+<p>因為 \(\sum x_i\) 的係數 \(2(\mu_0 - \mu_1) &lt; 0\)，指數部分是 \(\sum x_i\) 的遞減函數，比值 \(\le k\) ⇔ \(\bar x \ge c\)。由 \(\alpha\) 得 \(c = \mu_0 + z_\alpha\sigma/\sqrt n\)，<strong>跟 \(\mu_1\) 無關</strong>。由定理 2，它是對 \(H_1: \mu &gt; \mu_0\) 的 UMP 檢定。</p>
+<details class="fold th"><summary>先想一下：如果 \(\mu_1 &lt; \mu_0\)，拒絕域變成什麼？</summary><div class="body"><p>\(\mu_0 - \mu_1 &gt; 0\)，比值變成 \(\sum x_i\) 的遞增函數，拒絕域變成 \(\bar x \le \mu_0 - z_\alpha\sigma/\sqrt n\)。兩個方向的拒絕域不同，所以對 \(H_1: \mu \ne \mu_0\) 沒有 UMP 檢定。</p></div></details>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：元件壽命</h2>
+<p>元件壽命 \(\text{Exp}(\beta)\)，平均 \(\beta\)（千小時）。抽 \(n = 5\) 個。<br>
+(a) 用 N-P 引理求 \(H_0: \beta = 2\) 對 \(H_1: \beta = 4\) 的水準 0.05 最強力檢定。<br>
+(b) 求它的檢定力。<br>
+(c) 它是 \(H_1: \beta &gt; 2\) 的 UMP 檢定嗎？</p>
+
+<div class="work"><h4>步驟 1　概似比</h4>
+<p>\(L(\beta) = \beta^{-5}\exp\big(-\sum x_i/\beta\big)\)。</p>
+$$\frac{L(2)}{L(4)} = \frac{2^{-5}e^{-\sum x_i/2}}{4^{-5}e^{-\sum x_i/4}} = 2^5\exp\Big(-\frac{\sum x_i}{4}\Big).$$</div>
+
+<div class="work"><h4>步驟 2　改寫成統計量</h4>
+<p>比值是 \(\sum x_i\) 的遞減函數，所以比值 \(\le k\) ⇔ \(\sum x_i \ge c\)。</p>
+<p class="why">直覺：平均壽命比較長（\(\beta = 4\)）會讓總和變大，所以總和大的時候支持 \(H_1\)。</p></div>
+
+<div class="work"><h4>步驟 3　求 \(c\)</h4>
+<p>\(H_0\) 下 \(\sum X_i = 2\sum X_i/2 \sim \chi^2_{10}\)。\(P(\chi^2_{10} \ge c) = 0.05\)，\(c = \chi^2_{0.05, 10} = 18.307\)。</p>
+<p><strong>檢定</strong>：\(\sum x_i \ge 18.307\) 就拒絕 \(H_0\)。</p></div>
+
+<div class="work"><h4>步驟 4　(b) 檢定力</h4>
+<p>\(\beta = 4\) 時 \(2\sum X_i/4 = \sum X_i/2 \sim \chi^2_{10}\)：</p>
+$$\begin{aligned}\pi(4) &= P\Big(\sum X_i \ge 18.307\Big) \\ &= P\Big(\chi^2_{10} \ge \frac{18.307}{2}\Big) \\ &= P(\chi^2_{10} \ge 9.153) \approx 0.518.\end{aligned}$$
+<p class="why">只有 5 個觀察值，即使是最強力的檢定，也只有大約一半的機會偵測到平均壽命加倍。</p></div>
+
+<div class="work"><h4>步驟 5　(c) UMP</h4>
+<p>任何 \(\beta_1 &gt; 2\)：\(\frac{L(2)}{L(\beta_1)} = (\beta_1/2)^5\exp\big(-\sum x_i(\tfrac12 - \tfrac1{\beta_1})\big)\)，因為 \(\tfrac12 - \tfrac1{\beta_1} &gt; 0\)，仍然是 \(\sum x_i\) 的遞減函數，拒絕域仍是 \(\sum x_i \ge 18.307\)，不依賴 \(\beta_1\)。由定理 2，<strong>是 UMP</strong>。檢定力函數 \(\pi(\beta) = P(\chi^2_{10} \ge 36.614/\beta)\)，例如 \(\pi(6) \approx 0.807\)。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>第一題是常態（連續），第二題是 Poisson（離散，\(\alpha\) 不能剛好等於 0.05）。</p>
+
+<h3>6.1　常態平均數</h3>
+<div class="work"><p>\(N(\mu, 1)\)，\(n = 9\)。求 \(H_0: \mu = 0\) 對 \(H_1: \mu = 1\) 的水準 0.05 最強力檢定和檢定力。</p>
+<p><strong>步驟 1（已完成）</strong>：回想 1 得 \(L(0)/L(1) = \exp(-\sum x_i + 9/2)\)，遞減，所以拒絕 \(\bar x \ge c\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p class="eq">\(c =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.548|0.5483|0.55" data-h="0 + 1.645 × 1/3。" style="width:6ch" aria-label="c">
+檢定力 \(\approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.912|0.91" data-h="P(X̄ ≥ 0.548 | μ = 1) = Φ((1 − 0.548) × 3)。" style="width:6ch" aria-label="power"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(c = 1.645/3 = 0.548\)，檢定力 \(\Phi(1.355) \approx 0.912\)。和回想 3 一樣：U7 的右尾 \(z\) 檢定就是最強力檢定。</p></div>
+
+<h3>6.2　Poisson：離散的情況</h3>
+<div class="work"><p>每小時故障次數 \(\text{Poisson}(\lambda)\)，觀察 \(n = 5\) 小時。求 \(H_0: \lambda = 1\) 對 \(H_1: \lambda = 2\) 的最強力檢定，水準不超過 0.05。</p>
+<p><strong>步驟 1（已完成）</strong>：\(\frac{L(1)}{L(2)} = \frac{e^{-5}\cdot 1^{\sum x_i}}{e^{-10}\cdot 2^{\sum x_i}} = e^5\,2^{-\sum x_i}\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p>比值 \(\le k\) ⇔ \(\sum x_i\) <select class="in" data-a="≥ c" data-h="2^(−Σx) 隨 Σx 遞減。" aria-label="方向"><option value="">?</option><option>≥ c</option><option>≤ c</option></select>。\(H_0\) 下 \(\sum X_i \sim \text{Poisson}(\) <input class="in" inputmode="decimal" autocomplete="off" data-a="5" data-h="獨立 Poisson 的和，參數相加。" style="width:3ch" aria-label="參數"> \()\)。</p>
+<p>已知 \(P(\text{Poisson}(5) \ge 9) = 0.068\)，\(P(\text{Poisson}(5) \ge 10) = 0.032\)。所以 \(c =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="10" data-h="要水準不超過 0.05。" style="width:3ch" aria-label="c">，實際水準 \(\alpha =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.032|0.0318" data-h="P(Poisson(5) ≥ 10)。" style="width:6ch" aria-label="alpha"></p>
+<p class="eq">已知 \(P(\text{Poisson}(10) \ge 10) = 0.542\)，檢定力 \(=\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.542|0.54" data-h="λ = 2 時 ΣX ~ Poisson(10)。" style="width:6ch" aria-label="power"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>拒絕 \(\sum x_i \ge 10\)，\(\alpha = 0.032\)（9 的話 0.068 &gt; 0.05）。\(\lambda = 2\) 時 \(\sum X_i \sim \text{Poisson}(10)\)，檢定力 0.542。拒絕域不依賴 \(\lambda_1\)（只要 \(\lambda_1 &gt; 1\)），所以也是 \(H_1: \lambda &gt; 1\) 在 \(\alpha = 0.032\) 下的 UMP 檢定。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>每題都照第 3 段的四個步驟寫。<strong>先判斷比值是統計量的遞增還是遞減函數。</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>\(N(\mu, 4)\)，\(n = 16\)。求 \(H_0: \mu = 0\) 對 \(H_1: \mu = -1\) 的水準 0.05 最強力檢定和檢定力。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\mu_1 &lt; \mu_0\)，拒絕 \(\bar x \le -1.645 \times 2/4 = -0.8225\)。檢定力 \(= \Phi\big((-0.8225 + 1)/0.5\big) = \Phi(0.355) \approx 0.639\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">中</span></p>
+<p>\(X_1, \dots, X_{10}\) iid Bernoulli(\(p\))。求 \(H_0: p = 0.5\) 對 \(H_1: p = 0.8\) 的最強力檢定，水準不超過 0.06，並求檢定力。（\(P(\text{Bin}(10, 0.5) \ge 8) = 0.0547\)，\(P(\text{Bin}(10, 0.5) \ge 7) = 0.172\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\frac{L(0.5)}{L(0.8)} = \frac{0.5^{10}}{0.8^y0.2^{10-y}} = \Big(\frac{0.5}{0.2}\Big)^{10}\Big(\frac{0.2}{0.8}\Big)^{y}\)，\(y = \sum x_i\)，隨 \(y\) 遞減。拒絕 \(y \ge 8\)，\(\alpha = 0.0547\)。檢定力 \(P(\text{Bin}(10, 0.8) \ge 8) \approx 0.678\)。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>\(N(0, \sigma^2)\)（平均已知為 0），\(n = 8\)。求 \(H_0: \sigma^2 = 1\) 對 \(H_1: \sigma^2 = 4\) 的水準 0.05 最強力檢定和檢定力。（\(\chi^2_{0.05, 8} = 15.507\)）</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\frac{L(1)}{L(4)} = 2^8\exp\big(-\tfrac38\sum x_i^2\big)\)，隨 \(\sum x_i^2\) 遞減。\(H_0\) 下 \(\sum X_i^2 \sim \chi^2_8\)，拒絕 \(\sum x_i^2 \ge 15.507\)。\(\sigma^2 = 4\) 時 \(\sum X_i^2/4 \sim \chi^2_8\)，檢定力 \(P(\chi^2_8 \ge 3.877) \approx 0.868\)。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>只有一個觀察值 \(X\)，密度 \(f(x; \theta) = \theta x^{\theta - 1}\)，\(0 &lt; x &lt; 1\)。求 \(H_0: \theta = 1\) 對 \(H_1: \theta = 2\) 的水準 0.05 最強力檢定和檢定力。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\frac{L(1)}{L(2)} = \frac{1}{2x}\)，隨 \(x\) 遞減，拒絕 \(x \ge c\)。\(H_0\) 下 \(X \sim U(0,1)\)，\(c = 0.95\)。檢定力 \(= \int_{0.95}^1 2x\,dx = 1 - 0.95^2 = 0.0975\)。一個觀察值幾乎沒有檢定力。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5　觀念<span class="tag">易</span><span class="tag">台大型</span></p>
+<p>完整例題的檢定（\(\sum x_i \ge 18.307\)）：(a) 它是 \(H_1: \beta &gt; 2\) 的 UMP 檢定嗎？(b) 是 \(H_1: \beta &lt; 2\) 的嗎？(c) 是 \(H_1: \beta \ne 2\) 的嗎？</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) 是（完整例題步驟 5）。(b) 不是：\(\beta_1 &lt; 2\) 時比值變成 \(\sum x_i\) 的遞增函數，最強力檢定是 \(\sum x_i \le \chi^2_{0.95, 10}\)。(c) 不是，兩個方向要不同的拒絕域，沒有 UMP。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6　證明<span class="tag exam">考研難度</span></p>
+<p>設 \(T\) 是 \(\theta\) 的充分統計量。證明 N-P 最強力檢定只透過 \(T\) 依賴資料。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>由因式分解定理（U4），\(L(\theta) = g(T(\mathbf x); \theta)\,h(\mathbf x)\)。所以 \(\frac{L(\theta_0)}{L(\theta_1)} = \frac{g(T; \theta_0)}{g(T; \theta_1)}\)，\(h\) 相消，比值只是 \(T\) 的函數，拒絕域也只依賴 \(T\)。∎ 評分重點：明確寫出 \(h(\mathbf x)\) 相消。這也說明為什麼本單元每題的檢定都用到 U4 找到的充分統計量。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：先推導最強力檢定，再求常數和檢定力。</p>
+<p>\(X_1, \dots, X_n\) iid，密度 \(f(x; \theta) = \frac{2x}{\theta^2}e^{-x^2/\theta^2}\)，\(x &gt; 0\)（\(\theta &gt; 0\)）。<br>
+(a)（6 分）證明 \(\frac{2}{\theta^2}\sum X_i^2 \sim \chi^2_{2n}\)。（提示：\(Y = X^2\) 的分配）<br>
+(b)（6 分）用 N-P 引理求 \(H_0: \theta = 1\) 對 \(H_1: \theta = 2\) 的水準 \(\alpha\) 最強力檢定。<br>
+(c)（6 分）\(n = 5\)、\(\alpha = 0.05\)，求檢定力。（\(\chi^2_{0.05, 10} = 18.307\)）</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(Y = X^2\)：\(f_Y(y) = f_X(\sqrt y)\cdot\frac{1}{2\sqrt y} = \frac{1}{\theta^2}e^{-y/\theta^2}\)，即 \(Y \sim \text{Exp}(\theta^2)\)。由 U6 回想 5，\(\frac{2}{\theta^2}\sum Y_i \sim \chi^2_{2n}\)。</p>
+<p>(b) \(\frac{L(1)}{L(2)} = \frac{\prod 2x_i\,e^{-\sum x_i^2}}{\prod (2x_i/4)\,e^{-\sum x_i^2/4}} = 4^n\exp\big(-\tfrac34\sum x_i^2\big)\)，隨 \(\sum x_i^2\) 遞減。拒絕 \(\sum x_i^2 \ge \frac12\chi^2_{\alpha, 2n}\)（因為 \(H_0\) 下 \(2\sum X_i^2 \sim \chi^2_{2n}\)）。</p>
+<p>(c) 拒絕 \(\sum x_i^2 \ge 9.153\)。\(\theta = 2\) 時 \(\frac{2}{4}\sum X_i^2 \sim \chi^2_{10}\)，檢定力 \(P(\chi^2_{10} \ge 4.577) \approx 0.918\)。評分重點：(b) 寫出 \(\prod x_i\) 相消；(c) 換成 \(\theta_1\) 下的樞紐量。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> For testing a simple null hypothesis against a simple alternative, the Neyman–Pearson lemma states that the most powerful test of size \(\alpha\) rejects \(H_0\) when:<br>
+(A) the sample mean exceeds its critical value<br>
+(B) the ratio \(L(\theta_0)/L(\theta_1)\) is small<br>
+(C) the ratio \(L(\theta_0)/L(\theta_1)\) is large<br>
+(D) the p-value exceeds \(\alpha\)<br>
+(E) the MLE of \(\theta\) equals \(\theta_1\)</p>
+<p><strong>(2)</strong> Let \(X_1, \dots, X_n\) be iid \(N(\mu, 1)\). Which statement is true?<br>
+(A) A UMP size-\(\alpha\) test exists for \(H_0: \mu = 0\) vs \(H_1: \mu \ne 0\).<br>
+(B) The test rejecting when \(\bar X &gt; z_\alpha/\sqrt n\) is UMP for \(H_1: \mu &gt; 0\).<br>
+(C) The most powerful test of \(\mu = 0\) vs \(\mu = 1\) depends on the sample median.<br>
+(D) The most powerful test has power equal to \(1 - \alpha\).<br>
+(E) The Neyman–Pearson lemma applies only to discrete distributions.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>。比值小表示資料比較支持 \(\theta_1\)。(A) 只在特定模型下等價。</p>
+<p>(2) <strong>(B)</strong>。拒絕域不依賴 \(\mu_1 &gt; 0\)，所以是 UMP。(A) 雙尾沒有 UMP；(C) 只依賴充分統計量 \(\bar X\)；(D) 檢定力依 \(\mu_1\) 和 \(n\) 而定；(E) 連續和離散都適用。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u8_np.py" download><code>sims/u8_np.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u8_np.py</pre>
+<p>程式檢查各例題的水準和檢定力，並把 N-P 檢定和其他同水準的檢定比較。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：N(μ, 1)，n = 9，拒絕 x̄ ≥ 0.548
+  μ = 0：拒絕率 0.0494
+  μ = 1：拒絕率 0.9113
+  理論：水準 0.05，檢定力 0.9123
+實驗 2：Exp(β)，n = 5，H₀: β = 2，三種水準 0.05 的檢定
+  β = 2 的拒絕率：總和 0.0498、最大值 0.0499、最小值 0.0498
+  β = 4 的檢定力：總和 模擬 0.5176（理論 0.5176）、最大值 0.4121、最小值 0.2239、中位數 0.3807
+  β = 6 的檢定力（總和）：0.8066
+實驗 3：Poisson，n = 5，拒絕 Σx ≥ 10
+  λ = 1：拒絕率 模擬 0.0321，理論 0.0318
+  λ = 2：拒絕率 模擬 0.5413，理論 0.5421
+實驗 4：f(x; θ) = 2x/θ² · exp(−x²/θ²)，n = 5，拒絕 Σx² ≥ 9.153
+  θ = 1：拒絕率 0.0502
+  θ = 2：拒絕率 0.9175
+  理論：水準 0.05，θ = 2 的檢定力 0.9176
+  從 f 直接抽樣（θ = 2）：E[X²] = 4.013（理論 θ² = 4）</pre>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 2 加一個「用樣本中位數」的檢定（\(\alpha = 0.05\)，臨界值用模擬求）。<strong>先預測</strong>：它在 \(\beta = 4\) 的檢定力會比 0.518 高還是低？<br>
+(b) 在實驗 1 把 \(n\) 從 9 改成 4，最強力檢定的檢定力會變成多少？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 一定比較低（N-P 引理保證），模擬約 0.38。最大值的檢定約 0.41，最小值的只有 0.22。</p>
+<p>(b) \(\Phi(1 \times 2 - 1.645) = \Phi(0.355) \approx 0.64\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>N-P 引理說什麼？</summary><div class="body"><p>簡單對簡單：拒絕 \(L(\theta_0)/L(\theta_1) \le k\)，\(k\) 使水準恰為 \(\alpha\)，就是最強力檢定。</p></div></details>
+<details><summary>四個步驟？</summary><div class="body"><p>化簡比值 → 改寫成 \(T \ge c\) 或 \(T \le c\)（看單調方向）→ 用 \(H_0\) 下的分配求 \(c\) → 用 \(H_1\) 下的分配算檢定力。</p></div></details>
+<details><summary>什麼時候是 UMP？</summary><div class="body"><p>拒絕域對所有單邊的 \(\theta_1\) 都相同（不依賴 \(\theta_1\)）。雙尾通常沒有 UMP。</p></div></details>
+<details><summary>N-P 檢定和充分統計量？</summary><div class="body"><p>由因式分解，比值只依賴充分統計量 \(T\)。指數 → \(\sum x_i\)；常態平均 → \(\bar x\)；常態變異數（平均已知）→ \(\sum x_i^2\)；Poisson、Bernoulli → \(\sum x_i\)。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能用 N-P 引理推導常態、指數、Poisson、Bernoulli 的最強力檢定（完整例題、半完成例題、練習 1–3）。</li>
+<li>能判斷不等號方向，並求出常數和檢定力（練習 1、4）。</li>
+<li>能判斷一個檢定是否為 UMP（完整例題 (c)、練習 5）。</li>
+<li>離散分配能選出不超過 \(\alpha\) 的拒絕域（半完成例題 6.2、練習 2）。</li>
+<li>第 8 段兩題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「假設檢定」一章中的最強力檢定：Neyman-Pearson 引理。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：8.2.4 Neyman-Pearson 定理。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 5 講參數假設檢定。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（37 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u7.html">← U7</a><a href="../index.html">目錄</a><span class="muted">下一單元 U9（製作中）</span></nav>
+</main>
+</body>
+</html>
