@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U5 估計量的評比與 Cramér-Rao 下界</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u5">
+<nav class="topnav"><a href="u4.html">← U4</a><a href="../index.html">目錄</a><span class="muted">下一單元 U6（製作中）</span></nav>
+<h1>U5　估計量的評比與 Cramér-Rao 下界</h1>
+<p class="sub">預估 2 小時（進度表 W12）．先修：U3、U4；Wackerly 的「點估計的性質與方法」中的相對有效性。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U3（MSE、MLE）和二階導數。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　不偏估計量的 MSE</p>
+<p>\(X_1, \dots, X_{16}\) iid Poisson(4)。</p>
+<p class="eq">\(\text{MSE}(\bar X) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="0.25|1/4" data-h="不偏，MSE = Var = λ/n。" style="width:5ch" aria-label="MSE"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\bar X\) 不偏，\(\text{MSE} = \operatorname{Var}(\bar X) = \lambda/n = 4/16 = 0.25\)。這一單元會證明：沒有任何不偏估計量的變異數能小於 0.25。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　對數 pmf 的二階導數</p>
+<p>Poisson：\(\ln f(x; \lambda) = x\ln\lambda - \lambda - \ln x!\)。</p>
+<p>\(\dfrac{\partial^2}{\partial\lambda^2}\ln f =\) <select class="in" data-a="−x/λ²" data-h="一階：x/λ − 1；再微分一次。" aria-label="二階導數"><option value="">?</option><option>−x/λ²</option><option>x/λ</option><option>−1/λ</option></select>；
+它的期望值是 <select class="in" data-a="−1/λ" data-h="E[X] = λ。" aria-label="期望值"><option value="">?</option><option>−1/λ</option><option>−λ</option><option>0</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(E[-X/\lambda^2] = -\lambda/\lambda^2 = -1/\lambda\)。取負號就是 Poisson 的 Fisher 資訊量 \(I(\lambda) = 1/\lambda\)。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　MLE 的變異數</p>
+<p>\(\text{Exp}(\beta)\)（平均 \(\beta\)）的 MLE 是 \(\bar X\)。</p>
+<p class="eq">\(\beta = 3\)、\(n = 9\) 時 \(\operatorname{Var}(\bar X) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1" data-h="指數的變異數 β²，再除以 n。" style="width:4ch" aria-label="Var"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\beta^2/n = 9/9 = 1\)。推導 4.3 會說明這正好等於下界。</p></div>
+
+<div class="q" id="r4"><p class="qh">回想 4　證明（紙筆）</p>
+<p>U3 推導 4.3：\(U(0,\theta)\) 的 \(\frac{n+1}{n}X_{(n)}\) 不偏，變異數 \(\frac{\theta^2}{n(n+2)}\)。它和 \(2\bar X\)（變異數 \(\frac{\theta^2}{3n}\)）比，\(n = 10\) 時變異數的比值是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\frac{\theta^2/(3n)}{\theta^2/(n(n+2))} = \frac{n+2}{3} = 4\)。用最大值的估計量，變異數只有四分之一。</p>
+<p class="why">這個比值就是這一單元定義的「相對有效性」。</p>
+</div></details>
+</div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>U3 說過不偏估計量可能很多（\(U(0, \theta)\) 就有 \(2\bar X\) 和 \(\frac{n+1}{n}X_{(n)}\)）。要選哪一個？自然的標準是<strong>變異數小</strong>。接著的問題是：<strong>變異數最小可以小到多少？</strong>Cramér-Rao 下界（CRLB）回答了這個問題。如果一個不偏估計量達到下界，就不可能找到更好的不偏估計量。</p>
+<p>台科 115 年考過 CRLB 的計算。中央的 MLE 題也常接著問「是否達到 Cramér-Rao 下界」。這部分有固定的計算步驟，練熟就是穩定的分數。</p>
+<figure class="wide"><img src="../assets/fig/u5-eff.png" alt="左：常態母體 n=25 時樣本平均和樣本中位數的抽樣分配，中位數比較分散；右：用零的比例估計 Poisson 的 P(X=0)，效率隨 λ 變大而下降"><figcaption>左：常態母體，\(n = 25\)。\(\bar X\) 達到下界；中位數也不偏，但比較分散（有效性約 64%）。右：估計 Poisson 的 \(P(X = 0)\) 時，「零的比例」這個估計量相對於下界的效率（完整例題）。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+<p class="key-p"><strong>定義 1（相對有效性，relative efficiency）</strong>：兩個不偏估計量 \(\hat\theta_1\)、\(\hat\theta_2\)，</p>
+$$\text{eff}(\hat\theta_1, \hat\theta_2) = \frac{\operatorname{Var}(\hat\theta_2)}{\operatorname{Var}(\hat\theta_1)}.$$
+<p>大於 1 表示 \(\hat\theta_1\) 比較好（這是 Wackerly 的寫法；有些課本分子分母相反，看清楚定義）。</p>
+<p class="key-p"><strong>定義 2（Fisher 資訊量）</strong>：單一觀察值的</p>
+$$I(\theta) = E\Big[\Big(\frac{\partial}{\partial\theta}\ln f(X; \theta)\Big)^2\Big] = -E\Big[\frac{\partial^2}{\partial\theta^2}\ln f(X; \theta)\Big].$$
+<p>\(n\) 個 iid 觀察值的資訊量是 \(nI(\theta)\)。\(\frac{\partial}{\partial\theta}\ln f\) 稱為<strong>分數函數</strong>（score）。第二種寫法通常比較好算。</p>
+<p class="key-p"><strong>定理 1（Cramér-Rao 下界）</strong>：在正則條件下（最重要的一條：<strong>支撐集合不依賴 \(\theta\)</strong>），若 \(T\) 是 \(\tau(\theta)\) 的不偏估計量，則</p>
+$$\operatorname{Var}(T) \ge \frac{[\tau'(\theta)]^2}{nI(\theta)}.$$
+<p>估計 \(\theta\) 本身時 \(\tau'(\theta) = 1\)，下界是 \(\frac{1}{nI(\theta)}\)。</p>
+<p class="key-p"><strong>定義 3</strong>：達到下界的不偏估計量稱為<strong>有效估計量</strong>（efficient estimator）。<strong>判斷法</strong>：若分數函數能寫成 \(\sum_i\frac{\partial}{\partial\theta}\ln f(X_i; \theta) = a(\theta)\big[T - \tau(\theta)\big]\)，則 \(T\) 是 \(\tau(\theta)\) 的有效估計量。</p>
+<p class="key-p"><strong>補充（大樣本）</strong>：在正則條件下，MLE 近似 \(N\big(\theta, \frac{1}{nI(\theta)}\big)\)。也就是說 MLE 在大樣本時「幾乎」達到下界。U6 用它造近似信賴區間。</p>
+
+<div class="tw"><table>
+<tr><th>母體</th><th>\(I(\theta)\)（單一觀察值）</th><th>CRLB</th><th>誰達到</th></tr>
+<tr><td>Bernoulli(\(p\))</td><td>\(\dfrac{1}{p(1-p)}\)</td><td>\(\dfrac{p(1-p)}{n}\)</td><td>\(\bar X\)</td></tr>
+<tr><td>Poisson(\(\lambda\))</td><td>\(\dfrac1\lambda\)</td><td>\(\dfrac\lambda n\)</td><td>\(\bar X\)</td></tr>
+<tr><td>\(\text{Exp}(\beta)\)</td><td>\(\dfrac{1}{\beta^2}\)</td><td>\(\dfrac{\beta^2}{n}\)</td><td>\(\bar X\)</td></tr>
+<tr><td>\(N(\mu, \sigma^2)\)，\(\sigma\) 已知</td><td>\(\dfrac{1}{\sigma^2}\)</td><td>\(\dfrac{\sigma^2}{n}\)</td><td>\(\bar X\)</td></tr>
+<tr><td>\(N(\mu_0, \sigma^2)\)，估計 \(\sigma^2\)</td><td>\(\dfrac{1}{2\sigma^4}\)</td><td>\(\dfrac{2\sigma^4}{n}\)</td><td>\(\frac1n\sum(X_i - \mu_0)^2\)</td></tr>
+</table></div>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>支撐集合依賴 \(\theta\) 也套 CRLB</strong>：\(U(0, \theta)\) 的 \(\frac{n+1}{n}X_{(n)}\) 變異數 \(\frac{\theta^2}{n(n+2)}\)，比「套公式算出來的」\(\frac{\theta^2}{n}\) 還小，這不矛盾，只是定理不適用。</li>
+<li><strong>忘了乘 \(n\)</strong>：\(I(\theta)\) 是一個觀察值的資訊量，下界的分母是 \(nI(\theta)\)。</li>
+<li><strong>估計 \(\tau(\theta)\) 時忘了 \([\tau'(\theta)]^2\)</strong>。</li>
+<li><strong>用在有偏誤的估計量</strong>：CRLB 只限制不偏估計量。有偏誤的估計量變異數可以更小（例如常數估計量的變異數是 0）。</li>
+<li><strong>以為下界一定達得到</strong>：很多情況沒有任何不偏估計量達到下界（完整例題的 \(e^{-\lambda}\)）。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 分數函數的平均數是 0，以及 \(I(\theta)\) 的兩種寫法</h3>
+<p>對 \(\int f(x; \theta)\,dx = 1\) 兩邊對 \(\theta\) 微分（正則條件允許微分和積分交換）：</p>
+$$0 = \int \frac{\partial f}{\partial\theta}dx = \int \Big(\frac{\partial}{\partial\theta}\ln f\Big) f\,dx = E\Big[\frac{\partial}{\partial\theta}\ln f(X; \theta)\Big].$$
+<p class="why">\(\frac{\partial f}{\partial\theta} = f\cdot\frac{\partial\ln f}{\partial\theta}\)。支撐集合若依賴 \(\theta\)，微分積分上下限會多出一項，這一步就不成立。</p>
+<p>再微分一次：\(0 = \int\Big(\frac{\partial^2\ln f}{\partial\theta^2}\Big)f\,dx + \int\Big(\frac{\partial\ln f}{\partial\theta}\Big)^2 f\,dx\)，所以兩種寫法相等。∎</p>
+
+<h3>4.2 CRLB 的證明概要</h3>
+<p>令 \(U = \sum_i\frac{\partial}{\partial\theta}\ln f(X_i; \theta)\)：\(E[U] = 0\)，\(\operatorname{Var}(U) = nI(\theta)\)。對 \(E[T] = \tau(\theta)\) 兩邊微分，可得 \(\operatorname{Cov}(T, U) = \tau'(\theta)\)。由相關係數 \(\le 1\)（U0-B 練習 10）：</p>
+$$[\tau'(\theta)]^2 = \operatorname{Cov}(T, U)^2 \le \operatorname{Var}(T)\operatorname{Var}(U) = \operatorname{Var}(T)\cdot nI(\theta).$$
+<p>移項即得。等號成立 ⇔ \(T\) 和 \(U\) 完全線性相關，也就是 \(U = a(\theta)(T - \tau(\theta))\)：這就是定義 3 的判斷法。∎</p>
+
+<h3>4.3 例：\(\text{Exp}(\beta)\) 的 \(\bar X\) 是有效估計量</h3>
+<p>\(\ln f = -\ln\beta - x/\beta\)。\(\frac{\partial}{\partial\beta}\ln f = -\frac1\beta + \frac{x}{\beta^2}\)，\(\frac{\partial^2}{\partial\beta^2}\ln f = \frac{1}{\beta^2} - \frac{2x}{\beta^3}\)。</p>
+$$I(\beta) = -E\Big[\frac{1}{\beta^2} - \frac{2X}{\beta^3}\Big] = -\frac1{\beta^2} + \frac{2\beta}{\beta^3} = \frac{1}{\beta^2}.$$
+<p>CRLB \(= \beta^2/n = \operatorname{Var}(\bar X)\)，所以 \(\bar X\) 有效。用判斷法也可以：\(U = -\frac n\beta + \frac{\sum x_i}{\beta^2} = \frac{n}{\beta^2}(\bar X - \beta)\)，正是 \(a(\beta)(\bar X - \beta)\) 的形式。</p>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：Poisson 的 \(\lambda\) 和 \(P(X = 0)\)</h2>
+<p>\(X_1, \dots, X_n\) iid Poisson(\(\lambda\))（例如每片晶圓的瑕疵數）。<br>
+(a) 求 \(I(\lambda)\) 和估計 \(\lambda\) 的 CRLB；\(\bar X\) 有效嗎？<br>
+(b) 想估計「晶圓沒有瑕疵」的機率 \(\tau(\lambda) = e^{-\lambda}\)。\(T = \frac1n\sum\mathbf 1\{X_i = 0\}\)（零的比例）是不偏的嗎？求它的變異數。<br>
+(c) 求 \(\tau(\lambda)\) 的 CRLB 和 \(T\) 的效率；\(\lambda = 1\) 時是多少？</p>
+
+<div class="work"><h4>步驟 1　(a) Fisher 資訊量</h4>
+<p>由回想 2：\(I(\lambda) = -E[-X/\lambda^2] = 1/\lambda\)。CRLB \(= \frac{1}{n/\lambda} = \frac\lambda n = \operatorname{Var}(\bar X)\)，所以 \(\bar X\) 有效。</p></div>
+
+<div class="work"><h4>步驟 2　(b) 零的比例</h4>
+<p>\(\mathbf 1\{X_i = 0\}\) 是 Bernoulli，成功機率 \(e^{-\lambda}\)。所以 \(E[T] = e^{-\lambda}\)（不偏），</p>
+$$\operatorname{Var}(T) = \frac{e^{-\lambda}(1 - e^{-\lambda})}{n}.$$</div>
+
+<div class="work"><h4>步驟 3　(c) CRLB 和效率</h4>
+<p>\(\tau'(\lambda) = -e^{-\lambda}\)，所以</p>
+$$\text{CRLB} = \frac{e^{-2\lambda}}{n/\lambda} = \frac{\lambda e^{-2\lambda}}{n}.$$
+<p>效率 \(= \frac{\text{CRLB}}{\operatorname{Var}(T)} = \frac{\lambda e^{-\lambda}}{1 - e^{-\lambda}}\)。\(\lambda = 1\)：\(\frac{e^{-1}}{1 - e^{-1}} \approx 0.582\)。</p>
+<p class="why">\(T\) 只用了「是不是 0」，丟掉了其他瑕疵數的資訊，所以效率低；\(\lambda\) 越大，0 越少見，效率越差（第 2 段右圖）。</p></div>
+<details class="fold th"><summary>先想一下：有沒有比 \(T\) 更好的估計量？</summary><div class="body"><p>MLE 是 \(e^{-\bar X}\)（不變性），但它有偏誤（U3 半完成例題 6.1）。可以證明 \(\big(1 - \frac1n\big)^{n\bar X}\) 是 \(e^{-\lambda}\) 的不偏估計量，而且是所有不偏估計量中變異數最小的（需要 U4 沒教的 Rao-Blackwell 定理），但它的變異數仍然<strong>大於</strong> CRLB。這說明下界不一定達得到。</p></div></details>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+
+<h3>6.1　常態的變異數（\(\mu\) 已知）</h3>
+<div class="work"><p>\(X_1, \dots, X_n\) iid \(N(\mu_0, \sigma^2)\)，\(\mu_0\) 已知，把 \(v = \sigma^2\) 當參數。</p>
+<p><strong>步驟 1（已完成）</strong>：\(\ln f = -\frac12\ln(2\pi v) - \frac{(x - \mu_0)^2}{2v}\)，\(\frac{\partial^2}{\partial v^2}\ln f = \frac{1}{2v^2} - \frac{(x - \mu_0)^2}{v^3}\)。</p></div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p>\(I(v) =\) <select class="in" data-a="1/(2v²)" data-h="E[(X − μ₀)²] = v，代入後取負號。" aria-label="I(v)"><option value="">?</option><option>1/(2v²)</option><option>1/v²</option><option>1/(2v)</option></select>，所以 CRLB \(=\) <select class="in" data-a="2v²/n" data-h="1/(nI)。" aria-label="CRLB"><option value="">?</option><option>2v²/n</option><option>v²/n</option><option>2v/n</option></select>。</p>
+<p class="eq">\(\hat v = \frac1n\sum(X_i - \mu_0)^2\)：\(n\hat v/v \sim \chi^2_n\)，所以 \(\operatorname{Var}(\hat v) = \frac{v^2}{n^2}\cdot 2n\)。\(v = 4\)、\(n = 8\) 時 \(\operatorname{Var}(\hat v) =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="4" data-h="2v²/n = 2·16/8。" style="width:4ch" aria-label="Var"></p>
+<p>\(\hat v\) 達到下界嗎？<select class="in" data-a="達到" data-h="和 CRLB 比較。" aria-label="達到?"><option value="">?</option><option>達到</option><option>沒達到</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(I(v) = -\frac{1}{2v^2} + \frac{v}{v^3} = \frac{1}{2v^2}\)，CRLB \(= 2v^2/n = 2\sigma^4/n\)；\(\operatorname{Var}(\hat v) = 2v^2/n\)，達到下界。</p>
+<p>對照：\(\mu\) 未知時用 \(S^2\)，\(\operatorname{Var}(S^2) = \frac{2\sigma^4}{n-1}\)，略大於 \(2\sigma^4/n\)。用 \(\bar X\) 代替 \(\mu_0\) 的代價是一點點效率。</p></div>
+
+<h3>6.2　幾何分配：估計平均數 \(1/p\)</h3>
+<div class="work"><p>\(P(X = k) = (1-p)^{k-1}p\)，\(k \ge 1\)。\(E[X] = 1/p\)，\(\operatorname{Var}(X) = (1-p)/p^2\)。</p>
+<p><strong>步驟 1（已完成）</strong>：\(\ln f = (x - 1)\ln(1-p) + \ln p\)，\(\frac{\partial^2}{\partial p^2}\ln f = -\frac{x - 1}{(1-p)^2} - \frac{1}{p^2}\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 2–4 換你做</p>
+<p>代入 \(E[X - 1] = \frac{1-p}{p}\)：\(I(p) =\) <select class="in" data-a="1/(p²(1 − p))" data-h="1/(p(1 − p)) + 1/p²，通分。" aria-label="I(p)"><option value="">?</option><option>1/(p²(1 − p))</option><option>1/(p(1 − p))</option><option>(1 − p)/p²</option></select>。</p>
+<p>估計 \(\tau(p) = 1/p\)：\([\tau'(p)]^2 = 1/p^4\)，CRLB \(=\) <select class="in" data-a="(1 − p)/(np²)" data-h="(1/p⁴) ÷ (n/(p²(1 − p)))。" aria-label="CRLB"><option value="">?</option><option>(1 − p)/(np²)</option><option>p²(1 − p)/n</option><option>1/(np²)</option></select>。</p>
+<p>\(\bar X\) 對 \(1/p\) 不偏，\(\operatorname{Var}(\bar X) = \frac{1-p}{np^2}\)，所以 \(\bar X\) 是 \(1/p\) 的 <select class="in" data-a="有效估計量" data-h="變異數等於 CRLB。" aria-label="結論"><option value="">?</option><option>有效估計量</option><option>不是有效估計量</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(I(p) = \frac{1}{p(1-p)} + \frac{1}{p^2} = \frac{p + (1-p)}{p^2(1-p)} = \frac{1}{p^2(1-p)}\)。CRLB 和 \(\operatorname{Var}(\bar X)\) 相等，所以有效。</p>
+<p>注意：估計 \(p\) 本身時，MLE \(1/\bar X\) 有偏誤，而且沒有任何不偏估計量能達到 \(\frac{p^2(1-p)}{n}\)。同一個模型，估計不同的函數，結果可以不一樣。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p><strong>每題先確認：支撐集合依不依賴參數？要估計的是 \(\theta\) 還是 \(\tau(\theta)\)？估計量不偏嗎？</strong></p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>Bernoulli(\(p\))：求 \(I(p)\) 和 CRLB，說明 \(\bar X\) 有效。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\ln f = x\ln p + (1-x)\ln(1-p)\)，\(\frac{\partial^2}{\partial p^2} = -\frac{x}{p^2} - \frac{1-x}{(1-p)^2}\)。\(I(p) = \frac1p + \frac1{1-p} = \frac{1}{p(1-p)}\)。CRLB \(= \frac{p(1-p)}{n} = \operatorname{Var}(\bar X)\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2<span class="tag">中</span></p>
+<p>U3 練習 10 的 Rayleigh 分配 \(f(x; \theta) = \frac x\theta e^{-x^2/(2\theta)}\)。證明 MLE \(\hat\theta = \frac{\sum X_i^2}{2n}\) 是有效估計量。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\frac{\partial^2}{\partial\theta^2}\ln f = \frac{1}{\theta^2} - \frac{x^2}{\theta^3}\)，\(E[X^2] = 2\theta\)，\(I(\theta) = -\frac1{\theta^2} + \frac{2}{\theta^2} = \frac1{\theta^2}\)。CRLB \(= \theta^2/n\)。U3 已算出 \(\hat\theta\) 不偏、變異數 \(\theta^2/n\)，所以有效。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>\(\text{Exp}(\beta)\)，要估計失效率 \(\tau(\beta) = 1/\beta\)。求 CRLB。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\tau' = -1/\beta^2\)，CRLB \(= \frac{1/\beta^4}{n/\beta^2} = \frac{1}{n\beta^2}\)。（不偏估計量 \(\frac{n-1}{\sum X_i}\) 的變異數是 \(\frac{1}{(n-2)\beta^2}\)，比下界大，所以不是有效估計量。）</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>U3 完整例題的 \(f(x; \theta) = \theta x^{\theta - 1}\)。求 CRLB；不偏估計量 \(\frac{n-1}{-\sum\ln X_i}\) 的變異數是 \(\frac{\theta^2}{n-2}\)，它的效率是多少？</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\frac{\partial^2}{\partial\theta^2}\ln f = -\frac{1}{\theta^2}\)，\(I(\theta) = \frac1{\theta^2}\)，CRLB \(= \frac{\theta^2}{n}\)。效率 \(= \frac{\theta^2/n}{\theta^2/(n-2)} = \frac{n-2}{n}\)，\(n \to \infty\) 時趨近 1：不是有效估計量，但「漸近有效」。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5　是非題<span class="tag">易</span></p>
+<p>(a) 任何估計量的變異數都不會小於 CRLB。<br>(b) \(U(0, \theta)\) 可以用 CRLB 判斷 \(\frac{n+1}{n}X_{(n)}\) 是否最好。<br>(c) 有效估計量一定是 MLE 的函數。<br>(d) \(\text{eff}(\hat\theta_1, \hat\theta_2) = 2\) 表示 \(\hat\theta_1\) 的變異數是 \(\hat\theta_2\) 的一半。<br>(e) \(n\) 個觀察值的 Fisher 資訊量是單一觀察值的 \(n\) 倍。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>錯</strong>，只限不偏估計量。(b) <strong>錯</strong>，支撐集合依賴 \(\theta\)。(c) <strong>對</strong>（等號條件說明分數函數是 \(T\) 的線性函數，所以 MLE 解出來就是 \(T\) 的函數）。(d) <strong>對</strong>。(e) <strong>對</strong>（iid）。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6　證明<span class="tag exam">考研難度</span></p>
+<p>證明 \(E\big[\frac{\partial}{\partial\theta}\ln f(X; \theta)\big] = 0\)，並由此說明 \(I(\theta) = \operatorname{Var}\big(\frac{\partial}{\partial\theta}\ln f(X; \theta)\big)\)。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>見推導 4.1。\(\operatorname{Var}(U) = E[U^2] - (E[U])^2 = E[U^2] = I(\theta)\)。評分重點：寫出「微分和積分可以交換」需要支撐集合不依賴 \(\theta\)。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 12 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">台科風格</span></p>
+<p class="small muted">風格特徵：給具體數字，算資訊量和下界，再比較兩個估計量。</p>
+<p>某尺寸 \(X \sim N(\mu, 4)\)，抽 \(n = 25\)。<br>
+(1)（5%）求估計 \(\mu\) 的 Cramér-Rao 下界。\(\bar X\) 是否達到？<br>
+(2)（5%）樣本中位數也是 \(\mu\) 的不偏估計量，大樣本時變異數約為 \(\frac{\pi\sigma^2}{2n}\)。求它對 \(\bar X\) 的相對有效性 \(\text{eff}(\text{中位數}, \bar X)\)，並說明哪一個比較好。</p>
+<details><summary>答案</summary><div class="body">
+<p>(1) \(I(\mu) = 1/\sigma^2 = 1/4\)，CRLB \(= \frac{4}{25} = 0.16 = \operatorname{Var}(\bar X)\)，達到。</p>
+<p>(2) 中位數的變異數 \(\approx \frac{4\pi}{50} \approx 0.251\)。\(\text{eff}(\text{中位數}, \bar X) = \frac{\operatorname{Var}(\bar X)}{\operatorname{Var}(\text{中位數})} = \frac{2}{\pi} \approx 0.64 &lt; 1\)，\(\bar X\) 比較好；中位數要大約 \(\pi/2 \approx 1.57\) 倍的樣本才能一樣準。（但有離群值時中位數比較穩健，U1。）</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：MLE、資訊量、下界一起出，最後問一個函數的有效估計量。</p>
+<p>\(X_1, \dots, X_n\) iid，pdf \(f(x; \theta) = \theta x^{-(\theta + 1)}\)，\(x &gt; 1\)，\(\theta &gt; 0\)。<br>
+(a)（6 分）求 \(\theta\) 的 MLE，並求 \(Y = \ln X\) 的分配。<br>
+(b)（6 分）求 \(I(\theta)\) 和估計 \(\theta\) 的 CRLB。<br>
+(c)（8 分）證明 \(T = \frac1n\sum\ln X_i\) 是 \(1/\theta\) 的有效估計量。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(\ell = n\ln\theta - (\theta + 1)\sum\ln x_i\)，\(\ell' = \frac n\theta - \sum\ln x_i = 0\)：\(\hat\theta = \frac{n}{\sum\ln X_i}\)。\(P(Y &gt; y) = P(X &gt; e^y) = \int_{e^y}^\infty\theta x^{-\theta-1}dx = e^{-\theta y}\)，所以 \(Y \sim \text{Exp}(\text{平均 } 1/\theta)\)。</p>
+<p>(b) \(\frac{\partial^2}{\partial\theta^2}\ln f = -\frac{1}{\theta^2}\)，\(I(\theta) = \frac{1}{\theta^2}\)，CRLB \(= \frac{\theta^2}{n}\)。</p>
+<p>(c) \(E[T] = E[Y] = 1/\theta\)，不偏；\(\operatorname{Var}(T) = \frac{1/\theta^2}{n} = \frac{1}{n\theta^2}\)。\(\tau(\theta) = 1/\theta\) 的 CRLB \(= \frac{(1/\theta^2)^2}{n/\theta^2} = \frac{1}{n\theta^2}\)，相等，所以有效。也可以用判斷法：\(\ell' = -n\big(T - \frac1\theta\big)\)。評分重點：\(\tau'(\theta)^2\) 不能漏。對照：\(\theta\) 本身的 MLE \(n/\sum\ln X_i\) 有偏誤，修正後的變異數 \(\frac{\theta^2}{n-2}\) 也沒達到下界（和練習 4 同樣的結構）。</p>
+</div></details></div>
+
+<div class="q" id="e3"><p class="qh">風格題 3<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。5 分。</p>
+<p>Which statement about the Cramér-Rao lower bound (CRLB) is correct?<br>
+(A) It is a lower bound on the variance of every estimator, biased or unbiased.<br>
+(B) It applies to the uniform distribution on \((0, \theta)\).<br>
+(C) If an unbiased estimator attains the CRLB, no other unbiased estimator has smaller variance.<br>
+(D) The CRLB increases as the sample size increases.<br>
+(E) The MLE always attains the CRLB exactly for every sample size.</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p><strong>(C)</strong>。(A) 只限不偏；(B) 支撐集合依賴 \(\theta\)；(D) 下界是 \(1/(nI)\)，隨 \(n\) 減少；(E) 只在大樣本時近似。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u5_crlb.py" download><code>sims/u5_crlb.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u5_crlb.py</pre>
+<p>程式比較各估計量的模擬變異數和 CRLB。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：N(μ = 10, σ² = 4)，n = 25
+  CRLB = σ²/n = 0.1600
+  Var(X̄) = 0.1599；Var(中位數) = 0.2470（大樣本近似 πσ²/(2n) = 0.2513）
+  eff(中位數, X̄) = 0.647（理論 2/π = 0.637）
+實驗 2：Poisson，n = 20，用零的比例估計 e^(−λ)
+  λ = 0.25：E[T] = 0.7788（e^(−λ) = 0.7788），Var(T) = 0.00858（理論 0.00861），CRLB = 0.00758，效率 0.884（理論 0.880）
+  λ = 0.5 ：E[T] = 0.6063（e^(−λ) = 0.6065），Var(T) = 0.01198（理論 0.01193），CRLB = 0.00920，效率 0.768（理論 0.771）
+  λ = 1   ：E[T] = 0.3679（e^(−λ) = 0.3679），Var(T) = 0.01166（理論 0.01163），CRLB = 0.00677，效率 0.580（理論 0.582）
+  λ = 1.5 ：E[T] = 0.2236（e^(−λ) = 0.2231），Var(T) = 0.00871（理論 0.00867），CRLB = 0.00373，效率 0.429（理論 0.431）
+  λ = 2   ：E[T] = 0.1354（e^(−λ) = 0.1353），Var(T) = 0.00586（理論 0.00585），CRLB = 0.00183，效率 0.313（理論 0.313）
+  λ = 3   ：E[T] = 0.0498（e^(−λ) = 0.0498），Var(T) = 0.00237（理論 0.00237），CRLB = 0.00037，效率 0.157（理論 0.157）
+實驗 3：幾何分配 p = 0.25，n = 15，X̄ 估計 1/p = 4
+  E[X̄] = 4.0017，Var(X̄) = 0.8009，CRLB (1−p)/(np²) = 0.8000
+實驗 4：U(0, θ = 5)，n = 10
+  Var((n+1)/n X(n)) = 0.2074（理論 θ²/(n(n+2)) = 0.2083）
+  套公式的「下界」θ²/n = 2.5000：變異數更小，因為支撐集合依賴 θ，CRLB 不適用</pre>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 1 把母體換成 \(t_3\)（重尾）。<strong>先預測</strong>：中位數和平均數誰的變異數小？<br>
+(b) 在實驗 2 把 \(\lambda\) 改成 3，零的比例的效率是多少？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) 中位數比較小。重尾母體的極端值讓 \(\bar X\) 很不穩，這時「平均數最有效」不再成立（CRLB 是針對常態算的）。</p>
+<p>(b) \(\frac{3e^{-3}}{1 - e^{-3}} \approx 0.16\)，很差。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>相對有效性？</summary><div class="body"><p>\(\text{eff}(\hat\theta_1, \hat\theta_2) = \operatorname{Var}(\hat\theta_2)/\operatorname{Var}(\hat\theta_1)\)，大於 1 表示 \(\hat\theta_1\) 好。</p></div></details>
+<details><summary>Fisher 資訊量？</summary><div class="body"><p>\(I(\theta) = -E[\partial^2\ln f/\partial\theta^2]\)；\(n\) 個觀察值是 \(nI(\theta)\)。Bernoulli \(\frac{1}{p(1-p)}\)、Poisson \(\frac1\lambda\)、指數 \(\frac1{\beta^2}\)、常態平均 \(\frac1{\sigma^2}\)、常態變異數 \(\frac{1}{2\sigma^4}\)。</p></div></details>
+<details><summary>CRLB 和使用條件？</summary><div class="body"><p>不偏的 \(T\) 估計 \(\tau(\theta)\)：\(\operatorname{Var}(T) \ge [\tau']^2/(nI)\)。支撐集合不能依賴 \(\theta\)。</p></div></details>
+<details><summary>怎麼判斷有效？</summary><div class="body"><p>(1) 算 \(\operatorname{Var}(T)\) 和 CRLB 比較；或 (2) 分數函數能寫成 \(a(\theta)(T - \tau(\theta))\)。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能算常見分配的 Fisher 資訊量（兩種寫法都會）。</li>
+<li>能算 \(\theta\) 和 \(\tau(\theta)\) 的 CRLB，並判斷估計量是否有效（完整例題、半完成例題 6.2）。</li>
+<li>能說出 CRLB 的使用條件，並舉出 \(U(0, \theta)\) 的反例。</li>
+<li>能用相對有效性比較兩個不偏估計量（風格題 1）。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「點估計的性質與方法」一章中的相對有效性。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：6.3 基於 MLE 的推論（Fisher 資訊量、標準誤）；8.1 最佳不偏估計（Cramér-Rao 不等式）。</li>
+<li>Chan, <em>Introduction to Probability for Data Science</em>：8.2 MLE 的性質（漸近常態、Fisher 資訊量）。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 3 講最大概似估計中的 Fisher 資訊量與漸近常態。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（43 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u4.html">← U4</a><a href="../index.html">目錄</a><span class="muted">下一單元 U6（製作中）</span></nav>
+</main>
+</body>
+</html>
