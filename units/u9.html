@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>U9 概似比檢定</title>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/ms.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/lesson.js"></script>
+</head>
+<body data-page="u9">
+<nav class="topnav"><a href="u8.html">← U8</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-A（製作中）</span></nav>
+<h1>U9　概似比檢定（基本）</h1>
+<p class="sub">預估 2 小時（進度表 W16–W17）．先修：U3、U7、U8；Wackerly 的「假設檢定」一章中的概似比檢定。<br>
+<strong>跳過規則</strong>：第 1 段回想題全對，而且第 6 段的半完成例題不看第 5 段就做得出來，就直接跳到第 7 段練習題。</p>
+<nav class="chips" aria-label="本單元目錄與進度"><a href="#pre">回想</a><a href="#why">動機</a><a href="#def">定理</a><a href="#der">推導</a><a href="#ex">例題</a><a href="#semi">半完成</a><a href="#prac">練習</a><a href="#exam">考古風格</a><a href="#sim">模擬</a><a href="#sheet">小抄</a></nav>
+<main>
+
+<!-- ============ 1. 回想 ============ -->
+<section class="sec" id="pre">
+<h2><span class="bd">第 1 段</span>開頭回想題</h2>
+<p>考 U3（常態的 MLE）、U8（N-P 引理）、U7（\(t\) 檢定）。</p>
+
+<div class="task" id="r1"><p class="tl">回想 1　常態的 MLE</p>
+<p>\(N(\mu, \sigma^2)\)，兩個參數都未知。\(\hat\mu =\) <select class="in" data-a="x̄" data-h="U3 完整例題。" aria-label="mu hat"><option value="">?</option><option>x̄</option><option>中位數</option></select>，\(\hat\sigma^2 =\) <select class="in" data-a="Σ(xᵢ − x̄)²/n" data-h="MLE 除以 n，不是 n − 1。" aria-label="sigma hat"><option value="">?</option><option>Σ(xᵢ − x̄)²/n</option><option>Σ(xᵢ − x̄)²/(n − 1)</option></select>。若 \(\mu\) 固定為 \(\mu_0\)，\(\sigma^2\) 的 MLE 是 <select class="in" data-a="Σ(xᵢ − μ₀)²/n" data-h="把 x̄ 換成已知的 μ₀。" aria-label="sigma0 hat"><option value="">?</option><option>Σ(xᵢ − μ₀)²/n</option><option>Σ(xᵢ − x̄)²/n</option></select>。</p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>這三個 MLE 就是推導 4.2 需要的全部材料。</p></div>
+
+<div class="task" id="r2"><p class="tl">回想 2　平方和分解</p>
+<p class="eq">\(\sum(x_i - \mu_0)^2 = \sum(x_i - \bar x)^2 + n(\ ?\ )^2\)，空格是 <select class="in" data-a="x̄ − μ₀" data-h="展開 (xᵢ − x̄ + x̄ − μ₀)²，交叉項是 0。" aria-label="空格"><option value="">?</option><option>x̄ − μ₀</option><option>xᵢ − μ₀</option><option>x̄</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>交叉項 \(2(\bar x - \mu_0)\sum(x_i - \bar x) = 0\)。這一行是把概似比化成 \(t\) 統計量的關鍵。</p></div>
+
+<div class="task" id="r3"><p class="tl">回想 3　N-P 的限制</p>
+<p>N-P 引理處理的是 <select class="in" data-a="簡單對簡單" data-h="U8 定義 2。" aria-label="限制"><option value="">?</option><option>簡單對簡單</option><option>複合對複合</option></select> 的假設。\(H_0: \mu = 10\)，\(\sigma\) 未知，是簡單假設嗎？<select class="in" data-a="不是" data-h="σ 沒有被指定，分配沒有完全決定。" aria-label="簡單?"><option value="">?</option><option>是</option><option>不是</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(\sigma\) 未知時 \(H_0\) 包含所有 \((10, \sigma^2)\)，是複合假設。\(\sigma\) 這種我們不關心、卻必須處理的參數叫<strong>干擾參數</strong>（nuisance parameter）。概似比檢定的做法：在兩個假設下各自用 MLE 把它「估掉」。</p></div>
+</section>
+
+<!-- ============ 2. 動機 ============ -->
+<section class="sec" id="why">
+<h2><span class="bd">第 2 段</span>為什麼要學</h2>
+<p>實際問題幾乎都是複合假設：檢定平均數時變異數未知，檢定迴歸係數時其他係數未知。N-P 引理不能直接用。<strong>概似比檢定</strong>（likelihood ratio test, LRT）把 N-P 的想法推廣：分子分母都換成「在該假設下概似函數的最大值」。</p>
+<ul>
+<li>中央工管、台大工工的數理統計題會考「證明 \(t\) 檢定（或 \(\chi^2\) 檢定）是概似比檢定」。</li>
+<li>它回答 U7 留下的問題：為什麼平均數用 \(t\)、變異數用 \(\chi^2\)？因為它們就是 LRT。</li>
+<li>U10-D 的卡方檢定、迴歸的 \(F\) 檢定也是 LRT 或它的近似（Wilks 定理）。</li>
+</ul>
+<figure class="wide"><img src="../assets/fig/u9-wilks.png" alt="Poisson 樣本 n=30 時 −2 ln Λ 的累積分配是階梯狀，緊貼自由度 1 的卡方累積分配曲線"><figcaption>\(H_0\) 成立時（Poisson，\(n = 30\)），\(-2\ln\Lambda\) 的累積分配（藍色階梯；資料是整數，所以是階梯）緊貼 \(\chi^2_1\) 的累積分配（紅色虛線）：這就是 Wilks 定理。超過 3.841 的機率是 0.052，很接近 0.05。它讓我們不必知道精確分配，也能定拒絕域。</figcaption></figure>
+</section>
+
+<!-- ============ 3. 定義與定理 ============ -->
+<section class="sec" id="def">
+<h2><span class="bd">第 3 段</span>定義與定理</h2>
+<p class="key-p"><strong>定義 1（概似比統計量）</strong>：\(H_0: \theta \in \Theta_0\) 對 \(H_1: \theta \in \Theta_0^c\)，\(\Theta\) 為全部參數空間：</p>
+$$\Lambda = \frac{\max_{\theta \in \Theta_0} L(\theta)}{\max_{\theta \in \Theta} L(\theta)} = \frac{L(\hat\theta_0)}{L(\hat\theta)}.$$
+<p>\(\hat\theta_0\) 是限制在 \(H_0\) 下的 MLE，\(\hat\theta\) 是不受限制的 MLE。<strong>LRT</strong>：\(\Lambda \le k\) 時拒絕 \(H_0\)，\(k\) 由 \(\alpha\) 決定。</p>
+<p class="why">\(0 \le \Lambda \le 1\)：分母是在更大的範圍裡取最大值，一定不比分子小。\(\Lambda\) 接近 1 表示「限制在 \(H_0\) 之下也幾乎一樣好」，接近 0 表示 \(H_0\) 跟資料很不合。</p>
+<p class="key-p"><strong>定理 1（Wilks）</strong>：在正則條件下，\(H_0\) 成立時，\(n \to \infty\)：</p>
+$$-2\ln\Lambda \xrightarrow{d} \chi^2_r, \qquad r = \dim\Theta - \dim\Theta_0\ \text{（自由參數個數的差）}.$$
+<p>所以大樣本時拒絕 \(-2\ln\Lambda \ge \chi^2_{\alpha, r}\)。</p>
+<p class="key-p"><strong>定理 2（常見的 LRT）</strong>：常態母體</p>
+<div class="tw"><table>
+<tr><th>假設</th><th>干擾參數</th><th>LRT 等價於</th></tr>
+<tr><td>\(\mu = \mu_0\) 對 \(\mu \ne \mu_0\)</td><td>無（\(\sigma\) 已知）</td><td>雙尾 \(z\) 檢定</td></tr>
+<tr><td>\(\mu = \mu_0\) 對 \(\mu \ne \mu_0\)</td><td>\(\sigma^2\)</td><td>雙尾 \(t\) 檢定：\(\Lambda = \big(1 + \frac{T^2}{n-1}\big)^{-n/2}\)</td></tr>
+<tr><td>\(\sigma^2 = \sigma_0^2\) 對 \(\sigma^2 \ne \sigma_0^2\)</td><td>\(\mu\)</td><td>\(W = (n-1)S^2/\sigma_0^2\) 太小或太大時拒絕（\(\chi^2_{n-1}\) 雙尾）</td></tr>
+</table></div>
+
+<div class="mistake"><span class="label">常見誤用</span>
+<ul>
+<li><strong>分子用 \(\theta_0\) 而不是限制下的 MLE</strong>：有干擾參數時，分子也要對干擾參數取最大值。</li>
+<li><strong>以為 \(\Lambda\) 大就拒絕</strong>：\(\Lambda\) 小才拒絕；換成 \(-2\ln\Lambda\) 則是大才拒絕。</li>
+<li><strong>Wilks 的自由度數錯</strong>：是「自由參數個數的差」。\(H_0: \mu = \mu_0\)（\(\sigma\) 未知）：全部 2 個，\(H_0\) 下 1 個，\(r = 1\)。</li>
+<li><strong>小樣本也用 Wilks</strong>：它是近似。小樣本時能化成 \(t\)、\(\chi^2\) 的就用精確分配（完整例題 (d)）。</li>
+</ul></div>
+</section>
+
+<!-- ============ 4. 推導 ============ -->
+<section class="sec" id="der">
+<h2><span class="bd">第 4 段</span>推導</h2>
+
+<h3>4.1 \(\sigma\) 已知：LRT 就是 \(z\) 檢定</h3>
+<p>\(\Theta_0 = \{\mu_0\}\)，\(\hat\mu = \bar x\)。由回想 2：</p>
+$$\Lambda = \frac{\exp\big(-\sum(x_i - \mu_0)^2/2\sigma^2\big)}{\exp\big(-\sum(x_i - \bar x)^2/2\sigma^2\big)} = \exp\Big(-\frac{n(\bar x - \mu_0)^2}{2\sigma^2}\Big).$$
+<p>\(\Lambda \le k\) ⇔ \(\frac{|\bar x - \mu_0|}{\sigma/\sqrt n} \ge c\)：雙尾 \(z\) 檢定。順便：\(-2\ln\Lambda = Z^2\)，在 \(H_0\) 下<strong>剛好</strong>是 \(\chi^2_1\)，Wilks 在這裡是精確的。</p>
+
+<h3>4.2 \(\sigma\) 未知：LRT 就是 \(t\) 檢定</h3>
+<p>把 MLE 代回概似函數：\(L(\mu, \hat\sigma^2) = (2\pi\hat\sigma^2)^{-n/2}e^{-n/2}\)（指數裡 \(\sum(x_i - \mu)^2/\hat\sigma^2 = n\)）。所以</p>
+$$\Lambda = \Big(\frac{\hat\sigma^2}{\hat\sigma_0^2}\Big)^{n/2}, \quad \hat\sigma^2 = \frac1n\sum(x_i - \bar x)^2, \quad \hat\sigma_0^2 = \frac1n\sum(x_i - \mu_0)^2.$$
+<p>由回想 2，\(\hat\sigma_0^2 = \hat\sigma^2 + (\bar x - \mu_0)^2\)；而 \(n\hat\sigma^2 = (n-1)s^2\)：</p>
+$$\Lambda^{-2/n} = 1 + \frac{(\bar x - \mu_0)^2}{\hat\sigma^2} = 1 + \frac{n(\bar x - \mu_0)^2}{(n-1)s^2} = 1 + \frac{T^2}{n-1}.$$
+<p>\(\Lambda\) 是 \(|T|\) 的遞減函數，\(\Lambda \le k\) ⇔ \(|T| \ge c\)，\(c = t_{\alpha/2, n-1}\)。∎</p>
+<details class="fold th"><summary>先想一下：為什麼這個推導讓 \(\sigma\) 「消失」了？</summary><div class="body"><p>分子分母各自把 \(\sigma^2\) 換成自己假設下的 MLE，剩下的只是兩個變異數估計的比值。\(T\) 的分配不依賴 \(\sigma\)（U1），所以拒絕域的常數也不依賴 \(\sigma\)。干擾參數就是這樣被處理掉的。</p></div></details>
+
+<h3>4.3 變異數的 LRT（大綱）</h3>
+<p>\(H_0: \sigma^2 = \sigma_0^2\)，\(\mu\) 未知。令 \(W = \sum(x_i - \bar x)^2/\sigma_0^2\)，代入得 \(\Lambda = \big(\frac{W}{n}\big)^{n/2}e^{-(W - n)/2}\)。這個函數在 \(W = n\) 時最大（等於 1），往兩邊遞減，所以 \(\Lambda \le k\) ⇔ \(W \le c_1\) 或 \(W \ge c_2\)：雙尾 \(\chi^2_{n-1}\) 檢定。實務上取兩尾各 \(\alpha/2\)（嚴格的 LRT 兩端點略有不同，考試用等尾即可）。完整證明是練習 6。</p>
+</section>
+
+<!-- ============ 5. 完整例題 ============ -->
+<section class="sec" id="ex">
+<h2><span class="bd">第 5 段</span>完整例題：\(t\) 檢定就是 LRT（數字版）</h2>
+<p>6 個樣本（常態，\(\sigma\) 未知）：10.4, 9.8, 10.9, 10.6, 10.2, 11.1。檢定 \(H_0: \mu = 10\)、\(H_1: \mu \ne 10\)，\(\alpha = 0.05\)。<br>
+(a) 算 \(\hat\sigma^2\)、\(\hat\sigma_0^2\) 和 \(\Lambda\)。(b) 算 \(T\)，驗證 \(\Lambda = (1 + T^2/5)^{-3}\)。(c) 用 \(t\) 檢定下結論。(d) 用 Wilks 近似會得到什麼 p 值？為什麼和 (c) 不同？</p>
+
+<div class="work"><h4>步驟 1　(a) 兩個 MLE</h4>
+<p>\(\bar x = 10.5\)，\(\sum(x_i - \bar x)^2 = 1.12\)，\(\hat\sigma^2 = 1.12/6 \approx 0.1867\)。</p>
+<p>\(\hat\sigma_0^2 = \hat\sigma^2 + (10.5 - 10)^2 = 0.1867 + 0.25 = 0.4367\)。</p>
+<p>\(\Lambda = (0.1867/0.4367)^{3} \approx 0.0781\)。</p></div>
+
+<div class="work"><h4>步驟 2　(b) \(T\)</h4>
+<p>\(s^2 = 1.12/5 = 0.224\)，\(s \approx 0.4733\)。\(T = \frac{0.5}{0.4733/\sqrt6} \approx 2.588\)。</p>
+<p>\((1 + 2.588^2/5)^{-3} = (2.339)^{-3} \approx 0.0781\)。✓</p></div>
+
+<div class="work"><h4>步驟 3　(c) 結論</h4>
+<p>\(|T| = 2.588 &gt; t_{0.025, 5} = 2.571\)，拒絕 \(H_0\)，p 值約 0.049（剛好在邊界）。</p></div>
+
+<div class="work"><h4>步驟 4　(d) Wilks</h4>
+<p>\(-2\ln\Lambda = -2\ln 0.0781 \approx 5.10\)，\(r = 2 - 1 = 1\)，p 值 \(= P(\chi^2_1 \ge 5.10) \approx 0.024\)。</p>
+<p class="why">Wilks 給的 p 值只有精確值的一半，因為 \(n = 6\) 太小，漸近近似不準。\(t\) 檢定是精確的，小樣本一定用它。這也是為什麼應用題用 \(t\)：它是 LRT，而且分配可以精確算。</p></div>
+</section>
+
+<!-- ============ 6. 半完成例題 ============ -->
+<section class="sec" id="semi">
+<h2><span class="bd">第 6 段</span>半完成例題</h2>
+<p>兩題都用 Wilks 定理（大樣本）。第一題是指數，第二題是 Poisson，留空的步驟比較多。</p>
+
+<h3>6.1　指數：平均壽命是不是 2</h3>
+<div class="work"><p>\(\text{Exp}(\beta)\)，\(n = 20\)，\(\bar x = 2.6\)。檢定 \(H_0: \beta = 2\)、\(H_1: \beta \ne 2\)，\(\alpha = 0.05\)。</p>
+<p><strong>步驟 1（已完成）</strong>：\(\hat\beta = \bar x\)。\(L(\beta) = \beta^{-n}e^{-n\bar x/\beta}\)，</p>
+$$\Lambda = \frac{L(2)}{L(\bar x)} = \Big(\frac{\bar x}{2}\Big)^n e^{\,n - n\bar x/2}, \qquad -2\ln\Lambda = 2n\Big[\frac{\bar x}{2} - 1 - \ln\frac{\bar x}{2}\Big].$$</div>
+<div class="task" id="s1"><p class="tl">步驟 2–3 換你做</p>
+<p class="eq">\(-2\ln\Lambda \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="1.51|1.505|1.5" data-h="40 × (1.3 − 1 − ln 1.3)。" style="width:6ch" aria-label="統計量">
+臨界值 \(\chi^2_{0.05, 1} =\) <input class="in" inputmode="decimal" autocomplete="off" data-a="3.841|3.84" data-h="自由度 1。" style="width:6ch" aria-label="臨界值"></p>
+<p>結論：<select class="in" data-a="不拒絕 H₀" data-h="1.51 < 3.841。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(40 \times (0.3 - 0.2624) = 1.51 &lt; 3.841\)，不拒絕。\(t - 1 - \ln t \ge 0\)，等號只在 \(t = 1\)：\(\bar x\) 離 2 越遠（不論哪個方向）統計量越大，所以是雙尾檢定。</p></div>
+
+<h3>6.2　Poisson：平均來客數是不是 2</h3>
+<div class="work"><p>\(\text{Poisson}(\lambda)\)，\(n = 30\)，\(\bar x = 2.6\)。檢定 \(H_0: \lambda = 2\)、\(H_1: \lambda \ne 2\)，\(\alpha = 0.05\)。</p></div>
+<div class="task" id="s2"><p class="tl">步驟 1–3 換你做</p>
+<p>\(\ln L(\lambda) = -n\lambda + n\bar x\ln\lambda + \text{常數}\)。\(-2\ln\Lambda = 2[\ln L(\bar x) - \ln L(2)] = 2n\big[\bar x\ln(\bar x/2) - (\bar x - 2)\big]\)。</p>
+<p class="eq">\(-2\ln\Lambda \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="4.93|4.929|4.9" data-h="60 × (2.6 ln 1.3 − 0.6)。" style="width:6ch" aria-label="統計量">
+結論：<select class="in" data-a="拒絕 H₀" data-h="和 3.841 比。" aria-label="結論"><option value="">?</option><option>拒絕 H₀</option><option>不拒絕 H₀</option></select></p>
+<p class="eq">對照大樣本 \(z\) 檢定：\(z = \frac{2.6 - 2}{\sqrt{2/30}} \approx\) <input class="in" inputmode="decimal" autocomplete="off" data-a="2.32|2.324" data-h="Poisson 的變異數 = λ₀ = 2。" style="width:6ch" aria-label="z"></p>
+<div class="acts"><button class="pri chk">對答案</button><button class="show">直接看答案</button></div><p class="fb" aria-live="polite"></p></div>
+<div class="concept" hidden><p>\(60 \times (0.6821 - 0.6) = 4.93 &gt; 3.841\)，拒絕（p 值 0.026）。\(z = 2.32\)，\(z^2 = 5.40\)：兩種方法數字接近但不相同，大樣本時兩者會趨於一致。</p></div>
+</section>
+
+<!-- ============ 7. 練習題 ============ -->
+<section class="sec" id="prac">
+<h2><span class="bd">第 7 段</span>練習題</h2>
+<p>每題先寫出：\(\Theta_0\)、\(\Theta\)、兩個 MLE，再組成 \(\Lambda\)。</p>
+
+<div class="q" id="p1"><p class="qh">練習 1<span class="tag">易</span></p>
+<p>Bernoulli(\(p\))，\(n\) 次試驗、\(y\) 次成功。寫出 \(H_0: p = p_0\) 對 \(H_1: p \ne p_0\) 的 \(-2\ln\Lambda\)。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(\hat p = y/n\)。\(-2\ln\Lambda = 2\Big[y\ln\frac{\hat p}{p_0} + (n - y)\ln\frac{1 - \hat p}{1 - p_0}\Big]\)。</p>
+</div></details></div>
+
+<div class="q" id="p2"><p class="qh">練習 2　觀念<span class="tag">易</span><span class="tag">台大型</span></p>
+<p>是非題：(a) \(0 \le \Lambda \le 1\)。(b) \(\Lambda = 1\) 表示 \(\hat\theta\) 落在 \(\Theta_0\) 裡。(c) 簡單對簡單時，LRT 和 N-P 檢定的拒絕域形式相同。(d) Wilks 定理在任何樣本數都精確。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) <strong>對</strong>。(b) <strong>對</strong>：分子分母的最大值相同。(c) <strong>對</strong>：\(\Lambda = L(\theta_0)/\max(L(\theta_0), L(\theta_1))\)，\(\Lambda\) 小 ⇔ \(L(\theta_0)/L(\theta_1)\) 小（在 \(\alpha\) 不太大時）。(d) <strong>錯</strong>，是漸近結果（完整例題 (d)）。</p>
+</div></details></div>
+
+<div class="q" id="p3"><p class="qh">練習 3<span class="tag">中</span></p>
+<p>Wilks 定理的自由度：(a) 常態 \(H_0: \mu = 0, \sigma^2 = 1\)（兩個都指定）。(b) 兩個獨立 Poisson 樣本，\(H_0: \lambda_1 = \lambda_2\)。(c) 多項分配 5 類，\(H_0\) 指定全部 5 個機率。</p>
+<details><summary>答案</summary><div class="body">
+<p>(a) \(2 - 0 = 2\)。(b) \(2 - 1 = 1\)。(c) 自由參數 \(5 - 1 = 4\)（機率和為 1），\(H_0\) 下 0 個，\(r = 4\)。這正是 U10-D 適合度檢定的自由度 \(k - 1\)。</p>
+</div></details></div>
+
+<div class="q" id="p4"><p class="qh">練習 4<span class="tag">中</span></p>
+<p>拋硬幣 100 次，62 次正面。用 LRT（Wilks）檢定 \(H_0: p = 0.5\)，\(\alpha = 0.05\)。和 \(z^2\) 比較。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(-2\ln\Lambda = 2[62\ln(1.24) + 38\ln(0.76)] \approx 5.82 &gt; 3.841\)，拒絕（p 值約 0.016）。\(z = 0.12/0.05 = 2.4\)，\(z^2 = 5.76\)，非常接近。</p>
+</div></details></div>
+
+<div class="q" id="p5"><p class="qh">練習 5<span class="tag">中</span></p>
+<p>常態，\(\sigma = 2\) 已知，\(n = 25\)，\(\bar x = 10.9\)。用推導 4.1 算 \(-2\ln\Lambda\) 檢定 \(H_0: \mu = 10\)，並說明為什麼這裡 Wilks 是精確的。</p>
+<details><summary>答案</summary><div class="body">
+<p>\(-2\ln\Lambda = n(\bar x - \mu_0)^2/\sigma^2 = 25 \times 0.81/4 = 5.0625 &gt; 3.841\)，拒絕。它等於 \(Z^2\)，\(Z \sim N(0,1)\) 精確成立，所以 \(Z^2 \sim \chi^2_1\) 精確成立。</p>
+</div></details></div>
+
+<div class="q" id="p6"><p class="qh">練習 6　證明<span class="tag exam">中央型</span></p>
+<p>常態，\(\mu\) 未知。證明 \(H_0: \sigma^2 = \sigma_0^2\) 對 \(H_1: \sigma^2 \ne \sigma_0^2\) 的 LRT 統計量是 \(\Lambda = (W/n)^{n/2}e^{-(W-n)/2}\)，\(W = \sum(x_i - \bar x)^2/\sigma_0^2\)，並說明拒絕域的形式。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>分母：\(\hat\mu = \bar x\)，\(\hat\sigma^2 = \sigma_0^2 W/n\)，\(L = (2\pi\hat\sigma^2)^{-n/2}e^{-n/2}\)。分子：\(\hat\mu_0 = \bar x\)，\(\sigma^2 = \sigma_0^2\)，\(L = (2\pi\sigma_0^2)^{-n/2}e^{-W/2}\)。相除：\(\Lambda = (\hat\sigma^2/\sigma_0^2)^{n/2}e^{-W/2 + n/2} = (W/n)^{n/2}e^{-(W-n)/2}\)。</p>
+<p>\(\ln\Lambda = \frac n2\ln(W/n) - \frac{W - n}{2}\)，對 \(W\) 微分 \(= \frac{n}{2W} - \frac12\)，在 \(W = n\) 為 0，左邊遞增右邊遞減。所以 \(\Lambda \le k\) ⇔ \(W \le c_1\) 或 \(W \ge c_2\)；\(H_0\) 下 \(W \sim \chi^2_{n-1}\)。評分重點：兩個假設下 \(\mu\) 的 MLE 都是 \(\bar x\)；單調性的論證。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 8. 考古題風格題 ============ -->
+<section class="sec" id="exam">
+<h2><span class="bd">第 8 段</span>考古題風格題</h2>
+<p>依 <code>EXAM_STYLE.md</code> 的分析<strong>自己出的題目</strong>，不是考古題原文。建議計時：每題 15 分鐘。</p>
+
+<div class="q" id="e1"><p class="qh">風格題 1<span class="tag exam">中央工管風格</span></p>
+<p class="small muted">風格特徵：推導 LRT、說明拒絕域形式，再用大樣本近似算數字。</p>
+<p>\(X_1, \dots, X_n\) iid \(\text{Exp}(\beta)\)（平均 \(\beta\)）。<br>
+(a)（8 分）推導 \(H_0: \beta = \beta_0\) 對 \(H_1: \beta \ne \beta_0\) 的概似比 \(\Lambda\)，並證明拒絕域的形式是 \(\bar x \le c_1\) 或 \(\bar x \ge c_2\)。<br>
+(b)（7 分）\(n = 25\)、\(\bar x = 2.9\)、\(\beta_0 = 2\)，用 Wilks 定理在 \(\alpha = 0.05\) 下檢定。</p>
+<details><summary>答案與評分重點</summary><div class="body">
+<p>(a) \(\hat\beta = \bar x\)，\(\Lambda = (\bar x/\beta_0)^n e^{n - n\bar x/\beta_0}\)。令 \(u = \bar x/\beta_0\)，\(\ln\Lambda = n(\ln u - u + 1)\)，對 \(u\) 微分 \(n(1/u - 1)\)，在 \(u = 1\) 最大，兩邊遞減，所以 \(\Lambda \le k\) ⇔ \(u \le a_1\) 或 \(u \ge a_2\)，即 \(\bar x \le c_1\) 或 \(\bar x \ge c_2\)。</p>
+<p>(b) \(u = 1.45\)，\(-2\ln\Lambda = 50(1.45 - 1 - \ln 1.45) \approx 3.92 &gt; 3.841\)，拒絕（但很接近）。評分重點：(a) 的單調性論證；(b) 自由度 1。</p>
+</div></details></div>
+
+<div class="q" id="e2"><p class="qh">風格題 2<span class="tag exam">台大工工風格</span></p>
+<p class="small muted">英文單選題，五個選項。每題 5 分。</p>
+<p><strong>(1)</strong> For iid \(N(\mu, \sigma^2)\) data with both parameters unknown, the generalized likelihood ratio test of \(H_0: \mu = \mu_0\) against \(H_1: \mu \ne \mu_0\) is equivalent to:<br>
+(A) a one-sided z-test　(B) a two-sided t-test　(C) a chi-square test on \(S^2\)　(D) an F-test with \((1, n)\) degrees of freedom on \(\bar X\) alone　(E) the sign test</p>
+<p><strong>(2)</strong> Under regularity conditions and \(H_0\), \(-2\ln\Lambda\) is approximately chi-square distributed with degrees of freedom equal to:<br>
+(A) the sample size \(n\)<br>
+(B) \(n - 1\)<br>
+(C) the number of parameters under \(H_0\)<br>
+(D) the difference between the number of free parameters in the full model and under \(H_0\)<br>
+(E) always 1</p>
+<details><summary>答案與中文解析</summary><div class="body">
+<p>(1) <strong>(B)</strong>。推導 4.2：\(\Lambda = (1 + T^2/(n-1))^{-n/2}\)，只依賴 \(|T|\)。</p>
+<p>(2) <strong>(D)</strong>。Wilks 定理的自由度是自由參數個數的差。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 9. Python 模擬 ============ -->
+<section class="sec" id="sim">
+<h2><span class="bd">第 9 段</span>Python 模擬驗證</h2>
+<p>下載 <a href="../sims/u9_lrt.py" download><code>sims/u9_lrt.py</code></a>，在講義資料夾執行：</p>
+<pre class="code">pip install numpy scipy matplotlib
+python sims/u9_lrt.py</pre>
+<p>程式驗證 \(\Lambda\) 和 \(T\) 的關係，並檢查 Wilks 近似在不同樣本數下準不準。我執行的結果：</p>
+<pre class="code" id="simout">實驗 1：完整例題
+  Λ = 0.07812，T = 2.5877，(1 + T²/5)^(−3) = 0.07812
+  t 檢定 p 值 0.0490；Wilks：−2lnΛ = 5.099，p 值 0.0239
+  隨機 1000 組 n = 8：|Λ − (1 + T²/7)^(−4)| 的最大值 1.55e-15
+實驗 2：H₀: μ = 0 成立，α = 0.05 的型一錯誤率
+  n =  6：精確 t 檢定 0.0491，Wilks 近似 0.0873
+  n = 20：精確 t 檢定 0.0499，Wilks 近似 0.0591
+  n = 50：精確 t 檢定 0.0499，Wilks 近似 0.0537
+實驗 3：Poisson，λ = 2，n = 30，−2 ln Λ 的分配
+  P(−2lnΛ &gt; 3.841) = 0.0520（名目 0.05）
+  平均 1.001（χ²₁ 的平均是 1），變異數 2.013（χ²₁ 是 2）
+實驗 4：例題的數字
+  半完成例題 6.1：指數 n = 20，x̄ = 2.6，β₀ = 2：−2lnΛ = 1.505
+  半完成例題 6.2：Poisson：−2lnΛ = 4.929，p 值 0.0264；z = 2.324
+  練習 4：硬幣 62/100：−2lnΛ = 5.817，p 值 0.0159
+  風格題 1：指數 n = 25，x̄ = 2.9：−2lnΛ = 3.922
+  指數 n = 20 的 Wilks 檢定在 H₀ 下的拒絕率 0.0506</pre>
+
+<div class="q" id="simq"><p class="qh">動手改程式</p>
+<p>(a) 在實驗 2 把 \(n\) 從 6 改成 50。<strong>先預測</strong>：用 Wilks 近似的 \(t\) 檢定，實際的型一錯誤率會從多少變成多少？<br>
+(b) 在實驗 3 把 Poisson 的 \(n\) 改成 5，階梯還會緊貼 \(\chi^2_1\) 的曲線嗎？</p>
+<details><summary>提示與預期結果</summary><div class="body">
+<p>(a) \(n = 6\) 約 0.087，\(n = 50\) 會降到約 0.054，接近名目的 0.05。精確的 \(t\) 檢定在每個 \(n\) 都是 0.05。</p>
+<p>(b) 比較不會：\(n\lambda = 10\) 時 \(-2\ln\Lambda\) 只取少數幾個值，階梯很粗，在 3.841 附近和曲線差距明顯，實際水準會偏離 0.05。</p>
+</div></details></div>
+</section>
+
+<!-- ============ 10. 小抄 ============ -->
+<section class="sec" id="sheet">
+<h2><span class="bd">第 10 段</span>重點小抄與參考來源</h2>
+<p><strong>用法</strong>：先只看問題，自己說出答案，再打開核對。</p>
+<div class="recall">
+<details><summary>LRT 統計量？</summary><div class="body"><p>\(\Lambda = L(\hat\theta_0)/L(\hat\theta)\)：分子是 \(H_0\) 限制下的 MLE，分母是不受限的 MLE。\(\Lambda \le k\) 拒絕。</p></div></details>
+<details><summary>Wilks 定理？</summary><div class="body"><p>\(-2\ln\Lambda \approx \chi^2_r\)，\(r\) = 自由參數個數的差。大樣本時用。</p></div></details>
+<details><summary>常態的 LRT 化成什麼？</summary><div class="body"><p>\(\sigma\) 已知 → \(z\)（\(-2\ln\Lambda = Z^2\)）；\(\sigma\) 未知 → \(t\)（\(\Lambda = (1 + T^2/(n-1))^{-n/2}\)）；變異數 → 雙尾 \(\chi^2_{n-1}\)。</p></div></details>
+<details><summary>拒絕域為什麼是雙尾？</summary><div class="body"><p>\(\Lambda\) 在 \(\hat\theta = \theta_0\) 時等於 1，往兩邊遞減（像 \(\ln u - u + 1\)），所以統計量太小或太大都拒絕。</p></div></details>
+</div>
+
+<h3>自我檢查（全部做到才算學會）</h3>
+<ul class="checklist">
+<li>能寫出 \(\Lambda\)，正確處理干擾參數（推導 4.2、練習 6）。</li>
+<li>能證明 \(t\) 檢定、\(z\) 檢定是 LRT（推導 4.1、4.2）。</li>
+<li>能用單調性說明拒絕域的形式（練習 6、風格題 1）。</li>
+<li>能用 Wilks 定理做大樣本檢定，並數對自由度（半完成例題、練習 3、4）。</li>
+<li>第 8 段兩題，每題能在 15 分鐘內完整寫完。</li>
+</ul>
+<div class="todo-list"></div>
+
+<h3>參考來源</h3>
+<ul class="refs">
+<li>Wackerly, Mendenhall &amp; Scheaffer, <em>Mathematical Statistics with Applications</em>：「假設檢定」一章中的概似比檢定。<span class="muted">只寫主題名稱，不寫章節編號。</span></li>
+<li>Evans &amp; Rosenthal, <em>Probability and Statistics: The Science of Uncertainty</em>（2nd ed.）：8.2.5 概似比檢定。</li>
+<li>MIT OCW 18.650 Statistics for Applications（Rigollet，2016）：第 5 講參數假設檢定、第 6 講適合度檢定（Wilks 定理）。</li>
+</ul>
+<p class="small muted">本單元所有推導和數值答案都用 sympy 符號驗證，並用 Monte Carlo 模擬交叉核對（38 項檢查全部通過）。講義內容是自己重新講解和設計的題目，沒有照抄上列教材的文字或習題。</p>
+</section>
+
+<div class="sec foot"><button id="all">整頁顯示</button><button id="reset">清除這一單元的作答和標記</button></div>
+<nav class="topnav"><a href="u8.html">← U8</a><a href="../index.html">目錄</a><span class="muted">下一單元 U10-A（製作中）</span></nav>
+</main>
+</body>
+</html>
